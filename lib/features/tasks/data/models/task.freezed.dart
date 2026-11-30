@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'task.dart';
@@ -9,6 +9,7 @@ part of 'task.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TaskCopyWith<Task> get copyWith => _$TaskCopyWithImpl<Task>(this as Task, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.blockedById, blockedById) || other.blockedById == blockedById)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.planSortOrder, planSortOrder) || other.planSortOrder == planSortOrder)&&const DeepCollectionEquality().equals(other.labelIds, labelIds)&&const DeepCollectionEquality().equals(other.tagIds, tagIds)&&(identical(other.blockerTitle, blockerTitle) || other.blockerTitle == blockerTitle)&&(identical(other.blockerStatus, blockerStatus) || other.blockerStatus == blockerStatus));
+  final _this = this as Task;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Task&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.scheduledDate, _this.scheduledDate) || other.scheduledDate == _this.scheduledDate)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.isUrgent, _this.isUrgent) || other.isUrgent == _this.isUrgent)&&(identical(other.deadline, _this.deadline) || other.deadline == _this.deadline)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&(identical(other.blockedById, _this.blockedById) || other.blockedById == _this.blockedById)&&(identical(other.parentId, _this.parentId) || other.parentId == _this.parentId)&&(identical(other.sortOrder, _this.sortOrder) || other.sortOrder == _this.sortOrder)&&(identical(other.planSortOrder, _this.planSortOrder) || other.planSortOrder == _this.planSortOrder)&&const DeepCollectionEquality().equals(other.labelIds, _this.labelIds)&&const DeepCollectionEquality().equals(other.tagIds, _this.tagIds)&&(identical(other.blockerTitle, _this.blockerTitle) || other.blockerTitle == _this.blockerTitle)&&(identical(other.blockerStatus, _this.blockerStatus) || other.blockerStatus == _this.blockerStatus));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,title,createdAt,description,scheduledDate,status,projectId,isUrgent,deadline,updatedAt,completedAt,blockedById,parentId,sortOrder,planSortOrder,const DeepCollectionEquality().hash(labelIds),const DeepCollectionEquality().hash(tagIds),blockerTitle,blockerStatus]);
+int get hashCode {
+  final _this = this as Task;
+  return Object.hashAll([runtimeType,_this.id,_this.title,_this.createdAt,_this.description,_this.scheduledDate,_this.status,_this.projectId,_this.isUrgent,_this.deadline,_this.updatedAt,_this.completedAt,_this.blockedById,_this.parentId,_this.sortOrder,_this.planSortOrder,const DeepCollectionEquality().hash(_this.labelIds),const DeepCollectionEquality().hash(_this.tagIds),_this.blockerTitle,_this.blockerStatus]);
+}
 
 @override
 String toString() {
-  return 'Task(id: $id, title: $title, createdAt: $createdAt, description: $description, scheduledDate: $scheduledDate, status: $status, projectId: $projectId, isUrgent: $isUrgent, deadline: $deadline, updatedAt: $updatedAt, completedAt: $completedAt, blockedById: $blockedById, parentId: $parentId, sortOrder: $sortOrder, planSortOrder: $planSortOrder, labelIds: $labelIds, tagIds: $tagIds, blockerTitle: $blockerTitle, blockerStatus: $blockerStatus)';
+  final _this = this as Task;
+  return 'Task(id: ${_this.id}, title: ${_this.title}, createdAt: ${_this.createdAt}, description: ${_this.description}, scheduledDate: ${_this.scheduledDate}, status: ${_this.status}, projectId: ${_this.projectId}, isUrgent: ${_this.isUrgent}, deadline: ${_this.deadline}, updatedAt: ${_this.updatedAt}, completedAt: ${_this.completedAt}, blockedById: ${_this.blockedById}, parentId: ${_this.parentId}, sortOrder: ${_this.sortOrder}, planSortOrder: ${_this.planSortOrder}, labelIds: ${_this.labelIds}, tagIds: ${_this.tagIds}, blockerTitle: ${_this.blockerTitle}, blockerStatus: ${_this.blockerStatus})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TaskCopyWithImpl<$Res>
 /// Create a copy of Task
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? createdAt = null,Object? description = freezed,Object? scheduledDate = freezed,Object? status = null,Object? projectId = freezed,Object? isUrgent = null,Object? deadline = freezed,Object? updatedAt = freezed,Object? completedAt = freezed,Object? blockedById = freezed,Object? parentId = freezed,Object? sortOrder = null,Object? planSortOrder = freezed,Object? labelIds = null,Object? tagIds = null,Object? blockerTitle = freezed,Object? blockerStatus = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Task(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -224,7 +230,7 @@ return $default(_that.id,_that.title,_that.createdAt,_that.description,_that.sch
 
 
 class _Task extends Task {
-  const _Task({required this.id, required this.title, required this.createdAt, this.description, this.scheduledDate, this.status = TaskStatus.todo, this.projectId, this.isUrgent = false, this.deadline, this.updatedAt, this.completedAt, this.blockedById, this.parentId, this.sortOrder = '', this.planSortOrder, final  List<String> labelIds = const [], final  List<String> tagIds = const [], this.blockerTitle, this.blockerStatus}): _labelIds = labelIds,_tagIds = tagIds,super._();
+  const _Task({required this.id, required this.title, required this.createdAt, this.description, this.scheduledDate, this.status = TaskStatus.todo, this.projectId, this.isUrgent = false, this.deadline, this.updatedAt, this.completedAt, this.blockedById, this.parentId, this.sortOrder = '', this.planSortOrder,  List<String> labelIds = const [],  List<String> tagIds = const [], this.blockerTitle, this.blockerStatus}): _labelIds = labelIds,_tagIds = tagIds,super._();
   
 
 @override final  String id;
@@ -269,16 +275,18 @@ _$TaskCopyWith<_Task> get copyWith => __$TaskCopyWithImpl<_Task>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Task&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.blockedById, blockedById) || other.blockedById == blockedById)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.planSortOrder, planSortOrder) || other.planSortOrder == planSortOrder)&&const DeepCollectionEquality().equals(other._labelIds, _labelIds)&&const DeepCollectionEquality().equals(other._tagIds, _tagIds)&&(identical(other.blockerTitle, blockerTitle) || other.blockerTitle == blockerTitle)&&(identical(other.blockerStatus, blockerStatus) || other.blockerStatus == blockerStatus));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Task&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.description, description) || other.description == description)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.status, status) || other.status == status)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&(identical(other.blockedById, blockedById) || other.blockedById == blockedById)&&(identical(other.parentId, parentId) || other.parentId == parentId)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&(identical(other.planSortOrder, planSortOrder) || other.planSortOrder == planSortOrder)&&const DeepCollectionEquality().equals(other.labelIds, _labelIds)&&const DeepCollectionEquality().equals(other.tagIds, _tagIds)&&(identical(other.blockerTitle, blockerTitle) || other.blockerTitle == blockerTitle)&&(identical(other.blockerStatus, blockerStatus) || other.blockerStatus == blockerStatus));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,title,createdAt,description,scheduledDate,status,projectId,isUrgent,deadline,updatedAt,completedAt,blockedById,parentId,sortOrder,planSortOrder,const DeepCollectionEquality().hash(_labelIds),const DeepCollectionEquality().hash(_tagIds),blockerTitle,blockerStatus]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,title,createdAt,description,scheduledDate,status,projectId,isUrgent,deadline,updatedAt,completedAt,blockedById,parentId,sortOrder,planSortOrder,const DeepCollectionEquality().hash(_labelIds),const DeepCollectionEquality().hash(_tagIds),blockerTitle,blockerStatus]);
+}
 
 @override
 String toString() {
-  return 'Task(id: $id, title: $title, createdAt: $createdAt, description: $description, scheduledDate: $scheduledDate, status: $status, projectId: $projectId, isUrgent: $isUrgent, deadline: $deadline, updatedAt: $updatedAt, completedAt: $completedAt, blockedById: $blockedById, parentId: $parentId, sortOrder: $sortOrder, planSortOrder: $planSortOrder, labelIds: $labelIds, tagIds: $tagIds, blockerTitle: $blockerTitle, blockerStatus: $blockerStatus)';
+    return 'Task(id: $id, title: $title, createdAt: $createdAt, description: $description, scheduledDate: $scheduledDate, status: $status, projectId: $projectId, isUrgent: $isUrgent, deadline: $deadline, updatedAt: $updatedAt, completedAt: $completedAt, blockedById: $blockedById, parentId: $parentId, sortOrder: $sortOrder, planSortOrder: $planSortOrder, labelIds: $labelIds, tagIds: $tagIds, blockerTitle: $blockerTitle, blockerStatus: $blockerStatus)';
 }
 
 
