@@ -20,10 +20,11 @@ permissions:
 
 jobs:
   ci:
-    uses: dotactions/flutter/.github/workflows/ci.yml@0c1be7aed443c07e2ca95b7de7e15279b9a33440 # v0.4.0
+    uses: dotactions/flutter/.github/workflows/ci.yml@916821837c89b9ae939b8aad540ac4dd122b0c88 # v0.5.0
     with:
       pr-targets: '["linux"]'
       push-targets: '["linux", "windows", "macos"]'
+      linux-packages: "pkg-config clang libgtk-3-dev libx11-dev libxi-dev"
 
       pr-build-mode: "debug"
       push-build-mode: "release"
