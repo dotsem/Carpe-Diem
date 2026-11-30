@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'task_filter.dart';
@@ -9,6 +9,7 @@ part of 'task_filter.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TaskFilterCopyWith<TaskFilter> get copyWith => _$TaskFilterCopyWithImpl<TaskFil
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskFilter&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&const DeepCollectionEquality().equals(other.projectIdsIncluded, projectIdsIncluded)&&const DeepCollectionEquality().equals(other.labelIdsIncluded, labelIdsIncluded)&&const DeepCollectionEquality().equals(other.tagIdsIncluded, tagIdsIncluded)&&const DeepCollectionEquality().equals(other.projectIdsExcluded, projectIdsExcluded)&&const DeepCollectionEquality().equals(other.labelIdsExcluded, labelIdsExcluded)&&const DeepCollectionEquality().equals(other.tagIdsExcluded, tagIdsExcluded));
+  final _this = this as TaskFilter;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskFilter&&(identical(other.isUrgent, _this.isUrgent) || other.isUrgent == _this.isUrgent)&&const DeepCollectionEquality().equals(other.projectIdsIncluded, _this.projectIdsIncluded)&&const DeepCollectionEquality().equals(other.labelIdsIncluded, _this.labelIdsIncluded)&&const DeepCollectionEquality().equals(other.tagIdsIncluded, _this.tagIdsIncluded)&&const DeepCollectionEquality().equals(other.projectIdsExcluded, _this.projectIdsExcluded)&&const DeepCollectionEquality().equals(other.labelIdsExcluded, _this.labelIdsExcluded)&&const DeepCollectionEquality().equals(other.tagIdsExcluded, _this.tagIdsExcluded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUrgent,const DeepCollectionEquality().hash(projectIdsIncluded),const DeepCollectionEquality().hash(labelIdsIncluded),const DeepCollectionEquality().hash(tagIdsIncluded),const DeepCollectionEquality().hash(projectIdsExcluded),const DeepCollectionEquality().hash(labelIdsExcluded),const DeepCollectionEquality().hash(tagIdsExcluded));
+int get hashCode {
+  final _this = this as TaskFilter;
+  return Object.hash(runtimeType,_this.isUrgent,const DeepCollectionEquality().hash(_this.projectIdsIncluded),const DeepCollectionEquality().hash(_this.labelIdsIncluded),const DeepCollectionEquality().hash(_this.tagIdsIncluded),const DeepCollectionEquality().hash(_this.projectIdsExcluded),const DeepCollectionEquality().hash(_this.labelIdsExcluded),const DeepCollectionEquality().hash(_this.tagIdsExcluded));
+}
 
 @override
 String toString() {
-  return 'TaskFilter(isUrgent: $isUrgent, projectIdsIncluded: $projectIdsIncluded, labelIdsIncluded: $labelIdsIncluded, tagIdsIncluded: $tagIdsIncluded, projectIdsExcluded: $projectIdsExcluded, labelIdsExcluded: $labelIdsExcluded, tagIdsExcluded: $tagIdsExcluded)';
+  final _this = this as TaskFilter;
+  return 'TaskFilter(isUrgent: ${_this.isUrgent}, projectIdsIncluded: ${_this.projectIdsIncluded}, labelIdsIncluded: ${_this.labelIdsIncluded}, tagIdsIncluded: ${_this.tagIdsIncluded}, projectIdsExcluded: ${_this.projectIdsExcluded}, labelIdsExcluded: ${_this.labelIdsExcluded}, tagIdsExcluded: ${_this.tagIdsExcluded})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TaskFilterCopyWithImpl<$Res>
 /// Create a copy of TaskFilter
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? isUrgent = freezed,Object? projectIdsIncluded = null,Object? labelIdsIncluded = null,Object? tagIdsIncluded = null,Object? projectIdsExcluded = null,Object? labelIdsExcluded = null,Object? tagIdsExcluded = null,}) {
-  return _then(_self.copyWith(
+  return _then(TaskFilter(
 isUrgent: freezed == isUrgent ? _self.isUrgent : isUrgent // ignore: cast_nullable_to_non_nullable
 as bool?,projectIdsIncluded: null == projectIdsIncluded ? _self.projectIdsIncluded : projectIdsIncluded // ignore: cast_nullable_to_non_nullable
 as Set<String>,labelIdsIncluded: null == labelIdsIncluded ? _self.labelIdsIncluded : labelIdsIncluded // ignore: cast_nullable_to_non_nullable
@@ -212,7 +218,7 @@ return $default(_that.isUrgent,_that.projectIdsIncluded,_that.labelIdsIncluded,_
 
 
 class _TaskFilter extends TaskFilter {
-  const _TaskFilter({this.isUrgent, final  Set<String> projectIdsIncluded = const {}, final  Set<String> labelIdsIncluded = const {}, final  Set<String> tagIdsIncluded = const {}, final  Set<String> projectIdsExcluded = const {}, final  Set<String> labelIdsExcluded = const {}, final  Set<String> tagIdsExcluded = const {}}): _projectIdsIncluded = projectIdsIncluded,_labelIdsIncluded = labelIdsIncluded,_tagIdsIncluded = tagIdsIncluded,_projectIdsExcluded = projectIdsExcluded,_labelIdsExcluded = labelIdsExcluded,_tagIdsExcluded = tagIdsExcluded,super._();
+  const _TaskFilter({this.isUrgent,  Set<String> projectIdsIncluded = const {},  Set<String> labelIdsIncluded = const {},  Set<String> tagIdsIncluded = const {},  Set<String> projectIdsExcluded = const {},  Set<String> labelIdsExcluded = const {},  Set<String> tagIdsExcluded = const {}}): _projectIdsIncluded = projectIdsIncluded,_labelIdsIncluded = labelIdsIncluded,_tagIdsIncluded = tagIdsIncluded,_projectIdsExcluded = projectIdsExcluded,_labelIdsExcluded = labelIdsExcluded,_tagIdsExcluded = tagIdsExcluded,super._();
   
 
 @override final  bool? isUrgent;
@@ -269,16 +275,18 @@ _$TaskFilterCopyWith<_TaskFilter> get copyWith => __$TaskFilterCopyWithImpl<_Tas
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskFilter&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&const DeepCollectionEquality().equals(other._projectIdsIncluded, _projectIdsIncluded)&&const DeepCollectionEquality().equals(other._labelIdsIncluded, _labelIdsIncluded)&&const DeepCollectionEquality().equals(other._tagIdsIncluded, _tagIdsIncluded)&&const DeepCollectionEquality().equals(other._projectIdsExcluded, _projectIdsExcluded)&&const DeepCollectionEquality().equals(other._labelIdsExcluded, _labelIdsExcluded)&&const DeepCollectionEquality().equals(other._tagIdsExcluded, _tagIdsExcluded));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskFilter&&(identical(other.isUrgent, isUrgent) || other.isUrgent == isUrgent)&&const DeepCollectionEquality().equals(other.projectIdsIncluded, _projectIdsIncluded)&&const DeepCollectionEquality().equals(other.labelIdsIncluded, _labelIdsIncluded)&&const DeepCollectionEquality().equals(other.tagIdsIncluded, _tagIdsIncluded)&&const DeepCollectionEquality().equals(other.projectIdsExcluded, _projectIdsExcluded)&&const DeepCollectionEquality().equals(other.labelIdsExcluded, _labelIdsExcluded)&&const DeepCollectionEquality().equals(other.tagIdsExcluded, _tagIdsExcluded));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isUrgent,const DeepCollectionEquality().hash(_projectIdsIncluded),const DeepCollectionEquality().hash(_labelIdsIncluded),const DeepCollectionEquality().hash(_tagIdsIncluded),const DeepCollectionEquality().hash(_projectIdsExcluded),const DeepCollectionEquality().hash(_labelIdsExcluded),const DeepCollectionEquality().hash(_tagIdsExcluded));
+int get hashCode {
+    return Object.hash(runtimeType,isUrgent,const DeepCollectionEquality().hash(_projectIdsIncluded),const DeepCollectionEquality().hash(_labelIdsIncluded),const DeepCollectionEquality().hash(_tagIdsIncluded),const DeepCollectionEquality().hash(_projectIdsExcluded),const DeepCollectionEquality().hash(_labelIdsExcluded),const DeepCollectionEquality().hash(_tagIdsExcluded));
+}
 
 @override
 String toString() {
-  return 'TaskFilter(isUrgent: $isUrgent, projectIdsIncluded: $projectIdsIncluded, labelIdsIncluded: $labelIdsIncluded, tagIdsIncluded: $tagIdsIncluded, projectIdsExcluded: $projectIdsExcluded, labelIdsExcluded: $labelIdsExcluded, tagIdsExcluded: $tagIdsExcluded)';
+    return 'TaskFilter(isUrgent: $isUrgent, projectIdsIncluded: $projectIdsIncluded, labelIdsIncluded: $labelIdsIncluded, tagIdsIncluded: $tagIdsIncluded, projectIdsExcluded: $projectIdsExcluded, labelIdsExcluded: $labelIdsExcluded, tagIdsExcluded: $tagIdsExcluded)';
 }
 
 

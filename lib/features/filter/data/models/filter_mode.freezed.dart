@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'filter_mode.dart';
@@ -9,6 +9,7 @@ part of 'filter_mode.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $FilterModeCopyWith<FilterMode> get copyWith => _$FilterModeCopyWithImpl<FilterM
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FilterMode&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.iconCodePoint, iconCodePoint) || other.iconCodePoint == iconCodePoint));
+  final _this = this as FilterMode;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FilterMode&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.isDefault, _this.isDefault) || other.isDefault == _this.isDefault)&&(identical(other.iconCodePoint, _this.iconCodePoint) || other.iconCodePoint == _this.iconCodePoint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,filter,isDefault,iconCodePoint);
+int get hashCode {
+  final _this = this as FilterMode;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.filter,_this.isDefault,_this.iconCodePoint);
+}
 
 @override
 String toString() {
-  return 'FilterMode(id: $id, name: $name, filter: $filter, isDefault: $isDefault, iconCodePoint: $iconCodePoint)';
+  final _this = this as FilterMode;
+  return 'FilterMode(id: ${_this.id}, name: ${_this.name}, filter: ${_this.filter}, isDefault: ${_this.isDefault}, iconCodePoint: ${_this.iconCodePoint})';
 }
 
 
@@ -63,7 +69,7 @@ class _$FilterModeCopyWithImpl<$Res>
 /// Create a copy of FilterMode
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? filter = null,Object? isDefault = null,Object? iconCodePoint = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(FilterMode(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
@@ -238,16 +244,18 @@ _$FilterModeCopyWith<_FilterMode> get copyWith => __$FilterModeCopyWithImpl<_Fil
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FilterMode&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.iconCodePoint, iconCodePoint) || other.iconCodePoint == iconCodePoint));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FilterMode&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.isDefault, isDefault) || other.isDefault == isDefault)&&(identical(other.iconCodePoint, iconCodePoint) || other.iconCodePoint == iconCodePoint));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,name,filter,isDefault,iconCodePoint);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,filter,isDefault,iconCodePoint);
+}
 
 @override
 String toString() {
-  return 'FilterMode(id: $id, name: $name, filter: $filter, isDefault: $isDefault, iconCodePoint: $iconCodePoint)';
+    return 'FilterMode(id: $id, name: $name, filter: $filter, isDefault: $isDefault, iconCodePoint: $iconCodePoint)';
 }
 
 
