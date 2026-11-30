@@ -86,13 +86,13 @@ class WindowTitleNotifier extends Notifier<WindowTitleState> {
     _applyToWindow();
   }
 
-  Future<void> _applyToWindow() async {
+  void _applyToWindow() {
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.linux ||
             defaultTargetPlatform == TargetPlatform.windows ||
             defaultTargetPlatform == TargetPlatform.macOS)) {
       try {
-        await windowManager.setTitle(state.fullTitle);
+        WindowManager.instance.getCurrent()?.title = state.fullTitle;
       } on Object catch (e) {
         debugPrint('Failed to set window title: $e');
       }

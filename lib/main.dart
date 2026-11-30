@@ -20,16 +20,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toastification/toastification.dart';
-import 'package:window_manager/window_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   installErrorHandlers();
-  try {
-    await windowManager.ensureInitialized();
-  } on Object catch (e) {
-    debugPrint('WindowManager initialization failed: $e');
-  }
   await DatabaseHelper.initialize();
   final dbHelper = DatabaseHelper();
   final database = await dbHelper.database;
