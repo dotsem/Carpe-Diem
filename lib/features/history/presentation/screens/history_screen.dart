@@ -23,7 +23,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _loadData();
+    // why: load() sets state synchronously, which riverpod forbids during the build phase
+    Future.microtask(_loadData);
   }
 
   Future<void> _loadData() => ref.read(historyListProvider.notifier).load();
