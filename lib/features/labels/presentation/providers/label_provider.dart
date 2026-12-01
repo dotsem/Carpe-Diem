@@ -71,11 +71,9 @@ class LabelNotifier extends Notifier<LabelState> {
   }
 
   Future<void> updateLabel(Label label) async {
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final oldLabel = await _repo.getById(label.id);
       if (oldLabel == null) return null;
-      found = true;
       return UpdateCommand(
         repo: _repo,
         previous: oldLabel,
@@ -83,18 +81,15 @@ class LabelNotifier extends Notifier<LabelState> {
         displayName: label.name,
       );
     });
-    if (!found) return;
     await loadLabels();
     await ref.read(projectProvider.notifier).loadProjects();
     await ref.read(taskProvider.notifier).refreshTasks();
   }
 
   Future<void> deleteLabel(String id) async {
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final label = await _repo.getById(id);
       if (label == null) return null;
-      found = true;
       return DeleteCommand(
         repo: _repo,
         item: label,
@@ -102,7 +97,6 @@ class LabelNotifier extends Notifier<LabelState> {
         displayName: label.name,
       );
     });
-    if (!found) return;
     ref.read(filterProvider.notifier).removeLabelFilter(id);
     await loadLabels();
     await ref.read(projectProvider.notifier).loadProjects();

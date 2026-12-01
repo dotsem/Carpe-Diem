@@ -13,8 +13,7 @@ extension TaskHierarchyActions on TaskNotifier {
     await runCommand(() async {
       Task? parent;
       if (newParentId != null) {
-        parent =
-            tasksState.getById(newParentId) ?? await repo.getById(newParentId);
+        parent = await repo.getById(newParentId);
         if (parent == null || parent.parentId != null) return null;
       }
 
@@ -37,7 +36,7 @@ extension TaskHierarchyActions on TaskNotifier {
 
       final commands = <Command>[];
       for (final id in taskIds) {
-        final task = tasksState.getById(id) ?? await repo.getById(id);
+        final task = await repo.getById(id);
         if (task == null || task.parentId == newParentId) continue;
 
         if (newParentId != null) {
@@ -85,9 +84,9 @@ extension TaskHierarchyActions on TaskNotifier {
     await runCommand(() async {
       var effectiveProjectId = projectId;
       if (effectiveProjectId == null && childTaskIds.isNotEmpty) {
-        final childProjects = childTaskIds
-            .map((id) => tasksState.getById(id)?.projectId)
-            .toSet();
+        final childProjects = {
+          for (final id in childTaskIds) (await repo.getById(id))?.projectId,
+        };
         if (childProjects.length == 1 && childProjects.first != null) {
           effectiveProjectId = childProjects.first;
         }
@@ -113,7 +112,7 @@ extension TaskHierarchyActions on TaskNotifier {
 
       String? currentRank;
       for (final id in childTaskIds) {
-        final child = tasksState.getById(id) ?? await repo.getById(id);
+        final child = await repo.getById(id);
         if (child == null) continue;
         final childSubtasks = await repo.getByParent(child.id);
         if (childSubtasks.isNotEmpty) continue;

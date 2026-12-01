@@ -79,11 +79,9 @@ class TagNotifier extends Notifier<TagState> {
   }
 
   Future<void> updateTag(Tag tag, {IconData? icon}) async {
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final oldTag = await _repo.getById(tag.id);
       if (oldTag == null) return null;
-      found = true;
       return UpdateTagCommand(
         tagRepo: _repo,
         iconRepo: ref.read(tagIconRepositoryProvider),
@@ -93,7 +91,6 @@ class TagNotifier extends Notifier<TagState> {
         newIcon: icon,
       );
     });
-    if (!found) return;
     await loadTags();
     await ref.read(tagIconProvider.notifier).loadIcons();
     await ref.read(projectProvider.notifier).loadProjects();
@@ -101,11 +98,9 @@ class TagNotifier extends Notifier<TagState> {
   }
 
   Future<void> deleteTag(String id) async {
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final tag = await _repo.getById(id);
       if (tag == null) return null;
-      found = true;
       return DeleteTagCommand(
         tagRepo: _repo,
         iconRepo: ref.read(tagIconRepositoryProvider),
@@ -113,7 +108,6 @@ class TagNotifier extends Notifier<TagState> {
         tag: tag,
       );
     });
-    if (!found) return;
     ref.read(filterProvider.notifier).removeTagFilter(id);
     await loadTags();
     await ref.read(tagIconProvider.notifier).loadIcons();

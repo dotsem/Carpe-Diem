@@ -70,6 +70,28 @@ void main() {
       expect(rows[original.id]?.title, 'First');
     });
 
+    test('bulk schedule builds from the database, not stale state', () async {
+      final original = createTestTask(title: 'Original');
+      final rows = <String, Task>{original.id: original};
+      when(() => mockTaskRepo.getById(any())).thenAnswer(
+        (invocation) async => rows[invocation.positionalArguments.first],
+      );
+      when(() => mockTaskRepo.update(any())).thenAnswer((invocation) async {
+        final task = invocation.positionalArguments.first as Task;
+        rows[task.id] = task;
+      });
+      // simulates a refresh that has not caught up with the last write yet
+      when(mockTaskRepo.getUnscheduled).thenAnswer((_) async => [original]);
+
+      final notifier = container.read(taskProvider.notifier);
+      await notifier.refreshAll();
+      await notifier.updateTask(original.copyWith(title: 'Renamed'));
+      await notifier.scheduleTasksForDate([original.id], DateTime(2026, 12, 2));
+
+      expect(rows[original.id]?.title, 'Renamed');
+      expect(rows[original.id]?.scheduledDate, DateTime(2026, 12, 2));
+    });
+
     test(
       'reorderTask and bulkReorderTasks register commands and undo/redo cleanly',
       () async {

@@ -112,6 +112,7 @@ void main() {
   test('ignores update and delete when label is missing', () async {
     const label = Label(id: 'missing', name: 'Missing', color: Colors.red);
     when(() => labels.getById('missing')).thenAnswer((_) async => null);
+    when(() => labels.getAll()).thenAnswer((_) async => []);
     final notifier = container.read(labelProvider.notifier);
 
     await notifier.updateLabel(label);

@@ -131,6 +131,7 @@ void main() {
 
     test('missing tags make update and delete no-ops', () async {
       when(() => mockRepo.getById('missing')).thenAnswer((_) async => null);
+      when(() => mockRepo.getAll()).thenAnswer((_) async => []);
       final notifier = container.read(tagProvider.notifier);
 
       await notifier.updateTag(const Tag(id: 'missing', name: 'Missing'));

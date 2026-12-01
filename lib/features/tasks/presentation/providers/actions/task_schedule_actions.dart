@@ -54,8 +54,7 @@ extension TaskScheduleActions on TaskNotifier {
       () => schedulingService.buildBulkScheduleCommand(
         taskIds: taskIds,
         date: date,
-        getTaskById: (id) async =>
-            tasksState.getById(id) ?? await repo.getById(id),
+        getTaskById: repo.getById,
       ),
     );
   }

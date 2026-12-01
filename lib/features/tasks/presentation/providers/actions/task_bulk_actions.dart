@@ -39,7 +39,7 @@ extension TaskBulkActions on TaskNotifier {
 
       final commands = <Command>[];
       for (final id in taskIds) {
-        final task = tasksState.getById(id) ?? await repo.getById(id);
+        final task = await repo.getById(id);
         if (task != null) {
           final updated = task.copyWith(
             isUrgent: updateUrgent ? isUrgent ?? task.isUrgent : task.isUrgent,
@@ -95,7 +95,7 @@ extension TaskBulkActions on TaskNotifier {
 
       final commands = <Command>[];
       for (final id in allIdsToDelete) {
-        final task = tasksState.getById(id) ?? await repo.getById(id);
+        final task = await repo.getById(id);
         if (task != null) {
           commands.add(
             DeleteCommand(

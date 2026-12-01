@@ -96,11 +96,9 @@ class ProjectNotifier extends Notifier<ProjectState> {
     }).toList()..sort((a, b) => a.compareTo(b));
     state = state.copyWith(projects: currentProjects);
 
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final oldProject = await _repo.getById(project.id);
       if (oldProject == null) return null;
-      found = true;
       return UpdateCommand(
         repo: _repo,
         previous: oldProject,
@@ -109,16 +107,13 @@ class ProjectNotifier extends Notifier<ProjectState> {
         customDescription: 'Reorder project: "${oldProject.name}"',
       );
     });
-    if (!found) return;
     await loadProjects();
   }
 
   Future<void> updateProject(Project project) async {
-    var found = false;
     await ref.read(undoRedoProvider.notifier).run(() async {
       final oldProject = await _repo.getById(project.id);
       if (oldProject == null) return null;
-      found = true;
       return UpdateCommand(
         repo: _repo,
         previous: oldProject,
@@ -126,7 +121,6 @@ class ProjectNotifier extends Notifier<ProjectState> {
         displayName: project.name,
       );
     });
-    if (!found) return;
     await loadProjects();
   }
 
