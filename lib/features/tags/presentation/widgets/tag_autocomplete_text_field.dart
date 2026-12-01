@@ -69,7 +69,8 @@ class _TagAutocompleteTextFieldState
           );
           return KeyEventResult.handled;
         } else if (event.logicalKey == LogicalKeyboardKey.enter ||
-            event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+            event.logicalKey == LogicalKeyboardKey.numpadEnter ||
+            event.logicalKey == LogicalKeyboardKey.tab) {
           if (isControlOrMetaPressed()) return KeyEventResult.ignored;
           _selectTag(suggestions[_selectedIndex]);
           return KeyEventResult.handled;
