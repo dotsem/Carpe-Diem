@@ -27,19 +27,26 @@ class TaskHierarchyUtils {
   /// completed, and urgent subtask counts when subtasks span beyond the current view.
   /// [collapsedParentIds] specifies which parent containers have their subtasks hidden.
   /// [asParentContainers] toggles between parent container cards and plain task nodes.
+  /// [detachedIds] are subtasks emitted at root level even when their parent is in view.
   static List<TaskHierarchyNode> buildHierarchy(
     List<Task> categoryTasks, {
     Map<String, Task>? allTasks,
     Set<String>? collapsedParentIds,
     bool asParentContainers = false,
+    Set<String> detachedIds = const {},
   }) {
     final seenIds = <String>{};
     final tasks = categoryTasks.where((t) => seenIds.add(t.id)).toList();
     final taskMap = {for (final t in tasks) t.id: t};
 
+    bool isSubtaskInView(Task task) =>
+        task.parentId != null &&
+        taskMap.containsKey(task.parentId) &&
+        !detachedIds.contains(task.id);
+
     final childrenOf = <String, List<String>>{};
     for (final task in tasks) {
-      if (task.parentId != null && taskMap.containsKey(task.parentId)) {
+      if (isSubtaskInView(task)) {
         childrenOf.putIfAbsent(task.parentId!, () => []).add(task.id);
       }
     }
@@ -67,8 +74,7 @@ class TaskHierarchyUtils {
       // why: emit receives only IDs sourced from taskMap or childrenOf.
       if (task == null) return; // coverage:ignore-line
 
-      final isBundledUnderParent =
-          task.parentId != null && taskMap.containsKey(task.parentId);
+      final isBundledUnderParent = isSubtaskInView(task);
       final children = childrenOf[taskId];
       final subtasksInView =
           children?.where((id) => taskMap[id]?.parentId == taskId).toList() ??
@@ -129,17 +135,13 @@ class TaskHierarchyUtils {
     }
 
     for (final task in tasks) {
-      final isSubtaskInView =
-          task.parentId != null && taskMap.containsKey(task.parentId);
-      if (!isSubtaskInView && isEffectivelyUrgent(task)) {
+      if (!isSubtaskInView(task) && isEffectivelyUrgent(task)) {
         emit(task.id, 0);
       }
     }
 
     for (final task in tasks) {
-      final isSubtaskInView =
-          task.parentId != null && taskMap.containsKey(task.parentId);
-      if (!isSubtaskInView) {
+      if (!isSubtaskInView(task)) {
         emit(task.id, 0);
       }
     }

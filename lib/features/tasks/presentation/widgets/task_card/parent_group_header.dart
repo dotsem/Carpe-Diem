@@ -1,4 +1,5 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
+import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/chip/chip.dart';
@@ -222,6 +223,14 @@ class _ParentGroupHeaderState extends ConsumerState<ParentGroupHeader> {
                       ],
                     ),
                   ),
+                ),
+              ],
+              if (task.deadline case final deadline?) ...[
+                const SizedBox(width: 6),
+                DeadlineChip(
+                  deadline: deadline,
+                  today: DateTime.now().normalize,
+                  isCompleted: task.isCompleted,
                 ),
               ],
               if (widget.node.plannedSubtasks > 0) ...[

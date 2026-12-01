@@ -127,6 +127,20 @@ class CommandPaletteBuilder {
         },
       ),
     );
+    commands.add(
+      PaletteCommand(
+        id: 'nav_backlog_deadlines',
+        title: 'Backlog: Deadlines',
+        subtitle: 'Unscheduled tasks by nearest deadline',
+        icon: Icons.flag_outlined,
+        category: CommandCategory.backlog,
+        keywords: const ['backlog', 'deadline', 'due', 'tasks'],
+        onSelect: () {
+          ref.read(backlogLabelTabProvider.notifier).selectDeadlines();
+          appRouter.go('/tasks');
+        },
+      ),
+    );
     final labels = ref.read(labelProvider).labels;
     for (final label in labels) {
       commands.add(

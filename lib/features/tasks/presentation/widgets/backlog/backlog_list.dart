@@ -4,6 +4,7 @@ import 'package:carpe_diem/features/projects/presentation/providers/project_prov
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
+import 'package:carpe_diem/features/tasks/domain/deadline_sort.dart';
 import 'package:carpe_diem/features/tasks/domain/task_hierarchy_utils.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_reorder_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
@@ -77,19 +78,14 @@ class _BacklogListState extends ConsumerState<BacklogList> {
     final projectState = ref.watch(projectProvider);
     final filter = ref.watch(filterProvider).activeFilter;
     final labelTab = ref.watch(backlogLabelTabProvider);
+    DateTime? deadlineOf(Task t) => effectiveDeadline(t, provider.getById);
 
     var allTasks = provider.unscheduledTasks.where((t) {
       final project = t.projectId != null
           ? projectState.getById(t.projectId!)
           : null;
       final combinedLabels = {...t.labelIds, ...?project?.labelIds};
-
-      final matchesLabelScope = switch (labelTab.scope) {
-        BacklogLabelTabScope.all => true,
-        BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
-        BacklogLabelTabScope.label => combinedLabels.contains(labelTab.labelId),
-      };
-      if (!matchesLabelScope) return false;
+      if (!labelTab.matches(t, combinedLabels, deadlineOf(t))) return false;
 
       return filter.applyToTask(t, project?.labelIds ?? []);
     }).toList();
@@ -122,11 +118,15 @@ class _BacklogListState extends ConsumerState<BacklogList> {
       ..addAll({for (final t in provider.unscheduledTasks) t.id: t});
 
     final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
+    final isDeadlineTab = labelTab.scope == BacklogLabelTabScope.deadlines;
     final activeHierarchical = TaskHierarchyUtils.buildHierarchy(
-      activeTasks,
+      isDeadlineTab ? sortByDeadline(deadlineOf, activeTasks) : activeTasks,
       allTasks: allAvailableTasks,
       collapsedParentIds: collapsedParentIds,
       asParentContainers: true,
+      detachedIds: isDeadlineTab
+          ? detachedSubtaskIds(activeTasks, provider.getById)
+          : const {},
     );
     final completedHierarchical = TaskHierarchyUtils.buildHierarchy(
       completedTasks,
@@ -194,6 +194,7 @@ class _BacklogListState extends ConsumerState<BacklogList> {
                                   node: node,
                                   index: actualIndex,
                                   visualIndex: index,
+                                  isDraggable: !isDeadlineTab,
                                   allTasks: allTasks,
                                   selectedTaskIds: widget.selectedTaskIds,
                                   highlightedTaskId: widget.highlightedTaskId,

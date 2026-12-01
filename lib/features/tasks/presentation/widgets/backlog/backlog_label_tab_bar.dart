@@ -3,6 +3,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_provide
 import 'package:carpe_diem/features/labels/data/models/label.dart';
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/tasks/domain/deadline_sort.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:dotmaterial/dotmaterial.dart';
@@ -57,13 +58,11 @@ class _BacklogLabelTabBarState extends ConsumerState<BacklogLabelTabBar>
             return true;
           }).toList();
 
-    if (allLabels.isEmpty) return const SizedBox.shrink();
-
-    final currentIndex = state.getIndex(labels);
-    _syncController(labels.length + 2, currentIndex);
+    final tabs = backlogTabs(labels, hasLabels: allLabels.isNotEmpty);
+    _syncController(tabs.length, state.getIndex(tabs));
 
     ref.listen(backlogLabelTabProvider, (prev, next) {
-      final newIndex = next.getIndex(labels);
+      final newIndex = next.getIndex(tabs);
       if (_controller != null &&
           _controller!.index != newIndex &&
           newIndex < _controller!.length) {
@@ -73,74 +72,77 @@ class _BacklogLabelTabBarState extends ConsumerState<BacklogLabelTabBar>
 
     final taskState = ref.watch(taskProvider);
     final projectState = ref.watch(projectProvider);
-    final tasks = taskState.unscheduledTasks;
-
-    final labelCounts = <String, int>{};
-    var inboxCount = 0;
-    for (final t in tasks) {
-      final project = t.projectId != null
-          ? projectState.getById(t.projectId!)
-          : null;
-      final combined = {...t.labelIds, ...?project?.labelIds};
-      if (combined.isEmpty) {
-        inboxCount++;
-      } else {
-        for (final id in combined) {
-          labelCounts[id] = (labelCounts[id] ?? 0) + 1;
-        }
-      }
-    }
+    final taskLabels = [
+      for (final t in taskState.unscheduledTasks)
+        (
+          t,
+          {
+            ...t.labelIds,
+            ...?(t.projectId != null
+                    ? projectState.getById(t.projectId!)
+                    : null)
+                ?.labelIds,
+          },
+          effectiveDeadline(t, taskState.getById),
+        ),
+    ];
+    final labelsById = {for (final l in labels) l.id: l};
 
     return TabBar(
       controller: _controller,
       isScrollable: true,
       tabAlignment: TabAlignment.start,
-      tabs: _buildTabs(context, labels, tasks.length, inboxCount, labelCounts),
-      onTap: (index) {
-        if (index == 0) {
-          notifier.selectAll();
-        } else if (index == labels.length + 1) {
-          notifier.selectInbox();
-        } else {
-          notifier.selectLabel(labels[index - 1].id);
-        }
-      },
+      tabs: [
+        for (final tab in tabs)
+          _BacklogTab(
+            tab: tab,
+            label: labelsById[tab.labelId],
+            count: taskLabels
+                .where((e) => tab.matches(e.$1, e.$2, e.$3))
+                .length,
+          ),
+      ],
+      onTap: (index) => notifier.select(tabs[index]),
     );
   }
+}
 
-  List<Widget> _buildTabs(
-    BuildContext context,
-    List<Label> labels,
-    int allCount,
-    int inboxCount,
-    Map<String, int> labelCounts,
-  ) {
-    return [
-      HorizontalTab(
+class _BacklogTab extends StatelessWidget {
+  final BacklogLabelTabState tab;
+  final Label? label;
+  final int count;
+
+  const _BacklogTab({required this.tab, required this.count, this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final labelColor = label?.color.themeDependentColor(context);
+    return switch (tab.scope) {
+      BacklogLabelTabScope.all => HorizontalTab(
         icon: const Icon(Icons.all_inbox_rounded, size: 16),
         label: 'All',
-        count: allCount,
+        count: count,
       ),
-
-      for (final label in labels)
-        HorizontalTab(
-          icon: Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: label.color.themeDependentColor(context),
-              shape: BoxShape.circle,
-            ),
-          ),
-          label: label.name,
-          count: labelCounts[label.id] ?? 0,
-          accentColor: label.color.themeDependentColor(context),
-        ),
-      HorizontalTab(
+      BacklogLabelTabScope.deadlines => HorizontalTab(
+        icon: const Icon(Icons.flag_rounded, size: 16),
+        label: 'Deadlines',
+        count: count,
+      ),
+      BacklogLabelTabScope.inbox => HorizontalTab(
         icon: const Icon(Icons.inbox_rounded, size: 16),
         label: 'Inbox',
-        count: inboxCount,
+        count: count,
       ),
-    ];
+      BacklogLabelTabScope.label => HorizontalTab(
+        icon: Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: labelColor, shape: BoxShape.circle),
+        ),
+        label: label?.name ?? '',
+        count: count,
+        accentColor: labelColor,
+      ),
+    };
   }
 }
