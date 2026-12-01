@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carpe_diem/core/constants/app_constants.dart';
 import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -51,14 +53,49 @@ class UndoRedoState {
 class UndoRedoNotifier extends Notifier<UndoRedoState> {
   final _undoStack = <Command>[];
   final _redoStack = <Command>[];
+  Future<void> _tail = Future.value();
+
+  Future<T> _serial<T>(Future<T> Function() op) {
+    assert(
+      Zone.current[#undoRedoLock] != true,
+      'nested undo/redo op deadlocks',
+    );
+    final result = _tail.then(
+      (_) => runZoned(op, zoneValues: {#undoRedoLock: true}),
+    );
+    // why: one failed op must not poison every op queued after it
+    _tail = result.then((_) {}, onError: (_) {});
+    return result;
+  }
 
   @override
   UndoRedoState build() {
     return const UndoRedoState(canUndo: false, canRedo: false);
   }
 
-  Future<void> execute(Command cmd) async {
-    if (state.isProcessing) return;
+  /// Builds and executes a command in order with other undo/redo operations.
+  /// A null command is skipped. Errors leave the stacks unchanged.
+  Future<void> run(Future<Command?> Function() build) => _serial(() async {
+    state = state.copyWith(
+      isProcessing: true,
+      lastOperationType: UndoRedoOperationType.execute,
+    );
+    try {
+      final cmd = await build();
+      if (cmd != null) {
+        await _executeNow(cmd);
+      } else {
+        _updateState(UndoRedoOperationType.none);
+      }
+    } catch (_) {
+      _updateState(UndoRedoOperationType.none);
+      rethrow;
+    }
+  });
+
+  Future<void> execute(Command cmd) => _serial(() => _executeNow(cmd));
+
+  Future<void> _executeNow(Command cmd) async {
     state = state.copyWith(
       isProcessing: true,
       lastOperationType: UndoRedoOperationType.execute,
@@ -77,8 +114,10 @@ class UndoRedoNotifier extends Notifier<UndoRedoState> {
     }
   }
 
-  Future<void> undo() async {
-    if (state.isProcessing || _undoStack.isEmpty) return;
+  Future<void> undo() => _serial(_undoNow);
+
+  Future<void> _undoNow() async {
+    if (_undoStack.isEmpty) return;
     state = state.copyWith(
       isProcessing: true,
       lastOperationType: UndoRedoOperationType.undo,
@@ -95,8 +134,10 @@ class UndoRedoNotifier extends Notifier<UndoRedoState> {
     }
   }
 
-  Future<void> redo() async {
-    if (state.isProcessing || _redoStack.isEmpty) return;
+  Future<void> redo() => _serial(_redoNow);
+
+  Future<void> _redoNow() async {
+    if (_redoStack.isEmpty) return;
     state = state.copyWith(
       isProcessing: true,
       lastOperationType: UndoRedoOperationType.redo,
@@ -113,9 +154,10 @@ class UndoRedoNotifier extends Notifier<UndoRedoState> {
     }
   }
 
-  Future<void> jumpTo(Command targetCommand) async {
-    if (state.isProcessing) return;
+  Future<void> jumpTo(Command targetCommand) =>
+      _serial(() => _jumpToNow(targetCommand));
 
+  Future<void> _jumpToNow(Command targetCommand) async {
     final undoIndex = _undoStack.indexOf(targetCommand);
     if (undoIndex != -1) {
       final undosCount = _undoStack.length - 1 - undoIndex;
