@@ -185,7 +185,11 @@ void main() {
       },
     );
 
-    for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.tab]) {
+    for (final key in [
+      LogicalKeyboardKey.enter,
+      LogicalKeyboardKey.numpadEnter,
+      LogicalKeyboardKey.tab,
+    ]) {
       testWidgets(
         'selects suggestion on ${key.keyLabel} key and ignores when ctrl or meta is pressed',
         (tester) async {
