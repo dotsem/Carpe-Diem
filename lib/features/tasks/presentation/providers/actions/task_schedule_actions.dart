@@ -18,16 +18,17 @@ extension TaskScheduleActions on TaskNotifier {
     bool resetStatus = false,
     bool unscheduleChildren = false,
   }) async {
-    final subtasks = unscheduleChildren
-        ? await subtaskService.getAllSubtasksFromRepo(task.id)
-        : <Task>[];
-    final cmd = schedulingService.buildUnscheduleCascadeCommand(
-      task: task,
-      resetStatus: resetStatus,
-      unscheduleChildren: unscheduleChildren,
-      subtasks: subtasks,
-    );
-    await executeCommand(cmd);
+    await runCommand(() async {
+      final subtasks = unscheduleChildren
+          ? await subtaskService.getAllSubtasksFromRepo(task.id)
+          : <Task>[];
+      return schedulingService.buildUnscheduleCascadeCommand(
+        task: task,
+        resetStatus: resetStatus,
+        unscheduleChildren: unscheduleChildren,
+        subtasks: subtasks,
+      );
+    });
   }
 
   Future<void> scheduleTaskWithCascade(
@@ -35,26 +36,28 @@ extension TaskScheduleActions on TaskNotifier {
     DateTime date, {
     required bool cascadeChildren,
   }) async {
-    final subtasks = cascadeChildren
-        ? await subtaskService.getAllSubtasksFromRepo(task.id)
-        : <Task>[];
-    final cmd = schedulingService.buildScheduleCascadeCommand(
-      task: task,
-      date: date,
-      cascadeChildren: cascadeChildren,
-      subtasks: subtasks,
-    );
-    await executeCommand(cmd);
+    await runCommand(() async {
+      final subtasks = cascadeChildren
+          ? await subtaskService.getAllSubtasksFromRepo(task.id)
+          : <Task>[];
+      return schedulingService.buildScheduleCascadeCommand(
+        task: task,
+        date: date,
+        cascadeChildren: cascadeChildren,
+        subtasks: subtasks,
+      );
+    });
   }
 
   Future<void> scheduleTasksForDate(List<String> taskIds, DateTime date) async {
-    final cmd = await schedulingService.buildBulkScheduleCommand(
-      taskIds: taskIds,
-      date: date,
-      getTaskById: (id) async =>
-          tasksState.getById(id) ?? await repo.getById(id),
+    await runCommand(
+      () => schedulingService.buildBulkScheduleCommand(
+        taskIds: taskIds,
+        date: date,
+        getTaskById: (id) async =>
+            tasksState.getById(id) ?? await repo.getById(id),
+      ),
     );
-    if (cmd != null) await executeCommand(cmd);
   }
 
   Future<void> scheduleTasksForToday(List<String> taskIds) async {

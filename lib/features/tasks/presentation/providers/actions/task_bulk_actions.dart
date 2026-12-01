@@ -24,97 +24,95 @@ extension TaskBulkActions on TaskNotifier {
     bool updateBlockedById = false,
     bool clearBlockedById = false,
   }) async {
-    DateTime? projectDeadline;
-    var shouldInheritDeadline = false;
-    if (updateProjectId &&
-        projectId != null &&
-        settings.inheritProjectDeadline) {
-      final project = await projectRepo.getById(projectId);
-      if (project?.deadline != null) {
-        projectDeadline = project!.deadline;
-        shouldInheritDeadline = true;
-      }
-    }
-
-    final commands = <Command>[];
-    for (final id in taskIds) {
-      final task = tasksState.getById(id) ?? await repo.getById(id);
-      if (task != null) {
-        final updated = task.copyWith(
-          isUrgent: updateUrgent ? isUrgent ?? task.isUrgent : task.isUrgent,
-          scheduledDate: clearScheduledDate
-              ? null
-              : (updateScheduledDate ? scheduledDate : task.scheduledDate),
-          projectId: clearProjectId
-              ? null
-              : (updateProjectId ? projectId : task.projectId),
-          deadline: clearDeadline
-              ? null
-              : (updateDeadline
-                    ? deadline
-                    : (shouldInheritDeadline
-                          ? projectDeadline
-                          : task.deadline)),
-          blockedById: clearBlockedById
-              ? null
-              : (updateBlockedById ? blockedById : task.blockedById),
-        );
-        commands.add(
-          UpdateCommand(
-            repo: repo,
-            previous: task,
-            next: updated,
-            displayName: task.title,
-          ),
-        );
-        if (settings.inheritParentDeadline && updated.deadline != null) {
-          final propCmds = await deadlinePropagationService
-              .buildPropagationCommands(updated);
-          commands.addAll(propCmds);
+    await runCommand(() async {
+      DateTime? projectDeadline;
+      var shouldInheritDeadline = false;
+      if (updateProjectId &&
+          projectId != null &&
+          settings.inheritProjectDeadline) {
+        final project = await projectRepo.getById(projectId);
+        if (project?.deadline != null) {
+          projectDeadline = project!.deadline;
+          shouldInheritDeadline = true;
         }
       }
-    }
 
-    if (commands.isNotEmpty) {
-      final compound = CompoundCommand(
-        commands,
-        'Update ${commands.length} tasks',
-      );
-      await executeCommand(compound);
-    }
+      final commands = <Command>[];
+      for (final id in taskIds) {
+        final task = tasksState.getById(id) ?? await repo.getById(id);
+        if (task != null) {
+          final updated = task.copyWith(
+            isUrgent: updateUrgent ? isUrgent ?? task.isUrgent : task.isUrgent,
+            scheduledDate: clearScheduledDate
+                ? null
+                : (updateScheduledDate ? scheduledDate : task.scheduledDate),
+            projectId: clearProjectId
+                ? null
+                : (updateProjectId ? projectId : task.projectId),
+            deadline: clearDeadline
+                ? null
+                : (updateDeadline
+                      ? deadline
+                      : (shouldInheritDeadline
+                            ? projectDeadline
+                            : task.deadline)),
+            blockedById: clearBlockedById
+                ? null
+                : (updateBlockedById ? blockedById : task.blockedById),
+          );
+          commands.add(
+            UpdateCommand(
+              repo: repo,
+              previous: task,
+              next: updated,
+              displayName: task.title,
+            ),
+          );
+          if (settings.inheritParentDeadline && updated.deadline != null) {
+            final propCmds = await deadlinePropagationService
+                .buildPropagationCommands(updated);
+            commands.addAll(propCmds);
+          }
+        }
+      }
+
+      if (commands.isNotEmpty) {
+        return CompoundCommand(commands, 'Update ${commands.length} tasks');
+      }
+      return null;
+    });
   }
 
   Future<void> bulkDeleteTasks({required List<String> taskIds}) async {
-    final allIdsToDelete = <String>{...taskIds};
-    for (final id in taskIds) {
-      final subtasks = await subtaskService.getAllSubtasksFromRepo(id);
-      for (final s in subtasks) {
-        allIdsToDelete.add(s.id);
+    await runCommand(() async {
+      final allIdsToDelete = <String>{...taskIds};
+      for (final id in taskIds) {
+        final subtasks = await subtaskService.getAllSubtasksFromRepo(id);
+        for (final s in subtasks) {
+          allIdsToDelete.add(s.id);
+        }
       }
-    }
 
-    final commands = <Command>[];
-    for (final id in allIdsToDelete) {
-      final task = tasksState.getById(id) ?? await repo.getById(id);
-      if (task != null) {
-        commands.add(
-          DeleteCommand(
-            repo: repo,
-            item: task,
-            id: task.id,
-            displayName: task.title,
-          ),
-        );
+      final commands = <Command>[];
+      for (final id in allIdsToDelete) {
+        final task = tasksState.getById(id) ?? await repo.getById(id);
+        if (task != null) {
+          commands.add(
+            DeleteCommand(
+              repo: repo,
+              item: task,
+              id: task.id,
+              displayName: task.title,
+            ),
+          );
+        }
       }
-    }
 
-    if (commands.isNotEmpty) {
-      final compound = CompoundCommand(
-        commands,
-        'Delete ${commands.length} tasks',
-      );
-      await executeCommand(compound);
-    }
+      if (commands.isNotEmpty) {
+        return CompoundCommand(commands, 'Delete ${commands.length} tasks');
+      }
+      return null;
+    });
   }
 
   Future<void> importTasksFromMarkdown({
@@ -124,58 +122,59 @@ extension TaskBulkActions on TaskNotifier {
     final tasks = TaskMarkdownParser.parseMarkdown(markdown);
     if (tasks.isEmpty) return;
 
-    DateTime? projectDeadline;
-    if (projectId != null && settings.inheritProjectDeadline) {
-      final project = await projectRepo.getById(projectId);
-      projectDeadline = project?.deadline;
-    }
+    await runCommand(() async {
+      DateTime? projectDeadline;
+      if (projectId != null && settings.inheritProjectDeadline) {
+        final project = await projectRepo.getById(projectId);
+        projectDeadline = project?.deadline;
+      }
 
-    final existing = await reorderService.getRelevantTasksList(
-      parentId: null,
-      projectId: projectId,
-      scheduledDate: null,
-    );
-
-    final dummy = Task(
-      id: '',
-      title: '',
-      projectId: projectId,
-      deadline: projectDeadline?.normalize,
-      createdAt: DateTime.now(),
-    );
-
-    final activeList = existing
-        .where(
-          (t) => TaskReorderEngine.inSameGroup(t, dummy, settings.taskPrefs),
-        )
-        .toList();
-
-    String? currentRank;
-    for (var i = activeList.length - 1; i >= 0 && currentRank == null; i--) {
-      currentRank = TaskReorderEngine.getEffectiveRank(activeList, i);
-    }
-
-    final commands = <Command>[];
-    for (final task in tasks) {
-      currentRank = currentRank == null
-          ? LexoRank.defaultRank
-          : LexoRank.generateBottom(currentRank);
-      final resolved = task.copyWith(
+      final existing = await reorderService.getRelevantTasksList(
+        parentId: null,
         projectId: projectId,
-        deadline: projectDeadline,
-        sortOrder: currentRank,
+        scheduledDate: null,
       );
-      commands.add(
-        CreateCommand(
-          repo: repo,
-          item: resolved,
-          id: resolved.id,
-          displayName: resolved.title,
-        ),
-      );
-    }
 
-    final compound = CompoundCommand(commands, 'Import ${tasks.length} tasks');
-    await executeCommand(compound);
+      final dummy = Task(
+        id: '',
+        title: '',
+        projectId: projectId,
+        deadline: projectDeadline?.normalize,
+        createdAt: DateTime.now(),
+      );
+
+      final activeList = existing
+          .where(
+            (t) => TaskReorderEngine.inSameGroup(t, dummy, settings.taskPrefs),
+          )
+          .toList();
+
+      String? currentRank;
+      for (var i = activeList.length - 1; i >= 0 && currentRank == null; i--) {
+        currentRank = TaskReorderEngine.getEffectiveRank(activeList, i);
+      }
+
+      final commands = <Command>[];
+      for (final task in tasks) {
+        currentRank = currentRank == null
+            ? LexoRank.defaultRank
+            : LexoRank.generateBottom(currentRank);
+        final resolved = task.copyWith(
+          projectId: projectId,
+          deadline: projectDeadline,
+          sortOrder: currentRank,
+        );
+        commands.add(
+          CreateCommand(
+            repo: repo,
+            item: resolved,
+            id: resolved.id,
+            displayName: resolved.title,
+          ),
+        );
+      }
+
+      return CompoundCommand(commands, 'Import ${tasks.length} tasks');
+    });
   }
 }

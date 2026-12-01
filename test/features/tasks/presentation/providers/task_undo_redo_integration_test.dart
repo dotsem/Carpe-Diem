@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carpe_diem/core/undo_redo/undo_redo_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/subtask_completion_conflict.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -32,6 +34,40 @@ void main() {
 
     tearDown(() {
       container.dispose();
+    });
+
+    test('concurrent updates undo to the first update', () async {
+      final original = createTestTask(title: 'Original');
+      final first = original.copyWith(title: 'First');
+      final second = original.copyWith(title: 'Second');
+      final rows = <String, Task>{original.id: original};
+      final firstWrite = Completer<void>();
+      final releaseFirstWrite = Completer<void>();
+      var updateCount = 0;
+      when(() => mockTaskRepo.getById(any())).thenAnswer(
+        (invocation) async => rows[invocation.positionalArguments.first],
+      );
+      when(() => mockTaskRepo.update(any())).thenAnswer((invocation) async {
+        final task = invocation.positionalArguments.first as Task;
+        if (updateCount++ == 0) {
+          firstWrite.complete();
+          await releaseFirstWrite.future;
+        }
+        rows[task.id] = task;
+      });
+
+      final notifier = container.read(taskProvider.notifier);
+      final undoRedo = container.read(undoRedoProvider.notifier);
+      final firstUpdate = notifier.updateTask(first);
+      await firstWrite.future;
+      final secondUpdate = notifier.updateTask(second);
+      releaseFirstWrite.complete();
+      await Future.wait([firstUpdate, secondUpdate]);
+
+      expect(rows[original.id]?.title, 'Second');
+      expect(undoRedo.state.undoStack, hasLength(2));
+      await undoRedo.undo();
+      expect(rows[original.id]?.title, 'First');
     });
 
     test(

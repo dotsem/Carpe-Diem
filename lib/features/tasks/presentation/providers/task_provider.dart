@@ -68,6 +68,11 @@ class TaskNotifier extends Notifier<TaskState> {
     await refreshAll();
   }
 
+  Future<void> runCommand(Future<Command?> Function() build) async {
+    await ref.read(undoRedoProvider.notifier).run(build);
+    await refreshAll();
+  }
+
   Future<void> loadTasksForDate(DateTime date, {bool silent = false}) async {
     if (!silent) state = state.copyWith(isLoading: true);
     final normalized = date.normalize;
@@ -104,31 +109,34 @@ class TaskNotifier extends Notifier<TaskState> {
   }
 
   Future<void> addTask(TaskDraft draft) async {
-    final task = await crudService.buildNewTask(draft);
-    final cmd = await crudService.buildCreateWithPropagationCommand(task: task);
-    await executeCommand(cmd);
+    await runCommand(() async {
+      final task = await crudService.buildNewTask(draft);
+      return await crudService.buildCreateWithPropagationCommand(task: task);
+    });
   }
 
   Future<void> updateTask(Task task, {TaskPlacement? placement}) async {
-    final oldTask = await repo.getById(task.id);
-    if (oldTask == null) return;
-    final updated = await crudService.resolveUpdatedTask(
-      task: task,
-      placement: placement,
-    );
-    final cmd = await crudService.buildUpdateWithPropagationCommand(
-      previous: oldTask,
-      next: updated,
-    );
-    await executeCommand(cmd);
+    await runCommand(() async {
+      final oldTask = await repo.getById(task.id);
+      if (oldTask == null) return null;
+      final updated = await crudService.resolveUpdatedTask(
+        task: task,
+        placement: placement,
+      );
+      return await crudService.buildUpdateWithPropagationCommand(
+        previous: oldTask,
+        next: updated,
+      );
+    });
   }
 
   Future<void> deleteTask(Task task, {bool deleteSubtasks = true}) async {
-    final cmd = await crudService.buildDeleteCommand(
-      task: task,
-      deleteSubtasks: deleteSubtasks,
+    await runCommand(
+      () => crudService.buildDeleteCommand(
+        task: task,
+        deleteSubtasks: deleteSubtasks,
+      ),
     );
-    await executeCommand(cmd);
   }
 
   Future<void> reorderTask(
@@ -161,11 +169,12 @@ class TaskNotifier extends Notifier<TaskState> {
       settings.taskPrefs,
       isPlanOrder: isPlanOrder,
     );
-    final cmd = await reorderService.buildBulkReorderCommand(
-      updates: updates,
-      isPlanOrder: isPlanOrder,
+    await runCommand(
+      () => reorderService.buildBulkReorderCommand(
+        updates: updates,
+        isPlanOrder: isPlanOrder,
+      ),
     );
-    if (cmd != null) await executeCommand(cmd);
   }
 
   List<Task> getAllSubtasks(String parentId) => subtaskService.getAllSubtasks(

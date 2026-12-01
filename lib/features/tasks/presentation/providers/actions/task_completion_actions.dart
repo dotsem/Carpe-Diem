@@ -11,15 +11,16 @@ extension TaskCompletionActions on TaskNotifier {
     String? newSortOrder,
     String? newPlanSortOrder,
   }) async {
-    final oldTask = await repo.getById(task.id) ?? task;
-    final cmd = TaskCompletionService.buildStatusUpdateCommand(
-      repo: repo,
-      task: oldTask,
-      status: status,
-      newSortOrder: newSortOrder,
-      newPlanSortOrder: newPlanSortOrder,
-    );
-    await executeCommand(cmd);
+    await runCommand(() async {
+      final oldTask = await repo.getById(task.id) ?? task;
+      return TaskCompletionService.buildStatusUpdateCommand(
+        repo: repo,
+        task: oldTask,
+        status: status,
+        newSortOrder: newSortOrder,
+        newPlanSortOrder: newPlanSortOrder,
+      );
+    });
     if (status.isDone) await _promptParent(task);
   }
 
