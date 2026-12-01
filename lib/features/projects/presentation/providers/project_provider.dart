@@ -96,36 +96,37 @@ class ProjectNotifier extends Notifier<ProjectState> {
     }).toList()..sort((a, b) => a.compareTo(b));
     state = state.copyWith(projects: currentProjects);
 
-    final oldProject = await _repo.getById(project.id);
-    if (oldProject == null) return;
-
-    await ref
-        .read(undoRedoProvider.notifier)
-        .execute(
-          UpdateCommand(
-            repo: _repo,
-            previous: oldProject,
-            next: updated,
-            displayName: oldProject.name,
-            customDescription: 'Reorder project: "${oldProject.name}"',
-          ),
-        );
+    var found = false;
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final oldProject = await _repo.getById(project.id);
+      if (oldProject == null) return null;
+      found = true;
+      return UpdateCommand(
+        repo: _repo,
+        previous: oldProject,
+        next: updated,
+        displayName: oldProject.name,
+        customDescription: 'Reorder project: "${oldProject.name}"',
+      );
+    });
+    if (!found) return;
     await loadProjects();
   }
 
   Future<void> updateProject(Project project) async {
-    final oldProject = await _repo.getById(project.id);
-    if (oldProject == null) return;
-    await ref
-        .read(undoRedoProvider.notifier)
-        .execute(
-          UpdateCommand(
-            repo: _repo,
-            previous: oldProject,
-            next: project,
-            displayName: project.name,
-          ),
-        );
+    var found = false;
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final oldProject = await _repo.getById(project.id);
+      if (oldProject == null) return null;
+      found = true;
+      return UpdateCommand(
+        repo: _repo,
+        previous: oldProject,
+        next: project,
+        displayName: project.name,
+      );
+    });
+    if (!found) return;
     await loadProjects();
   }
 
