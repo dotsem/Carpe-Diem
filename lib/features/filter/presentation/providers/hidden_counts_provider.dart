@@ -65,12 +65,7 @@ final hiddenUnscheduledTasksCountProvider = Provider<int>((ref) {
         : null;
     final combinedLabels = {...task.labelIds, ...?project?.labelIds};
 
-    final matchesTab = switch (tabState.scope) {
-      BacklogLabelTabScope.all => true,
-      BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
-      BacklogLabelTabScope.label => combinedLabels.contains(tabState.labelId),
-    };
-    if (!matchesTab) continue;
+    if (!tabState.matches(task, combinedLabels)) continue;
 
     if (!filter.applyToTask(task, project?.labelIds ?? [])) {
       hidden++;

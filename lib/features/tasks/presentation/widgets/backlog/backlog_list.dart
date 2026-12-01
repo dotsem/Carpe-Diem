@@ -4,6 +4,7 @@ import 'package:carpe_diem/features/projects/presentation/providers/project_prov
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
+import 'package:carpe_diem/features/tasks/domain/deadline_sort.dart';
 import 'package:carpe_diem/features/tasks/domain/task_hierarchy_utils.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_reorder_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
@@ -61,6 +62,11 @@ class _BacklogListState extends ConsumerState<BacklogList> {
       labelTab.scope != BacklogLabelTabScope.all;
 
   void _handleDrop(Task task, int newIndex, List<TaskHierarchyNode> nodes) {
+    // TODO: let TaskReorderScope disable reordering so the deadline tab stops animating a drop gap it ignores
+    if (ref.read(backlogLabelTabProvider).scope ==
+        BacklogLabelTabScope.deadlines) {
+      return;
+    }
     TaskReorderActions.dispatchReorder(
       notifier: ref.read(taskProvider.notifier),
       nodes: nodes,
@@ -83,13 +89,7 @@ class _BacklogListState extends ConsumerState<BacklogList> {
           ? projectState.getById(t.projectId!)
           : null;
       final combinedLabels = {...t.labelIds, ...?project?.labelIds};
-
-      final matchesLabelScope = switch (labelTab.scope) {
-        BacklogLabelTabScope.all => true,
-        BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
-        BacklogLabelTabScope.label => combinedLabels.contains(labelTab.labelId),
-      };
-      if (!matchesLabelScope) return false;
+      if (!labelTab.matches(t, combinedLabels)) return false;
 
       return filter.applyToTask(t, project?.labelIds ?? []);
     }).toList();
@@ -122,12 +122,15 @@ class _BacklogListState extends ConsumerState<BacklogList> {
       ..addAll({for (final t in provider.unscheduledTasks) t.id: t});
 
     final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
-    final activeHierarchical = TaskHierarchyUtils.buildHierarchy(
-      activeTasks,
-      allTasks: allAvailableTasks,
-      collapsedParentIds: collapsedParentIds,
-      asParentContainers: true,
-    );
+    final isDeadlineTab = labelTab.scope == BacklogLabelTabScope.deadlines;
+    final activeHierarchical = isDeadlineTab
+        ? [for (final t in sortByDeadline(activeTasks)) TaskNode(t, 0)]
+        : TaskHierarchyUtils.buildHierarchy(
+            activeTasks,
+            allTasks: allAvailableTasks,
+            collapsedParentIds: collapsedParentIds,
+            asParentContainers: true,
+          );
     final completedHierarchical = TaskHierarchyUtils.buildHierarchy(
       completedTasks,
       allTasks: allAvailableTasks,

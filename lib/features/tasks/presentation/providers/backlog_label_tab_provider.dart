@@ -3,20 +3,25 @@ import 'package:carpe_diem/features/common/presentation/providers/repository_pro
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/labels/data/models/label.dart';
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
+import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum BacklogLabelTabScope { all, label, inbox }
+enum BacklogLabelTabScope { all, deadlines, label, inbox }
 
 const String keyLastActiveTab =
     'last_active_tab'; // TODO: relocate this to a centralized place
 
+@immutable
 class BacklogLabelTabState {
   final BacklogLabelTabScope scope;
   final String? labelId;
 
   const BacklogLabelTabState.all()
     : scope = BacklogLabelTabScope.all,
+      labelId = null;
+  const BacklogLabelTabState.deadlines()
+    : scope = BacklogLabelTabScope.deadlines,
       labelId = null;
   const BacklogLabelTabState.inbox()
     : scope = BacklogLabelTabScope.inbox,
@@ -34,6 +39,9 @@ class BacklogLabelTabState {
     if (lastActiveTab == 'inbox') {
       return const BacklogLabelTabState.inbox();
     }
+    if (lastActiveTab == 'deadlines') {
+      return const BacklogLabelTabState.deadlines();
+    }
 
     if (validLabelIds != null && validLabelIds.contains(lastActiveTab)) {
       return BacklogLabelTabState.label(lastActiveTab);
@@ -42,17 +50,41 @@ class BacklogLabelTabState {
     return const BacklogLabelTabState.all();
   }
 
-  int getIndex(List<Label> labels) {
-    return switch (scope) {
-      BacklogLabelTabScope.all => 0,
-      BacklogLabelTabScope.inbox => labels.length + 1,
-      BacklogLabelTabScope.label => () {
-        final index = labels.indexWhere((l) => l.id == labelId);
-        return index >= 0 ? index + 1 : 0;
-      }(),
-    };
-  }
+  /// Position of this tab in [tabs], falling back to the "All" tab.
+  int getIndex(List<BacklogLabelTabState> tabs) =>
+      tabs.indexOf(this).clamp(0, tabs.length - 1);
+
+  /// Whether [task] belongs in this tab; [combinedLabels] includes the
+  /// labels inherited from the task's project.
+  bool matches(Task task, Set<String> combinedLabels) => switch (scope) {
+    BacklogLabelTabScope.all => true,
+    BacklogLabelTabScope.deadlines =>
+      task.deadline != null && !task.isCompleted,
+    BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
+    BacklogLabelTabScope.label => combinedLabels.contains(labelId),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is BacklogLabelTabState &&
+      other.scope == scope &&
+      other.labelId == labelId;
+
+  @override
+  int get hashCode => Object.hash(scope, labelId);
 }
+
+/// Backlog tabs in display order; the single source for tab indices.
+/// The inbox tab only exists while any label exists.
+List<BacklogLabelTabState> backlogTabs(
+  List<Label> visibleLabels, {
+  required bool hasLabels,
+}) => [
+  const BacklogLabelTabState.all(),
+  const BacklogLabelTabState.deadlines(),
+  for (final label in visibleLabels) BacklogLabelTabState.label(label.id),
+  if (hasLabels) const BacklogLabelTabState.inbox(),
+];
 
 class BacklogLabelTabNotifier extends Notifier<BacklogLabelTabState> {
   late final IKeyValueRepository _repo;
@@ -61,7 +93,7 @@ class BacklogLabelTabNotifier extends Notifier<BacklogLabelTabState> {
   BacklogLabelTabState build() {
     _repo = ref.watch(keyValueRepositoryProvider);
     ref.listen(labelProvider, (previous, next) {
-      if (next.labels.isEmpty && state.scope != BacklogLabelTabScope.all) {
+      if (next.labels.isEmpty && state.scope == BacklogLabelTabScope.inbox) {
         selectAll();
       } else if (state.scope == BacklogLabelTabScope.label &&
           !next.labels.any((l) => l.id == state.labelId)) {
@@ -112,20 +144,19 @@ class BacklogLabelTabNotifier extends Notifier<BacklogLabelTabState> {
     }
   }
 
-  void selectAll() {
-    state = const BacklogLabelTabState.all();
+  void select(BacklogLabelTabState tab) {
+    state = tab;
     saveLastActiveTab();
   }
 
-  void selectInbox() {
-    state = const BacklogLabelTabState.inbox();
-    saveLastActiveTab();
-  }
+  void selectAll() => select(const BacklogLabelTabState.all());
 
-  void selectLabel(String labelId) {
-    state = BacklogLabelTabState.label(labelId);
-    saveLastActiveTab();
-  }
+  void selectDeadlines() => select(const BacklogLabelTabState.deadlines());
+
+  void selectInbox() => select(const BacklogLabelTabState.inbox());
+
+  void selectLabel(String labelId) =>
+      select(BacklogLabelTabState.label(labelId));
 
   List<Label> _getVisibleLabels() {
     final allLabels = ref.read(labelProvider).labels;
@@ -142,34 +173,16 @@ class BacklogLabelTabNotifier extends Notifier<BacklogLabelTabState> {
     }).toList();
   }
 
-  void nextTab() {
-    final allLabels = ref.read(labelProvider).labels;
-    if (allLabels.isEmpty) return;
-    final visible = _getVisibleLabels();
-    final total = visible.length + 2;
-    final currentIndex = state.getIndex(visible);
-    final targetIndex = (currentIndex + 1) % total;
-    _selectByIndex(targetIndex, visible);
-  }
+  void nextTab() => _cycle(1);
 
-  void prevTab() {
-    final allLabels = ref.read(labelProvider).labels;
-    if (allLabels.isEmpty) return;
-    final visible = _getVisibleLabels();
-    final total = visible.length + 2;
-    final currentIndex = state.getIndex(visible);
-    final targetIndex = (currentIndex - 1 + total) % total;
-    _selectByIndex(targetIndex, visible);
-  }
+  void prevTab() => _cycle(-1);
 
-  void _selectByIndex(int index, List<Label> visible) {
-    if (index == 0) {
-      selectAll();
-    } else if (index == visible.length + 1) {
-      selectInbox();
-    } else if (index > 0 && index <= visible.length) {
-      selectLabel(visible[index - 1].id);
-    }
+  void _cycle(int delta) {
+    final tabs = backlogTabs(
+      _getVisibleLabels(),
+      hasLabels: ref.read(labelProvider).labels.isNotEmpty,
+    );
+    select(tabs[(state.getIndex(tabs) + delta) % tabs.length]);
   }
 }
 
