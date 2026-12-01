@@ -185,67 +185,73 @@ void main() {
       },
     );
 
-    testWidgets(
-      'selects suggestion on enter key and ignores when ctrl or meta is pressed',
-      (tester) async {
-        final mockSettingsRepo = MockKeyValueRepository();
-        when(
-          mockSettingsRepo.getAll,
-        ).thenAnswer((_) async => {'keep_tags_in_title': 'true'});
+    for (final key in [
+      LogicalKeyboardKey.enter,
+      LogicalKeyboardKey.numpadEnter,
+      LogicalKeyboardKey.tab,
+    ]) {
+      testWidgets(
+        'selects suggestion on ${key.keyLabel} key and ignores when ctrl or meta is pressed',
+        (tester) async {
+          final mockSettingsRepo = MockKeyValueRepository();
+          when(
+            mockSettingsRepo.getAll,
+          ).thenAnswer((_) async => {'keep_tags_in_title': 'true'});
 
-        final container = ProviderContainer(
-          overrides: [
-            tagRepositoryProvider.overrideWithValue(mockTagRepo),
-            tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
-            keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
-          ],
-        );
+          final container = ProviderContainer(
+            overrides: [
+              tagRepositoryProvider.overrideWithValue(mockTagRepo),
+              tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+              keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+            ],
+          );
 
-        await container.read(tagProvider.notifier).loadTags();
-        await container.read(tagIconProvider.notifier).loadIcons();
-        await container.read(settingsProvider.notifier).loadSettings();
+          await container.read(tagProvider.notifier).loadTags();
+          await container.read(tagIconProvider.notifier).loadIcons();
+          await container.read(settingsProvider.notifier).loadSettings();
 
-        Tag? selectedTag;
+          Tag? selectedTag;
 
-        await tester.pumpWidget(
-          UncontrolledProviderScope(
-            container: container,
-            child: MaterialApp(
-              home: Scaffold(
-                body: TagAutocompleteTextField(
-                  controller: controller,
-                  onTagSelected: (tag) => selectedTag = tag,
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: MaterialApp(
+                home: Scaffold(
+                  body: TagAutocompleteTextField(
+                    controller: controller,
+                    onTagSelected: (tag) => selectedTag = tag,
+                  ),
                 ),
               ),
             ),
-          ),
-        );
+          );
 
-        await tester.pumpAndSettle();
+          await tester.pumpAndSettle();
 
-        await tester.enterText(find.byType(TextField), 'Hello #');
-        await tester.pump();
-        await tester.pump();
+          await tester.enterText(find.byType(TextField), 'Hello #');
+          await tester.pump();
+          await tester.pump();
 
-        expect(find.text('#work'), findsOneWidget);
-        expect(find.text('#personal'), findsOneWidget);
+          expect(find.text('#work'), findsOneWidget);
+          expect(find.text('#personal'), findsOneWidget);
 
-        await simulateKeyDownEvent(LogicalKeyboardKey.controlLeft);
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await simulateKeyUpEvent(LogicalKeyboardKey.controlLeft);
-        await tester.pump();
+          await simulateKeyDownEvent(LogicalKeyboardKey.controlLeft);
+          await tester.sendKeyEvent(key);
+          await simulateKeyUpEvent(LogicalKeyboardKey.controlLeft);
+          await tester.pump();
 
-        expect(selectedTag, isNull);
-        expect(controller.text, equals('Hello #'));
+          expect(selectedTag, isNull);
+          expect(controller.text, equals('Hello #'));
 
-        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-        await tester.pump();
+          await tester.sendKeyEvent(key);
+          await tester.pump();
 
-        expect(selectedTag, isNotNull);
-        expect(selectedTag!.name, equals('work'));
-        expect(controller.text, equals('Hello #work '));
-      },
-    );
+          expect(selectedTag, isNotNull);
+          expect(selectedTag!.name, equals('work'));
+          expect(controller.text, equals('Hello #work '));
+        },
+      );
+    }
 
     testWidgets(
       'scrolls dropdown when navigating past visible items with arrow down',
