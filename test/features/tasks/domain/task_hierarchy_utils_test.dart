@@ -279,5 +279,25 @@ void main() {
         expect(result[2].depth, 1);
       },
     );
+
+    test('buildHierarchy emits detached subtasks at root level', () {
+      final tasks = [
+        Task(id: 'p', title: 'p', createdAt: now),
+        Task(id: 'kept', title: 'kept', createdAt: now, parentId: 'p'),
+        Task(id: 'loose', title: 'loose', createdAt: now, parentId: 'p'),
+      ];
+
+      final result = TaskHierarchyUtils.buildHierarchy(
+        tasks,
+        detachedIds: {'loose'},
+      );
+
+      expect(result.map((n) => (n.task?.id, n.depth)), [
+        ('p', 0),
+        ('kept', 1),
+        ('loose', 0),
+      ]);
+      expect((result[2] as TaskNode).isBundledUnderParent, isFalse);
+    });
   });
 }

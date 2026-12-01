@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/tasks/domain/deadline_sort.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,8 @@ final hiddenUnscheduledTasksCountProvider = Provider<int>((ref) {
         : null;
     final combinedLabels = {...task.labelIds, ...?project?.labelIds};
 
-    if (!tabState.matches(task, combinedLabels)) continue;
+    final deadline = effectiveDeadline(task, taskState.getById);
+    if (!tabState.matches(task, combinedLabels, deadline)) continue;
 
     if (!filter.applyToTask(task, project?.labelIds ?? [])) {
       hidden++;

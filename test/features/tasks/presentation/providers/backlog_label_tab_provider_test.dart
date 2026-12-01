@@ -76,20 +76,20 @@ void main() {
         );
       });
 
-      test('deadlines tab matches only open tasks with a deadline', () {
+      test('deadlines tab matches open tasks with an effective deadline', () {
         const tab = BacklogLabelTabState.deadlines();
-        final base = Task(
-          id: 't',
-          title: 't',
-          createdAt: DateTime(2026),
-          deadline: DateTime(2026, 12, 5),
-        );
-        expect(tab.matches(base, const {}), isTrue);
+        final task = Task(id: 't', title: 't', createdAt: DateTime(2026));
+        final deadline = DateTime(2026, 12, 5);
+        expect(tab.matches(task, const {}, deadline), isTrue);
         expect(
-          tab.matches(base.copyWith(status: TaskStatus.done), const {}),
+          tab.matches(
+            task.copyWith(status: TaskStatus.done),
+            const {},
+            deadline,
+          ),
           isFalse,
         );
-        expect(tab.matches(base.copyWith(deadline: null), const {}), isFalse);
+        expect(tab.matches(task, const {}, null), isFalse);
       });
     });
 

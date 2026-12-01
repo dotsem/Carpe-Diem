@@ -55,14 +55,15 @@ class BacklogLabelTabState {
       tabs.indexOf(this).clamp(0, tabs.length - 1);
 
   /// Whether [task] belongs in this tab; [combinedLabels] includes the
-  /// labels inherited from the task's project.
-  bool matches(Task task, Set<String> combinedLabels) => switch (scope) {
-    BacklogLabelTabScope.all => true,
-    BacklogLabelTabScope.deadlines =>
-      task.deadline != null && !task.isCompleted,
-    BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
-    BacklogLabelTabScope.label => combinedLabels.contains(labelId),
-  };
+  /// labels inherited from the task's project and [deadline] is the one
+  /// resolved by `effectiveDeadline`.
+  bool matches(Task task, Set<String> combinedLabels, DateTime? deadline) =>
+      switch (scope) {
+        BacklogLabelTabScope.all => true,
+        BacklogLabelTabScope.deadlines => deadline != null && !task.isCompleted,
+        BacklogLabelTabScope.inbox => combinedLabels.isEmpty,
+        BacklogLabelTabScope.label => combinedLabels.contains(labelId),
+      };
 
   @override
   bool operator ==(Object other) =>

@@ -83,13 +83,14 @@ class _BacklogListState extends ConsumerState<BacklogList> {
     final projectState = ref.watch(projectProvider);
     final filter = ref.watch(filterProvider).activeFilter;
     final labelTab = ref.watch(backlogLabelTabProvider);
+    DateTime? deadlineOf(Task t) => effectiveDeadline(t, provider.getById);
 
     var allTasks = provider.unscheduledTasks.where((t) {
       final project = t.projectId != null
           ? projectState.getById(t.projectId!)
           : null;
       final combinedLabels = {...t.labelIds, ...?project?.labelIds};
-      if (!labelTab.matches(t, combinedLabels)) return false;
+      if (!labelTab.matches(t, combinedLabels, deadlineOf(t))) return false;
 
       return filter.applyToTask(t, project?.labelIds ?? []);
     }).toList();
@@ -123,14 +124,15 @@ class _BacklogListState extends ConsumerState<BacklogList> {
 
     final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
     final isDeadlineTab = labelTab.scope == BacklogLabelTabScope.deadlines;
-    final activeHierarchical = isDeadlineTab
-        ? [for (final t in sortByDeadline(activeTasks)) TaskNode(t, 0)]
-        : TaskHierarchyUtils.buildHierarchy(
-            activeTasks,
-            allTasks: allAvailableTasks,
-            collapsedParentIds: collapsedParentIds,
-            asParentContainers: true,
-          );
+    final activeHierarchical = TaskHierarchyUtils.buildHierarchy(
+      isDeadlineTab ? sortByDeadline(deadlineOf, activeTasks) : activeTasks,
+      allTasks: allAvailableTasks,
+      collapsedParentIds: collapsedParentIds,
+      asParentContainers: true,
+      detachedIds: isDeadlineTab
+          ? detachedSubtaskIds(activeTasks, provider.getById)
+          : const {},
+    );
     final completedHierarchical = TaskHierarchyUtils.buildHierarchy(
       completedTasks,
       allTasks: allAvailableTasks,

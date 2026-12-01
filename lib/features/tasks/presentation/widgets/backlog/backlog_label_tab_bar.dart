@@ -3,6 +3,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_provide
 import 'package:carpe_diem/features/labels/data/models/label.dart';
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/tasks/domain/deadline_sort.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:dotmaterial/dotmaterial.dart';
@@ -82,6 +83,7 @@ class _BacklogLabelTabBarState extends ConsumerState<BacklogLabelTabBar>
                     : null)
                 ?.labelIds,
           },
+          effectiveDeadline(t, taskState.getById),
         ),
     ];
     final labelsById = {for (final l in labels) l.id: l};
@@ -95,7 +97,9 @@ class _BacklogLabelTabBarState extends ConsumerState<BacklogLabelTabBar>
           _BacklogTab(
             tab: tab,
             label: labelsById[tab.labelId],
-            count: taskLabels.where((e) => tab.matches(e.$1, e.$2)).length,
+            count: taskLabels
+                .where((e) => tab.matches(e.$1, e.$2, e.$3))
+                .length,
           ),
       ],
       onTap: (index) => notifier.select(tabs[index]),

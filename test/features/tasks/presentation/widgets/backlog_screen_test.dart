@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/screens/backlog_screen.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_draggable_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,59 +96,103 @@ void main() {
       },
     );
 
-    testWidgets('deadlines tab lists open deadline tasks flat, nearest first', (
-      tester,
-    ) async {
-      final now = DateTime.now();
-      when(() => mockSettingsRepo.get(any())).thenAnswer((_) async => null);
-      when(() => mockSettingsRepo.set(any(), any())).thenAnswer((_) async {});
-      when(
-        () => mockTaskRepo.getUnscheduled(
-          prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
-        ),
-      ).thenAnswer(
-        (_) async => [
-          Task(id: 'parent', title: 'Parent no deadline', createdAt: now),
-          Task(
-            id: 'far',
-            title: 'Far deadline',
-            createdAt: now,
-            deadline: now.add(const Duration(days: 20)),
+    testWidgets(
+      'deadlines tab nests inheriting subtasks and detaches differing ones',
+      (tester) async {
+        final now = DateTime.now();
+        when(() => mockSettingsRepo.get(any())).thenAnswer((_) async => null);
+        when(() => mockSettingsRepo.set(any(), any())).thenAnswer((_) async {});
+        when(
+          () => mockTaskRepo.getUnscheduled(
+            prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
           ),
-          Task(
-            id: 'child',
-            title: 'Near subtask',
-            createdAt: now,
-            parentId: 'parent',
-            deadline: now.add(const Duration(days: 2)),
-          ),
-        ],
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskRepositoryProvider.overrideWithValue(mockTaskRepo),
-            projectRepositoryProvider.overrideWithValue(mockProjectRepo),
-            labelRepositoryProvider.overrideWithValue(mockLabelRepo),
-            historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
-            keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
-            tagRepositoryProvider.overrideWithValue(mockTagRepo),
-            tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
-            filterModeRepositoryProvider.overrideWithValue(mockFilterModeRepo),
+        ).thenAnswer(
+          (_) async => [
+            Task(id: 'parent', title: 'Parent no deadline', createdAt: now),
+            Task(
+              id: 'dl-parent',
+              title: 'Parent with deadline',
+              createdAt: now,
+              deadline: now.add(const Duration(days: 5)),
+            ),
+            Task(
+              id: 'dl-child',
+              title: 'Child inherits deadline',
+              createdAt: now,
+              parentId: 'dl-parent',
+            ),
+            Task(
+              id: 'dl-child-own',
+              title: 'Child own deadline',
+              createdAt: now,
+              parentId: 'dl-parent',
+              deadline: now.add(const Duration(days: 1)),
+            ),
+            Task(
+              id: 'far',
+              title: 'Far deadline',
+              createdAt: now,
+              deadline: now.add(const Duration(days: 20)),
+            ),
+            Task(
+              id: 'child',
+              title: 'Near subtask',
+              createdAt: now,
+              parentId: 'parent',
+              deadline: now.add(const Duration(days: 2)),
+            ),
           ],
-          child: const MaterialApp(home: Scaffold(body: BacklogScreen())),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
 
-      await tester.tap(find.text('Deadlines'));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(mockTaskRepo),
+              projectRepositoryProvider.overrideWithValue(mockProjectRepo),
+              labelRepositoryProvider.overrideWithValue(mockLabelRepo),
+              historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
+              keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+              tagRepositoryProvider.overrideWithValue(mockTagRepo),
+              tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+              filterModeRepositoryProvider.overrideWithValue(
+                mockFilterModeRepo,
+              ),
+            ],
+            child: const MaterialApp(home: Scaffold(body: BacklogScreen())),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Parent no deadline'), findsNothing);
-      final near = tester.getTopLeft(find.text('Near subtask')).dy;
-      final far = tester.getTopLeft(find.text('Far deadline')).dy;
-      expect(near, lessThan(far));
-    });
+        await tester.tap(find.text('Deadlines'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Parent no deadline'), findsNothing);
+        int depthOf(String title) => tester
+            .widget<BacklogDraggableItem>(
+              find.ancestor(
+                of: find.text(title),
+                matching: find.byType(BacklogDraggableItem),
+              ),
+            )
+            .node
+            .depth;
+        double topOf(String title) => tester.getTopLeft(find.text(title)).dy;
+
+        expect(depthOf('Child own deadline'), 0);
+        expect(depthOf('Near subtask'), 0);
+        expect(depthOf('Parent with deadline'), 0);
+        expect(depthOf('Child inherits deadline'), 1);
+        expect(topOf('Child own deadline'), lessThan(topOf('Near subtask')));
+        expect(topOf('Near subtask'), lessThan(topOf('Parent with deadline')));
+        expect(
+          topOf('Parent with deadline'),
+          lessThan(topOf('Child inherits deadline')),
+        );
+        expect(
+          topOf('Child inherits deadline'),
+          lessThan(topOf('Far deadline')),
+        );
+      },
+    );
   });
 }
