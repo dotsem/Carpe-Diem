@@ -18,6 +18,7 @@ class BacklogDraggableItem extends ConsumerWidget {
   final Widget Function(BuildContext, Task)? trailingBuilder;
   final double maxWidth;
   final int? visualIndex;
+  final bool isDraggable;
 
   const BacklogDraggableItem({
     required this.node,
@@ -32,6 +33,7 @@ class BacklogDraggableItem extends ConsumerWidget {
     super.key,
     this.trailingBuilder,
     this.visualIndex,
+    this.isDraggable = true,
   });
 
   @override
@@ -49,7 +51,7 @@ class BacklogDraggableItem extends ConsumerWidget {
 
     Widget draggableChild = child;
     final task = node.task;
-    if (task != null) {
+    if (task != null && isDraggable) {
       final isSelected = selectedTaskIds.contains(task.id);
 
       draggableChild = TaskPlatformDraggable(

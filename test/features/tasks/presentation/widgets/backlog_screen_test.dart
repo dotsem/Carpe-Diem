@@ -2,6 +2,7 @@ import 'package:carpe_diem/features/common/presentation/providers/repository_pro
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/screens/backlog_screen.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_draggable_item.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/task_platform_draggable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -97,7 +98,7 @@ void main() {
     );
 
     testWidgets(
-      'deadlines tab nests inheriting subtasks and detaches differing ones',
+      'deadlines tab nests inheriting subtasks, detaches differing ones and disables dragging',
       (tester) async {
         final now = DateTime.now();
         when(() => mockSettingsRepo.get(any())).thenAnswer((_) async => null);
@@ -163,8 +164,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        expect(find.byType(TaskPlatformDraggable), findsWidgets);
+
         await tester.tap(find.text('Deadlines'));
         await tester.pumpAndSettle();
+
+        expect(find.byType(TaskPlatformDraggable), findsNothing);
 
         expect(find.text('Parent no deadline'), findsNothing);
         int depthOf(String title) => tester

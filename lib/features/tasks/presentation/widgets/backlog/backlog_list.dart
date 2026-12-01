@@ -62,11 +62,6 @@ class _BacklogListState extends ConsumerState<BacklogList> {
       labelTab.scope != BacklogLabelTabScope.all;
 
   void _handleDrop(Task task, int newIndex, List<TaskHierarchyNode> nodes) {
-    // TODO: let TaskReorderScope disable reordering so the deadline tab stops animating a drop gap it ignores
-    if (ref.read(backlogLabelTabProvider).scope ==
-        BacklogLabelTabScope.deadlines) {
-      return;
-    }
     TaskReorderActions.dispatchReorder(
       notifier: ref.read(taskProvider.notifier),
       nodes: nodes,
@@ -199,6 +194,7 @@ class _BacklogListState extends ConsumerState<BacklogList> {
                                   node: node,
                                   index: actualIndex,
                                   visualIndex: index,
+                                  isDraggable: !isDeadlineTab,
                                   allTasks: allTasks,
                                   selectedTaskIds: widget.selectedTaskIds,
                                   highlightedTaskId: widget.highlightedTaskId,
