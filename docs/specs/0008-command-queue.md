@@ -1,6 +1,6 @@
 # 0008: Command queue
 
-Status: draft
+Status: approved
 
 ## Why
 
@@ -106,12 +106,16 @@ await runCommand(() async {
 | --- | --- |
 | `task_provider.dart` | `addTask`, `updateTask`, `deleteTask`, `bulkReorderTasks` |
 | `actions/task_completion_actions.dart` | `updateTaskStatus` |
-| `actions/task_bulk_actions.dart` | the three compound builders |
-| `actions/task_hierarchy_actions.dart` | the two compound builders |
-| `actions/task_schedule_actions.dart` | the builders that read the repo (check each one: `rescheduleOverdue` builds from its arguments and stays on `execute`) |
+| `actions/task_bulk_actions.dart` | `bulkUpdateTasks`, `bulkDeleteTasks`, `importTasksFromMarkdown` |
+| `actions/task_hierarchy_actions.dart` | `reparentTasks`, `createParentWithSubtasks` |
+| `actions/task_schedule_actions.dart` | `unScheduleTask`, `scheduleTaskWithCascade`, `scheduleTasksForDate` |
 | `project_provider.dart` | `reorderProject`, `updateProject` |
 | `label_provider.dart` | `updateLabel`, `deleteLabel` |
-| `tag_provider.dart` | `updateTag`, `deleteTag`, and the bulk path at line 155 if it reads the repo |
+| `tag_provider.dart` | `updateTag`, `deleteTag` |
+
+These stay on `execute`, because they build only from their arguments or in-memory state: `rescheduleOverdue`, `populateProfile`, and every create and delete not listed above.
+
+The project, label and tag providers have no `runCommand` wrapper. They call `ref.read(undoRedoProvider.notifier).run(...)` directly and keep their existing reloads after it.
 
 Optimistic state updates (`reorderTask`, `bulkReorderTasks`, `reorderProject`) stay outside the closure, so the UI still updates at once.
 
@@ -142,7 +146,7 @@ One PR.
   - Two undos queued with one command on the stack give one undo and one no-op.
   - `isProcessing` goes true→false once per operation (a listener counts the transitions).
   - Calling `execute` from inside a `run` builder throws the assertion error.
-- **Regression test for the stale snapshot**, in the task notifier tests, using the in-memory test database: two `updateTask` calls on the same task started without awaiting in between both apply. One undo restores the state after the first update, not the original.
+- **Regression test for the stale snapshot**, in `test/features/tasks/presentation/providers/task_undo_redo_integration_test.dart`, using `TestTaskRepositories`. Stub `mockTaskRepo.getById` and `update` against a shared `Map<String, Task>`, so a read sees the writes made before it. The test: start two `updateTask` calls on the same task without awaiting in between. Both must apply, and one undo must restore the state after the first update, not the original.
 - `flutter analyze` is clean. Existing `undo_redo_test`, `undo_redo_shortcuts_test` and the task provider tests pass.
 - **Manual:**
   - Double-click a task checkbox: it ends up back where it started, and two entries appear in the undo panel.
