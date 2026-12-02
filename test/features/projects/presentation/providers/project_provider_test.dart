@@ -78,6 +78,7 @@ void main() {
       expect(state.copyWith().projects, [project]);
       expect(state.getById('p1'), project);
       when(() => mockRepo.getById('p1')).thenAnswer((_) async => null);
+      when(() => mockRepo.getAll()).thenAnswer((_) async => []);
 
       await container.read(projectProvider.notifier).updateProject(project);
 
@@ -242,6 +243,7 @@ void main() {
         createdAt: DateTime(2026),
       );
       when(() => mockRepo.getById('gone')).thenAnswer((_) async => null);
+      when(() => mockRepo.getAll()).thenAnswer((_) async => []);
 
       await container
           .read(projectProvider.notifier)

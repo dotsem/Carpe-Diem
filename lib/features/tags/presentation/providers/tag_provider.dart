@@ -79,20 +79,18 @@ class TagNotifier extends Notifier<TagState> {
   }
 
   Future<void> updateTag(Tag tag, {IconData? icon}) async {
-    final oldTag = await _repo.getById(tag.id);
-    if (oldTag == null) return;
-    final iconRepo = ref.read(tagIconRepositoryProvider);
-    final taskRepo = ref.read(taskRepositoryProvider);
-
-    final command = UpdateTagCommand(
-      tagRepo: _repo,
-      iconRepo: iconRepo,
-      taskRepo: taskRepo,
-      previousTag: oldTag,
-      nextTag: tag,
-      newIcon: icon,
-    );
-    await ref.read(undoRedoProvider.notifier).execute(command);
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final oldTag = await _repo.getById(tag.id);
+      if (oldTag == null) return null;
+      return UpdateTagCommand(
+        tagRepo: _repo,
+        iconRepo: ref.read(tagIconRepositoryProvider),
+        taskRepo: ref.read(taskRepositoryProvider),
+        previousTag: oldTag,
+        nextTag: tag,
+        newIcon: icon,
+      );
+    });
     await loadTags();
     await ref.read(tagIconProvider.notifier).loadIcons();
     await ref.read(projectProvider.notifier).loadProjects();
@@ -100,18 +98,16 @@ class TagNotifier extends Notifier<TagState> {
   }
 
   Future<void> deleteTag(String id) async {
-    final tag = await _repo.getById(id);
-    if (tag == null) return;
-    final iconRepo = ref.read(tagIconRepositoryProvider);
-    final taskRepo = ref.read(taskRepositoryProvider);
-
-    final command = DeleteTagCommand(
-      tagRepo: _repo,
-      iconRepo: iconRepo,
-      taskRepo: taskRepo,
-      tag: tag,
-    );
-    await ref.read(undoRedoProvider.notifier).execute(command);
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final tag = await _repo.getById(id);
+      if (tag == null) return null;
+      return DeleteTagCommand(
+        tagRepo: _repo,
+        iconRepo: ref.read(tagIconRepositoryProvider),
+        taskRepo: ref.read(taskRepositoryProvider),
+        tag: tag,
+      );
+    });
     ref.read(filterProvider.notifier).removeTagFilter(id);
     await loadTags();
     await ref.read(tagIconProvider.notifier).loadIcons();

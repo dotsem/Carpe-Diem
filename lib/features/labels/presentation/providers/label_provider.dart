@@ -71,36 +71,32 @@ class LabelNotifier extends Notifier<LabelState> {
   }
 
   Future<void> updateLabel(Label label) async {
-    final oldLabel = await _repo.getById(label.id);
-    if (oldLabel == null) return;
-    await ref
-        .read(undoRedoProvider.notifier)
-        .execute(
-          UpdateCommand(
-            repo: _repo,
-            previous: oldLabel,
-            next: label,
-            displayName: label.name,
-          ),
-        );
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final oldLabel = await _repo.getById(label.id);
+      if (oldLabel == null) return null;
+      return UpdateCommand(
+        repo: _repo,
+        previous: oldLabel,
+        next: label,
+        displayName: label.name,
+      );
+    });
     await loadLabels();
     await ref.read(projectProvider.notifier).loadProjects();
     await ref.read(taskProvider.notifier).refreshTasks();
   }
 
   Future<void> deleteLabel(String id) async {
-    final label = await _repo.getById(id);
-    if (label == null) return;
-    await ref
-        .read(undoRedoProvider.notifier)
-        .execute(
-          DeleteCommand(
-            repo: _repo,
-            item: label,
-            id: label.id,
-            displayName: label.name,
-          ),
-        );
+    await ref.read(undoRedoProvider.notifier).run(() async {
+      final label = await _repo.getById(id);
+      if (label == null) return null;
+      return DeleteCommand(
+        repo: _repo,
+        item: label,
+        id: label.id,
+        displayName: label.name,
+      );
+    });
     ref.read(filterProvider.notifier).removeLabelFilter(id);
     await loadLabels();
     await ref.read(projectProvider.notifier).loadProjects();

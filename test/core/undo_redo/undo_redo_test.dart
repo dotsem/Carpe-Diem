@@ -77,7 +77,7 @@ void main() {
       expect(notifier.state.redoStack, isEmpty);
     });
 
-    test('should ignore commands when isProcessing is true', () async {
+    test('queues execute calls in order', () async {
       final completer = Completer<void>();
       final firstCmd = MockCommand();
       final secondCmd = MockCommand();
@@ -87,21 +87,119 @@ void main() {
       when(secondCmd.execute).thenAnswer((_) async => {});
       when(() => secondCmd.description).thenReturn('Second');
 
-      // start executing first command (async, doesn't complete yet)
       final future = notifier.execute(firstCmd);
-
-      expect(notifier.state.isProcessing, isTrue);
-
-      // try executing second command while first is still running
-      await notifier.execute(secondCmd);
-
-      // resolve first command execution
-      completer.complete();
-      await future;
-
-      // second command should have been ignored
+      final second = notifier.execute(secondCmd);
+      await Future<void>.delayed(Duration.zero);
       verifyNever(secondCmd.execute);
-      expect(notifier.state.undoStack, equals([firstCmd]));
+      completer.complete();
+      await Future.wait([future, second]);
+      verify(secondCmd.execute).called(1);
+      expect(notifier.state.undoStack, [firstCmd, secondCmd]);
+    });
+
+    test('undo queued behind execute undoes that execute', () async {
+      final gate = Completer<void>();
+      final cmd = MockCommand();
+      when(cmd.execute).thenAnswer((_) => gate.future);
+      when(cmd.undo).thenAnswer((_) async {});
+      when(() => cmd.description).thenReturn('Command');
+
+      final execute = notifier.execute(cmd);
+      final undo = notifier.undo();
+      gate.complete();
+      await Future.wait([execute, undo]);
+
+      verify(cmd.undo).called(1);
+      expect(notifier.state.undoStack, isEmpty);
+      expect(notifier.state.redoStack, [cmd]);
+    });
+
+    test('run builds after previous operation finishes', () async {
+      final gate = Completer<void>();
+      final cmd = MockCommand();
+      var databaseValue = 0;
+      when(cmd.execute).thenAnswer((_) async {
+        await gate.future;
+        databaseValue = 1;
+      });
+      when(() => cmd.description).thenReturn('Command');
+
+      final execute = notifier.execute(cmd);
+      var observed = -1;
+      final run = notifier.run(() async {
+        observed = databaseValue;
+        return null;
+      });
+      await Future<void>.delayed(Duration.zero);
+      expect(observed, -1);
+      gate.complete();
+      await Future.wait([execute, run]);
+      expect(observed, 1);
+      expect(notifier.state.undoStack, [cmd]);
+    });
+
+    test('null builder leaves stacks unchanged', () async {
+      await notifier.run(() async => null);
+      expect(notifier.state.undoStack, isEmpty);
+      expect(notifier.state.redoStack, isEmpty);
+      expect(notifier.state.isProcessing, isFalse);
+    });
+
+    test('failure reaches its caller and does not poison queue', () async {
+      final failed = MockCommand();
+      final next = MockCommand();
+      when(failed.execute).thenThrow(StateError('failed'));
+      when(next.execute).thenAnswer((_) async {});
+      when(() => next.description).thenReturn('Next');
+
+      final failure = expectLater(notifier.execute(failed), throwsStateError);
+      final success = notifier.execute(next);
+      await Future.wait([failure, success]);
+      expect(notifier.state.undoStack, [next]);
+      expect(notifier.state.isProcessing, isFalse);
+    });
+
+    test('two queued undos with one command give one undo', () async {
+      final cmd = MockCommand();
+      when(cmd.execute).thenAnswer((_) async {});
+      when(cmd.undo).thenAnswer((_) async {});
+      when(() => cmd.description).thenReturn('Command');
+      await notifier.execute(cmd);
+
+      await Future.wait([notifier.undo(), notifier.undo()]);
+      verify(cmd.undo).called(1);
+      expect(notifier.state.redoStack, [cmd]);
+    });
+
+    test('processing transitions once for each queued operation', () async {
+      final transitions = <bool>[];
+      final subscription = container.listen(undoRedoProvider, (previous, next) {
+        if (previous?.isProcessing != next.isProcessing) {
+          transitions.add(next.isProcessing);
+        }
+      });
+      final first = MockCommand();
+      final second = MockCommand();
+      for (final cmd in [first, second]) {
+        when(cmd.execute).thenAnswer((_) async {});
+        when(() => cmd.description).thenReturn('Command');
+      }
+
+      await Future.wait([notifier.execute(first), notifier.execute(second)]);
+      expect(transitions, [true, false, true, false]);
+      subscription.close();
+    });
+
+    test('nested execute from builder throws assertion', () async {
+      final cmd = MockCommand();
+      await expectLater(
+        notifier.run(() async {
+          await notifier.execute(cmd);
+          return null;
+        }),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(notifier.state.isProcessing, isFalse);
     });
 
     test('should evict oldest command when exceeding stack limit', () async {
@@ -182,7 +280,7 @@ void main() {
         when(cmd.execute).thenThrow(Exception('execution failed'));
         when(() => cmd.description).thenReturn('Mock Action');
 
-        expect(() => notifier.execute(cmd), throwsA(isA<Exception>()));
+        await expectLater(notifier.execute(cmd), throwsA(isA<Exception>()));
 
         final state = notifier.state;
         expect(state.canUndo, isFalse);
@@ -239,7 +337,7 @@ void main() {
         when(() => cmd.description).thenReturn('Mock Action');
 
         await notifier.execute(cmd);
-        expect(() => notifier.undo(), throwsA(isA<Exception>()));
+        await expectLater(notifier.undo(), throwsA(isA<Exception>()));
 
         final state = notifier.state;
         expect(state.canUndo, isTrue);
@@ -264,7 +362,7 @@ void main() {
 
         when(cmd.execute).thenThrow(Exception('redo failed'));
 
-        expect(() => notifier.redo(), throwsA(isA<Exception>()));
+        await expectLater(notifier.redo(), throwsA(isA<Exception>()));
 
         final state = notifier.state;
         expect(state.canUndo, isFalse);
