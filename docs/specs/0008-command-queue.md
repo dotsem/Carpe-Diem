@@ -1,6 +1,6 @@
 # 0008: Command queue
 
-Status: approved
+Status: done (#166)
 
 ## Why
 
