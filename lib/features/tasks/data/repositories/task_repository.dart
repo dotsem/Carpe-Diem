@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -5,10 +6,9 @@ import 'package:carpe_diem/features/tasks/data/repositories/task_event_logger.da
 import 'package:carpe_diem/features/tasks/data/repositories/task_order_sql.dart';
 import 'package:carpe_diem/features/tasks/data/repositories/task_relations_loader.dart';
 import 'package:carpe_diem/features/tasks/data/repositories/task_relations_writer.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class TaskRepository extends ITaskRepository {
-  final Database _db;
+  final SqliteSession session;
 
   static const _baseSelect = '''
     SELECT DISTINCT t.*, blocker.title AS blockerTitle, blocker.status AS blockerStatus
@@ -16,45 +16,49 @@ class TaskRepository extends ITaskRepository {
     LEFT JOIN tasks blocker ON t.blockedById = blocker.id
   ''';
 
-  TaskRepository(this._db);
+  TaskRepository(this.session);
 
   @override
   Future<List<Task>> getAll({
     bool prioritizeDeadlines = true,
     bool prioritizeOverdue = false,
   }) async {
-    final maps = await _db.rawQuery('''
+    final maps = await session.executor.rawQuery('''
       $_baseSelect
       LEFT JOIN projects p ON t.projectId = p.id
       WHERE p.isActive IS NULL OR p.isActive = 1
       ORDER BY ${taskOrderBy(tableAlias: 't', prioritizeDeadlines: prioritizeDeadlines, prioritizeOverdue: prioritizeOverdue)}
     ''');
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
   Future<Task?> getById(String id) async {
-    final maps = await _db.rawQuery('$_baseSelect WHERE t.id = ?', [id]);
+    final maps = await session.executor.rawQuery(
+      '$_baseSelect WHERE t.id = ?',
+      [id],
+    );
     if (maps.isEmpty) return null;
 
-    return (await loadTasksWithRelations(_db, maps)).first;
+    return (await loadTasksWithRelations(session.executor, maps)).first;
   }
 
   @override
   Future<List<Task>> getByBlockedBy(String taskId) async {
-    final maps = await _db.rawQuery('$_baseSelect WHERE t.blockedById = ?', [
-      taskId,
-    ]);
-    return await loadTasksWithRelations(_db, maps);
+    final maps = await session.executor.rawQuery(
+      '$_baseSelect WHERE t.blockedById = ?',
+      [taskId],
+    );
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
   Future<List<Task>> getByParent(String parentId) async {
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '$_baseSelect WHERE t.parentId = ? ORDER BY ${taskOrderBy(tableAlias: 't')}',
       [parentId],
     );
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -67,7 +71,7 @@ class TaskRepository extends ITaskRepository {
     final endOfDay = startOfDay.add(const Duration(days: 1));
     final scheduledDateStr = startOfDay.toIso8601String();
 
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '''
       $_baseSelect
       LEFT JOIN projects p ON t.projectId = p.id
@@ -82,7 +86,7 @@ class TaskRepository extends ITaskRepository {
       ],
     );
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -92,7 +96,7 @@ class TaskRepository extends ITaskRepository {
       today.month,
       today.day,
     ).toIso8601String();
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '''
       $_baseSelect
       LEFT JOIN projects p ON t.projectId = p.id
@@ -103,7 +107,7 @@ class TaskRepository extends ITaskRepository {
       [dateStr, TaskStatus.done.index],
     );
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -111,7 +115,7 @@ class TaskRepository extends ITaskRepository {
     bool prioritizeDeadlines = true,
     bool prioritizeOverdue = false,
   }) async {
-    final maps = await _db.rawQuery('''
+    final maps = await session.executor.rawQuery('''
       $_baseSelect
       LEFT JOIN projects p ON t.projectId = p.id
       WHERE t.scheduledDate IS NULL
@@ -119,7 +123,7 @@ class TaskRepository extends ITaskRepository {
       ORDER BY ${taskOrderBy(tableAlias: 't', prioritizeDeadlines: prioritizeDeadlines, prioritizeOverdue: prioritizeOverdue)}
     ''');
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -128,7 +132,7 @@ class TaskRepository extends ITaskRepository {
     bool prioritizeDeadlines = true,
     bool prioritizeOverdue = false,
   }) async {
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '''
       $_baseSelect
       WHERE t.projectId = ?
@@ -137,7 +141,7 @@ class TaskRepository extends ITaskRepository {
       [projectId],
     );
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -146,7 +150,7 @@ class TaskRepository extends ITaskRepository {
     bool prioritizeDeadlines = true,
     bool prioritizeOverdue = false,
   }) async {
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '''
       $_baseSelect
       WHERE t.projectId = ? AND t.scheduledDate IS NULL
@@ -155,7 +159,7 @@ class TaskRepository extends ITaskRepository {
       [projectId],
     );
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
@@ -164,7 +168,7 @@ class TaskRepository extends ITaskRepository {
     bool prioritizeDeadlines = true,
     bool prioritizeOverdue = false,
   }) async {
-    final maps = await _db.rawQuery(
+    final maps = await session.executor.rawQuery(
       '''
       $_baseSelect
       LEFT JOIN projects p ON t.projectId = p.id
@@ -177,12 +181,13 @@ class TaskRepository extends ITaskRepository {
       [labelId, labelId],
     );
 
-    return await loadTasksWithRelations(_db, maps);
+    return await loadTasksWithRelations(session.executor, maps);
   }
 
   @override
   Future<void> insert(Task task) async {
-    await _db.transaction((txn) async {
+    await session.run(() async {
+      final txn = session.executor;
       final map = task.toMap();
       map['updatedAt'] ??= task.createdAt.toIso8601String();
       await nullMissingRefs(txn, task, map);
@@ -194,21 +199,22 @@ class TaskRepository extends ITaskRepository {
 
   @override
   Future<void> update(Task task) async {
-    await _db.transaction((txn) async {
-      await _update(txn, task);
+    await session.run(() async {
+      await _update(task);
     });
   }
 
   @override
   Future<void> updateAll(List<Task> tasks) async {
-    await _db.transaction((txn) async {
+    await session.run(() async {
       for (final task in tasks) {
-        await _update(txn, task);
+        await _update(task);
       }
     });
   }
 
-  Future<void> _update(DatabaseExecutor txn, Task task) async {
+  Future<void> _update(Task task) async {
+    final txn = session.executor;
     final map = task.toMap();
     map.remove('id');
     map['updatedAt'] = DateTime.now().toIso8601String();
@@ -226,7 +232,7 @@ class TaskRepository extends ITaskRepository {
 
   @override
   Future<void> delete(String id) async {
-    await _db.delete('tasks', where: 'id = ?', whereArgs: [id]);
+    await session.executor.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
   @override
@@ -234,7 +240,7 @@ class TaskRepository extends ITaskRepository {
     final threshold = DateTime.now()
         .subtract(Duration(days: days))
         .toIso8601String();
-    return await _db.delete(
+    return await session.executor.delete(
       'tasks',
       where: 'status = ? AND completedAt < ?',
       whereArgs: [TaskStatus.done.index, threshold],

@@ -1,21 +1,23 @@
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/tags/data/models/tag.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class TagRepository extends ITagRepository {
-  final Database db;
+  final SqliteSession session;
 
-  TagRepository(this.db);
+  TagRepository(this.session);
 
   @override
   Future<List<Tag>> getAll() async {
-    final List<Map<String, dynamic>> maps = await db.query('tags');
+    final List<Map<String, dynamic>> maps = await session.executor.query(
+      'tags',
+    );
     return List.generate(maps.length, (i) => Tag.fromMap(maps[i]));
   }
 
   @override
   Future<Tag?> getById(String id) async {
-    final List<Map<String, dynamic>> maps = await db.query(
+    final List<Map<String, dynamic>> maps = await session.executor.query(
       'tags',
       where: 'id = ?',
       whereArgs: [id],
@@ -26,16 +28,21 @@ class TagRepository extends ITagRepository {
 
   @override
   Future<void> insert(Tag tag) async {
-    await db.insert('tags', tag.toMap());
+    await session.executor.insert('tags', tag.toMap());
   }
 
   @override
   Future<void> update(Tag tag) async {
-    await db.update('tags', tag.toMap(), where: 'id = ?', whereArgs: [tag.id]);
+    await session.executor.update(
+      'tags',
+      tag.toMap(),
+      where: 'id = ?',
+      whereArgs: [tag.id],
+    );
   }
 
   @override
   Future<void> delete(String id) async {
-    await db.delete('tags', where: 'id = ?', whereArgs: [id]);
+    await session.executor.delete('tags', where: 'id = ?', whereArgs: [id]);
   }
 }

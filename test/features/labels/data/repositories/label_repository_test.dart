@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/labels/data/models/label.dart';
 import 'package:carpe_diem/features/labels/data/repositories/label_repository.dart';
 import 'package:flutter/material.dart';
@@ -19,11 +20,26 @@ void main() {
     setUp(() async {
       dbHelper = DatabaseHelper(dbPath: inMemoryDatabasePath);
       db = await dbHelper.database;
-      repository = LabelRepository(db);
+      repository = LabelRepository(SqliteSession(db));
     });
 
     tearDown(() async {
       await db.close();
+    });
+
+    test('all public methods finish inside a session transaction', () async {
+      final session = SqliteSession(db);
+      final repo = LabelRepository(session);
+      const label = Label(id: 'guard', name: 'Guard', color: Colors.blue);
+      await session
+          .run(() async {
+            await repo.insert(label);
+            await repo.getAll();
+            await repo.getById(label.id);
+            await repo.update(label);
+            await repo.delete(label.id);
+          })
+          .timeout(const Duration(seconds: 2));
     });
 
     test('should insert and retrieve a label', () async {

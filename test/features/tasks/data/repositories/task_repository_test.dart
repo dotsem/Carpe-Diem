@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
 import 'package:carpe_diem/features/tasks/data/repositories/task_repository.dart';
@@ -21,11 +22,36 @@ void main() {
     setUp(() async {
       dbHelper = DatabaseHelper(dbPath: inMemoryDatabasePath);
       db = await dbHelper.database;
-      repository = TaskRepository(db);
+      repository = TaskRepository(SqliteSession(db));
     });
 
     tearDown(() async {
       await db.close();
+    });
+
+    test('all public methods finish inside a session transaction', () async {
+      final session = SqliteSession(db);
+      final repo = TaskRepository(session);
+      final task = Task(id: 'guard', title: 'Guard', createdAt: DateTime(2026));
+      await session
+          .run(() async {
+            await repo.insert(task);
+            await repo.getAll();
+            await repo.getById(task.id);
+            await repo.getByBlockedBy(task.id);
+            await repo.getByParent(task.id);
+            await repo.getByDate(DateTime(2026));
+            await repo.getOverdue(DateTime(2026));
+            await repo.getUnscheduled();
+            await repo.getByProject('missing');
+            await repo.getByProjectUnscheduled('missing');
+            await repo.getByLabel('missing');
+            await repo.update(task);
+            await repo.updateAll([task]);
+            await repo.cleanupHistory(1);
+            await repo.delete(task.id);
+          })
+          .timeout(const Duration(seconds: 2));
     });
 
     test('should insert and fetch a task with label mappings', () async {

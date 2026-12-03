@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/tags/data/models/tag.dart';
 import 'package:carpe_diem/features/tags/data/repositories/tag_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,10 +16,25 @@ void main() {
 
   setUp(() async {
     db = await DatabaseHelper(dbPath: inMemoryDatabasePath).database;
-    repository = TagRepository(db);
+    repository = TagRepository(SqliteSession(db));
   });
 
   tearDown(() => db.close());
+
+  test('all public methods finish inside a session transaction', () async {
+    final session = SqliteSession(db);
+    final repo = TagRepository(session);
+    const tag = Tag(id: 'guard', name: 'Guard');
+    await session
+        .run(() async {
+          await repo.insert(tag);
+          await repo.getAll();
+          await repo.getById(tag.id);
+          await repo.update(tag);
+          await repo.delete(tag.id);
+        })
+        .timeout(const Duration(seconds: 2));
+  });
 
   test('exposes its repository name', () {
     expect(repository.repositoryName, 'tag');
