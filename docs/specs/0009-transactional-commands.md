@@ -1,6 +1,6 @@
 # 0009: Transactional commands
 
-Status: draft
+Status: approve
 
 ## Why
 
