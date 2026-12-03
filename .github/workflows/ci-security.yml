@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
     trivy:
-        uses: dotactions/security/.github/workflows/trivy-audit.yml@02c4f51cc52359c5eedce9e310760ec150748f12
+        uses: dotactions/security/.github/workflows/trivy-audit.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651
         permissions: &permissions
             contents: read
             pull-requests: write
@@ -28,7 +28,7 @@ jobs:
             manage-issue: &manage-issue ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
 
     semgrep:
-        uses: dotactions/security/.github/workflows/semgrep.yml@02c4f51cc52359c5eedce9e310760ec150748f12
+        uses: dotactions/security/.github/workflows/semgrep.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651
         permissions: *permissions
         with:
             config: p/default p/secrets p/gitleaks p/github-actions
