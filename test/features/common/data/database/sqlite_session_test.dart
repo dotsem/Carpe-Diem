@@ -55,6 +55,20 @@ void main() {
     expect(session.executor, same(db));
   });
 
+  // why: undo/redo listeners start reloads inside run without awaiting them
+  test('a read left running after run falls back to the database', () async {
+    late Future<List<Map<String, Object?>>> pending;
+    await session.run(() async {
+      await session.executor.insert('entries', {'id': 1});
+      pending = () async {
+        await session.executor.query('entries');
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return await session.executor.query('entries');
+      }();
+    });
+    expect(await pending, hasLength(1));
+  });
+
   test('sessions keep separate ambient transactions', () async {
     final otherDb = await openDatabase(
       inMemoryDatabasePath,
