@@ -1,62 +1,60 @@
 version: 2
 updates:
-  # GitHub Actions (auto-bump pinned commit SHAs)
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-    target-branch: "main"
-    open-pull-requests-limit: 10
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
     cooldown:
       default-days: 7
     commit-message:
-      prefix: "ci"
-    labels:
-      - "ci"
-      - "dependencies"
+      prefix: ci(deps)
+    labels: [dependencies, ci]
     groups:
       actions:
-        patterns:
-          - "*"
+        patterns: ["*"]
 
-  # Flutter / Dart Pub dependencies
-  - package-ecosystem: "pub"
-    directory: "/"
+  - package-ecosystem: pub
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-    target-branch: "main"
-    open-pull-requests-limit: 10
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    commit-message:
+      prefix: chore(deps)
+    labels: [dependencies]
+    groups:
+      dev:
+        dependency-type: development
+        update-types: [minor, patch]
+      prod:
+        dependency-type: production
+        update-types: [minor, patch]
+      majors:
+        update-types: [major]
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
     cooldown:
       default-days: 7
     commit-message:
-      prefix: "chore(deps)"
-    labels:
-      - "dependencies"
-    # Ignore major releases to prevent breaking migrations
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+      prefix: chore(deps)
+    labels: [dependencies]
     groups:
-      core-architecture:
-        patterns:
-          - "flutter_riverpod"
-          - "go_router"
-      storage-system:
-        patterns:
-          - "sqflite*"
-          - "path*"
-          - "window_manager"
-      ui-utils:
-        patterns:
-          - "google_fonts"
-          - "toastification"
-          - "intl"
-          - "uuid"
-          - "fuzzy"
-      dev-dependencies:
-        patterns:
-          - "flutter_lints"
-          - "flutter_launcher_icons"
-          - "mocktail"
+      # why: the Android Gradle plugin, Kotlin and the wrapper must stay compatible
+      android-build:
+        patterns: ["*"]
+    ignore:
+      # why: versioned by the Flutter SDK, not by Maven
+      - dependency-name: "dev.flutter.*"
