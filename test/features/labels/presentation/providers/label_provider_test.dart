@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_unit_of_work.dart';
 import '../../../../helpers/mock_repositories.dart';
 
 void main() {
@@ -55,6 +56,7 @@ void main() {
     ).thenAnswer((_) async => []);
     container = ProviderContainer(
       overrides: [
+        unitOfWorkProvider.overrideWithValue(FakeUnitOfWork()),
         labelRepositoryProvider.overrideWithValue(labels),
         projectRepositoryProvider.overrideWithValue(projects),
         taskRepositoryProvider.overrideWithValue(tasks),

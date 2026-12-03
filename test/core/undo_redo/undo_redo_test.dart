@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:carpe_diem/core/undo_redo/undo_redo_provider.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
+import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../helpers/fake_unit_of_work.dart';
 
 class MockCommand extends Mock implements Command {}
 
@@ -15,14 +18,51 @@ void main() {
   group('UndoRedoNotifier', () {
     late ProviderContainer container;
     late UndoRedoNotifier notifier;
+    late FakeUnitOfWork uow;
 
     setUp(() {
-      container = ProviderContainer();
+      uow = FakeUnitOfWork();
+      container = ProviderContainer(
+        overrides: [unitOfWorkProvider.overrideWithValue(uow)],
+      );
       notifier = container.read(undoRedoProvider.notifier);
     });
 
     tearDown(() {
       container.dispose();
+    });
+
+    test('each operation runs once in the unit of work', () async {
+      final cmd = MockCommand();
+      when(cmd.execute).thenAnswer((_) async {});
+      when(cmd.undo).thenAnswer((_) async {});
+      when(() => cmd.description).thenReturn('Command');
+
+      await notifier.execute(cmd);
+      expect(uow.runs, 1);
+      await notifier.undo();
+      expect(uow.runs, 2);
+      await notifier.redo();
+      expect(uow.runs, 3);
+      await notifier.run(() async => null);
+      expect(uow.runs, 4);
+    });
+
+    test('jumpTo across three steps runs once', () async {
+      final commands = List.generate(4, (_) {
+        final cmd = MockCommand();
+        when(cmd.execute).thenAnswer((_) async {});
+        when(cmd.undo).thenAnswer((_) async {});
+        when(() => cmd.description).thenReturn('Command');
+        return cmd;
+      });
+      for (final cmd in commands) {
+        await notifier.execute(cmd);
+      }
+      final before = uow.runs;
+      await notifier.jumpTo(commands.first);
+      expect(uow.runs, before + 1);
+      expect(notifier.state.undoStack, [commands.first]);
     });
 
     test('should have initial empty state', () {

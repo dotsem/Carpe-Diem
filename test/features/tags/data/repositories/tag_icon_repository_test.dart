@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/tags/data/repositories/tag_icon_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,11 +19,23 @@ void main() {
     setUp(() async {
       dbHelper = DatabaseHelper(dbPath: inMemoryDatabasePath);
       db = await dbHelper.database;
-      repo = TagIconRepository(db);
+      repo = TagIconRepository(SqliteSession(db));
     });
 
     tearDown(() async {
       await db.close();
+    });
+
+    test('all public methods finish inside a session transaction', () async {
+      final session = SqliteSession(db);
+      final repository = TagIconRepository(session);
+      await session
+          .run(() async {
+            await repository.getAllIconDatas();
+            await repository.setIconDataForTag('guard', Icons.tag);
+            await repository.deleteIconDataForTag('guard');
+          })
+          .timeout(const Duration(seconds: 2));
     });
 
     test('should retrieve seeded icons', () async {

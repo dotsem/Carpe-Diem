@@ -1,15 +1,15 @@
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class ProjectRepository extends IProjectRepository {
-  final Database _db;
+  final SqliteSession session;
 
-  ProjectRepository(this._db);
+  ProjectRepository(this.session);
 
   @override
   Future<List<Project>> getAll() async {
-    final maps = await _db.query(
+    final maps = await session.executor.query(
       'projects',
       orderBy:
           "isUrgent DESC, CASE WHEN sortOrder = '' THEN '~' ELSE sortOrder END ASC, createdAt DESC",
@@ -26,7 +26,11 @@ class ProjectRepository extends IProjectRepository {
 
   @override
   Future<Project?> getById(String id) async {
-    final maps = await _db.query('projects', where: 'id = ?', whereArgs: [id]);
+    final maps = await session.executor.query(
+      'projects',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
     if (maps.isEmpty) return null;
 
     final labelIds = await _getLabelIds(id);
@@ -35,7 +39,8 @@ class ProjectRepository extends IProjectRepository {
 
   @override
   Future<void> insert(Project project) async {
-    await _db.transaction((txn) async {
+    await session.run(() async {
+      final txn = session.executor;
       final map = project.toMap();
       map['updatedAt'] ??= project.createdAt.toIso8601String();
       await txn.insert('projects', map);
@@ -56,7 +61,8 @@ class ProjectRepository extends IProjectRepository {
 
   @override
   Future<void> update(Project project) async {
-    await _db.transaction((txn) async {
+    await session.run(() async {
+      final txn = session.executor;
       final map = project.toMap();
       map.remove('id');
       map['updatedAt'] = DateTime.now().toIso8601String();
@@ -91,11 +97,11 @@ class ProjectRepository extends IProjectRepository {
   @override
   Future<void> delete(String id) async {
     // project_labels will be deleted via CASCADE
-    await _db.delete('projects', where: 'id = ?', whereArgs: [id]);
+    await session.executor.delete('projects', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<String>> _getLabelIds(String projectId) async {
-    final maps = await _db.query(
+    final maps = await session.executor.query(
       'project_labels',
       where: 'projectId = ?',
       columns: ['labelId'],

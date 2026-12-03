@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
 import 'package:carpe_diem/features/history/data/repositories/history_repository.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -23,7 +24,7 @@ void main() {
       dbHelper = DatabaseHelper(dbPath: inMemoryDatabasePath);
       db = await dbHelper.database;
       historyRepo = HistoryRepository(db);
-      taskRepo = TaskRepository(db);
+      taskRepo = TaskRepository(SqliteSession(db));
     });
 
     tearDown(() async {

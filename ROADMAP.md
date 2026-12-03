@@ -10,7 +10,7 @@ A document outlining the current & future development milestones for Carpe Diem.
 - [x] **Deadline Tab:** Backlog tab listing tasks with a deadline, sorted by due date. Replaces advanced filtering (priority is covered by the urgency filter).
 - [ ] **Add & Create More:** Easily create more tasks with the same metadata.
 - [x] **Command Queue:** Queue commands instead of dropping them while another one is processing.
-- [ ] **Transactional Commands:** Run compound commands inside a single database transaction.
+- [x] **Transactional Commands:** Run compound commands inside a single database transaction.
 - [ ] **Soft Deletes:** Tombstone rows (`deleted_at`) instead of hard deletes, preparing for sync.
 
 ---

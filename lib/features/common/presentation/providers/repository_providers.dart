@@ -1,3 +1,5 @@
+import 'package:carpe_diem/core/undo_redo/unit_of_work.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/filter/data/repositories/filter_mode_repository.dart';
 import 'package:carpe_diem/features/history/data/repositories/history_insights_repository.dart';
@@ -17,24 +19,29 @@ final databaseProvider = Provider<Database>((ref) {
   );
 });
 
+final sqliteSessionProvider = Provider<SqliteSession>((ref) {
+  return SqliteSession(ref.watch(databaseProvider));
+});
+
+final unitOfWorkProvider = Provider<IUnitOfWork>((ref) {
+  return ref.watch(sqliteSessionProvider);
+});
+
 final keyValueRepositoryProvider = Provider<IKeyValueRepository>((ref) {
   final db = ref.watch(databaseProvider);
   return SettingsRepository(db);
 });
 
 final labelRepositoryProvider = Provider<ILabelRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return LabelRepository(db);
+  return LabelRepository(ref.watch(sqliteSessionProvider));
 });
 
 final projectRepositoryProvider = Provider<IProjectRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return ProjectRepository(db);
+  return ProjectRepository(ref.watch(sqliteSessionProvider));
 });
 
 final taskRepositoryProvider = Provider<ITaskRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return TaskRepository(db);
+  return TaskRepository(ref.watch(sqliteSessionProvider));
 });
 
 final historyRepositoryProvider = Provider<IHistoryRepository>((ref) {
@@ -50,13 +57,11 @@ final historyInsightsRepositoryProvider = Provider<IHistoryInsightsRepository>((
 });
 
 final tagRepositoryProvider = Provider<ITagRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return TagRepository(db);
+  return TagRepository(ref.watch(sqliteSessionProvider));
 });
 
 final tagIconRepositoryProvider = Provider<ITagIconRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return TagIconRepository(db);
+  return TagIconRepository(ref.watch(sqliteSessionProvider));
 });
 
 final filterModeRepositoryProvider = Provider<IFilterModeRepository>((ref) {

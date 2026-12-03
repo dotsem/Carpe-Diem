@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/projects/data/repositories/project_repository.dart';
 import 'package:flutter/material.dart';
@@ -19,11 +20,31 @@ void main() {
     setUp(() async {
       dbHelper = DatabaseHelper(dbPath: inMemoryDatabasePath);
       db = await dbHelper.database;
-      repository = ProjectRepository(db);
+      repository = ProjectRepository(SqliteSession(db));
     });
 
     tearDown(() async {
       await db.close();
+    });
+
+    test('all public methods finish inside a session transaction', () async {
+      final session = SqliteSession(db);
+      final repo = ProjectRepository(session);
+      final project = Project(
+        id: 'guard',
+        name: 'Guard',
+        color: Colors.blue,
+        createdAt: DateTime(2026),
+      );
+      await session
+          .run(() async {
+            await repo.insert(project);
+            await repo.getAll();
+            await repo.getById(project.id);
+            await repo.update(project);
+            await repo.delete(project.id);
+          })
+          .timeout(const Duration(seconds: 2));
     });
 
     test('should insert and retrieve a project with label mappings', () async {
