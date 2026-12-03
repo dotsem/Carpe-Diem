@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/fake_unit_of_work.dart';
 import '../../../../helpers/mock_repositories.dart';
 
 void main() {
@@ -59,6 +61,7 @@ void main() {
 
       container = ProviderContainer(
         overrides: [
+          unitOfWorkProvider.overrideWithValue(FakeUnitOfWork()),
           tagRepositoryProvider.overrideWithValue(mockTagRepo),
           tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
           projectRepositoryProvider.overrideWithValue(mockProjectRepo),

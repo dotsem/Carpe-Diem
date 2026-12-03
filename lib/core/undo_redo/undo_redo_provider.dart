@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:carpe_diem/core/constants/app_constants.dart';
 import 'package:carpe_diem/core/undo_redo/command.dart';
+import 'package:carpe_diem/core/undo_redo/unit_of_work.dart';
+import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum UndoRedoOperationType { execute, undo, redo, none }
@@ -51,6 +53,7 @@ class UndoRedoState {
 }
 
 class UndoRedoNotifier extends Notifier<UndoRedoState> {
+  late IUnitOfWork _uow;
   final _undoStack = <Command>[];
   final _redoStack = <Command>[];
   Future<void> _tail = Future.value();
@@ -61,7 +64,7 @@ class UndoRedoNotifier extends Notifier<UndoRedoState> {
       'nested undo/redo op deadlocks',
     );
     final result = _tail.then(
-      (_) => runZoned(op, zoneValues: {#undoRedoLock: true}),
+      (_) => runZoned(() => _uow.run(op), zoneValues: {#undoRedoLock: true}),
     );
     // why: one failed op must not poison every op queued after it
     _tail = result.then((_) {}, onError: (_) {});
@@ -70,6 +73,7 @@ class UndoRedoNotifier extends Notifier<UndoRedoState> {
 
   @override
   UndoRedoState build() {
+    _uow = ref.watch(unitOfWorkProvider);
     return const UndoRedoState(canUndo: false, canRedo: false);
   }
 

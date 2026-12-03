@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:mocktail/mocktail.dart';
 
+import 'fake_unit_of_work.dart';
 import 'mock_repositories.dart';
 
 Task createTestTask({
@@ -115,6 +116,7 @@ class TestTaskRepositories {
   }
 
   List<Override> get providerOverrides => [
+    unitOfWorkProvider.overrideWithValue(FakeUnitOfWork()),
     taskRepositoryProvider.overrideWithValue(mockTaskRepo),
     projectRepositoryProvider.overrideWithValue(mockProjectRepo),
     historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
