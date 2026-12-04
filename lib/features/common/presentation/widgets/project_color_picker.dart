@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/utils/color_utils.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +44,8 @@ class ProjectColorPicker extends StatelessWidget {
         return GestureDetector(
           onTap: () => onChanged(color),
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: AppDurations.normal,
+            curve: AppCurves.standard,
             width: 32,
             height: 32,
             decoration: BoxDecoration(

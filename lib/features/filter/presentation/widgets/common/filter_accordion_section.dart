@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_accordion_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,8 +66,8 @@ class FilterAccordionSection extends ConsumerWidget {
                   opacity: !isExpanded && (hasIncluded || hasExcluded)
                       ? 1.0
                       : 0.0,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
+                  duration: AppDurations.normal,
+                  curve: AppCurves.standard,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -117,8 +118,8 @@ class FilterAccordionSection extends ConsumerWidget {
                 const Spacer(),
                 AnimatedRotation(
                   turns: isExpanded ? 0.0 : 0.5,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
+                  duration: AppDurations.layout,
+                  curve: AppCurves.standard,
                   child: Icon(
                     Icons.keyboard_arrow_up,
                     size: 20,
@@ -130,8 +131,8 @@ class FilterAccordionSection extends ConsumerWidget {
           ),
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
+          duration: AppDurations.layout,
+          curve: AppCurves.standard,
           alignment: Alignment.topCenter,
           child: isExpanded
               ? Padding(padding: const EdgeInsets.only(top: 8), child: child)

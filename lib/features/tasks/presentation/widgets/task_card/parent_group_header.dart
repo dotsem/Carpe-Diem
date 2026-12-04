@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
@@ -271,8 +272,8 @@ class _ParentGroupHeaderState extends ConsumerState<ParentGroupHeader> {
               ),
               ClipRect(
                 child: AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
+                  duration: AppDurations.layout,
+                  curve: AppCurves.standard,
                   child: isHoveredOrFocused
                       ? Padding(
                           padding: const EdgeInsets.only(left: 4),

@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/utils/color_utils.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/chip/label_chip.dart';
@@ -73,7 +74,8 @@ class _ProjectCardState extends ConsumerState<ProjectCard> {
                   if (focused && mounted) {
                     Scrollable.ensureVisible(
                       context,
-                      duration: const Duration(milliseconds: 200),
+                      duration: AppDurations.fast,
+                      curve: AppCurves.standard,
                       alignment: 0.5,
                     );
                   }

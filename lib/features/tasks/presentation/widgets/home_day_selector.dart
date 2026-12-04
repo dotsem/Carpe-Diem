@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
@@ -34,7 +35,8 @@ class HomeDaySelector extends ConsumerWidget {
                   ref.read(taskProvider.notifier).loadTasksForDate(day);
                 },
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppDurations.normal,
+                  curve: AppCurves.standard,
                   width: 52,
                   decoration: BoxDecoration(
                     color: isSelected

@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/animation_context.dart';
 import 'package:carpe_diem/features/common/presentation/providers/task_service_providers.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
@@ -204,9 +205,9 @@ class _KanbanColumnState extends ConsumerState<KanbanColumn> {
 
               return AnimatedContainer(
                 duration: context.animationsEnabled
-                    ? const Duration(milliseconds: 200)
+                    ? AppDurations.normal
                     : Duration.zero,
-                curve: Curves.easeInOut,
+                curve: AppCurves.standard,
                 decoration: _decoration(theme, highlighted),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

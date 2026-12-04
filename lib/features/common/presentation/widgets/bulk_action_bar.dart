@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:flutter/material.dart';
 
 /// Floating pill that shows a selection [label], a clear button and [actions].
@@ -23,8 +24,8 @@ class BulkActionBar extends StatelessWidget {
 
     return Center(
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
+        duration: AppDurations.normal,
+        curve: AppCurves.standard,
         margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),

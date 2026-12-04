@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_breakpoints.dart';
 import 'package:carpe_diem/core/undo_redo/undo_redo_provider.dart';
 import 'package:carpe_diem/features/common/presentation/providers/window_title_provider.dart';
@@ -37,12 +38,12 @@ class _AppShellState extends ConsumerState<AppShell>
     super.initState();
     _panelController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: AppDurations.layout,
     );
     _panelCurve = CurvedAnimation(
       parent: _panelController,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
+      curve: AppCurves.enter,
+      reverseCurve: AppCurves.exit,
     );
     if (ref.read(rightSidebarProvider).isOpen) {
       _panelController.value = 1.0;
@@ -99,7 +100,7 @@ class _AppShellState extends ConsumerState<AppShell>
         ref.watch(settingsProvider).animationsEnabled &&
         !MediaQuery.disableAnimationsOf(context);
     _panelController.duration = animationsEnabled
-        ? const Duration(milliseconds: 250)
+        ? AppDurations.layout
         : Duration.zero;
 
     ref.listen<UndoRedoState>(undoRedoProvider, (previous, next) {
