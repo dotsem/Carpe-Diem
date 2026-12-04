@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -88,7 +89,8 @@ class SearchNavigationUtils {
     if (context != null && context.mounted) {
       Scrollable.ensureVisible(
         context,
-        duration: const Duration(milliseconds: 150),
+        duration: AppDurations.fast,
+        curve: AppCurves.standard,
         alignment: 0.5,
       );
     }

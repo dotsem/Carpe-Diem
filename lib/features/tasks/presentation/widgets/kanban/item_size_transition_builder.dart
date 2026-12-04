@@ -1,3 +1,6 @@
+import 'dart:ui';
+
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -72,17 +75,16 @@ class _ItemSizeTransitionBuilderState
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      duration: context.animationsEnabled
-          ? const Duration(milliseconds: 300)
-          : Duration.zero,
-      curve: Curves.easeOutCubic,
-      tween: Tween<double>(
-        end: widget.isExpanded ? widget.width : widget.narrowWidth,
-      ),
+      duration: context.animationsEnabled ? AppDurations.layout : Duration.zero,
+      curve: AppCurves.enter,
+      // why: tween only the collapse state so layout-driven width changes
+      // (e.g. the sidebar sliding in) pass through without lagging.
+      tween: Tween<double>(end: widget.isExpanded ? 1 : 0),
       onEnd: () {
         if (mounted) setState(() => _localTransitioning = false);
       },
-      builder: (context, width, child) {
+      builder: (context, t, child) {
+        final width = lerpDouble(widget.narrowWidth, widget.width, t)!;
         if (_localTransitioning &&
             widget.scrollController.hasClients &&
             widget.isExpanded) {

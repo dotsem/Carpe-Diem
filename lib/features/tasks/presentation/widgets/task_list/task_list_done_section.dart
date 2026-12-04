@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_list/task_list_components.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_scope.dart';
@@ -30,7 +31,8 @@ class TaskListDoneSection extends StatelessWidget {
       amount: count,
       onTap: onToggle,
       trailing: AnimatedRotation(
-        duration: const Duration(milliseconds: 200),
+        duration: AppDurations.layout,
+        curve: AppCurves.standard,
         turns: isExpanded ? 0.5 : 0,
         child: Icon(Icons.expand_more, color: color, size: 20),
       ),
@@ -43,8 +45,8 @@ class TaskListDoneSection extends StatelessWidget {
         header,
         const SizedBox(height: 8),
         AnimatedSize(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
+          duration: AppDurations.layout,
+          curve: AppCurves.standard,
           child: isExpanded
               ? Column(children: children)
               : const SizedBox(width: double.infinity),

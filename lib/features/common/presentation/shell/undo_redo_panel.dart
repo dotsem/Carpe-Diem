@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/undo_redo/undo_redo_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/action_toast_handler.dart';
@@ -16,8 +17,8 @@ class UndoRedoPanel extends ConsumerWidget {
     final theme = Theme.of(context);
 
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
+      duration: AppDurations.layout,
+      curve: AppCurves.standard,
       height: hasActions ? 56.0 : 0.0,
       child: ClipRect(
         child: SingleChildScrollView(

@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/search_navigation_utils.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
@@ -254,8 +255,8 @@ class ProjectGridState extends ConsumerState<ProjectGrid> {
                     if (_archivedHeaderKey.currentContext != null) {
                       Scrollable.ensureVisible(
                         _archivedHeaderKey.currentContext!,
-                        duration: const Duration(milliseconds: 400),
-                        curve: Curves.easeInOut,
+                        duration: AppDurations.slow,
+                        curve: AppCurves.standard,
                       );
                     }
                   });

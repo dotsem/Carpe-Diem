@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -54,7 +55,8 @@ class TaskHoverActions extends ConsumerWidget {
       ignoring: !isHovered,
       child: AnimatedOpacity(
         opacity: isHovered ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 150),
+        duration: AppDurations.fast,
+        curve: AppCurves.standard,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

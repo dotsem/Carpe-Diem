@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
@@ -201,7 +202,8 @@ class _TaskCardState extends ConsumerState<TaskCard>
           if (focused && mounted) {
             Scrollable.ensureVisible(
               context,
-              duration: const Duration(milliseconds: 200),
+              duration: AppDurations.fast,
+              curve: AppCurves.standard,
               alignment: 0.5,
             );
           }

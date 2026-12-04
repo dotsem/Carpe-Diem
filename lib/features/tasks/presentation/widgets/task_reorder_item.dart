@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/animation_context.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_list_slot.dart';
@@ -37,11 +38,11 @@ class _TaskReorderItemState extends State<TaskReorderItem>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: AppDurations.normal,
     );
     _curvedAnimation = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutCubic,
+      curve: AppCurves.standard,
     );
     _animation = const AlwaysStoppedAnimation(Offset.zero);
   }
