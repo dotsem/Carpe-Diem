@@ -42,9 +42,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndResetStaleDate();
+      final selected = ref.read(selectedDateProvider).normalize;
       ref
           .read(taskProvider.notifier)
-          .loadTasksForDate(ref.read(selectedDateProvider));
+          .loadTasksForDate(
+            selected,
+            silent: ref.read(taskProvider).currentDate == selected,
+          );
     });
   }
 
