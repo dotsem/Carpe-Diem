@@ -15,8 +15,8 @@ import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_p
 import 'package:carpe_diem/features/tasks/presentation/providers/task_layout_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/shortcuts/home_shortcuts.dart';
-import 'package:carpe_diem/features/tasks/presentation/widgets/home_day_selector.dart';
-import 'package:carpe_diem/features/tasks/presentation/widgets/home_planner_pane.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_day_selector.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_planner_pane.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
