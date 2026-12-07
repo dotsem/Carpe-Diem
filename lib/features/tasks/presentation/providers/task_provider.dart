@@ -55,21 +55,31 @@ class TaskNotifier extends Notifier<TaskState> {
     return TaskState(currentDate: DateTime.now().normalize, isLoading: true);
   }
 
+  Future<void> autoScheduleDeadlines() =>
+      schedulingService.autoScheduleDeadlines(today: DateTime.now());
+
   Future<void> _init() async {
-    await schedulingService.autoScheduleDeadlines(today: DateTime.now());
+    await autoScheduleDeadlines();
     if (!ref.mounted) return;
     await refreshAll();
     if (!ref.mounted) return;
     state = state.copyWith(isLoading: false);
   }
 
+  // shortcut: auto-scheduled dates are not part of the undo stack, move into the command if undo leaves tasks scheduled
   Future<void> executeCommand(Command cmd) async {
     await ref.read(undoRedoProvider.notifier).execute(cmd);
+    await autoScheduleDeadlines();
     await refreshAll();
   }
 
-  Future<void> runCommand(Future<Command?> Function() build) async {
+  /// [autoSchedule] is false for commands that intentionally clear a date.
+  Future<void> runCommand(
+    Future<Command?> Function() build, {
+    bool autoSchedule = true,
+  }) async {
     await ref.read(undoRedoProvider.notifier).run(build);
+    if (autoSchedule) await autoScheduleDeadlines();
     await refreshAll();
   }
 

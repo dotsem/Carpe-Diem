@@ -54,6 +54,25 @@ void main() {
       ).called(1);
     });
 
+    test(
+      'unScheduleTask keeps a task with a due deadline unscheduled',
+      () async {
+        final today = DateTime.now().normalize;
+        final task = createTestTask(scheduledDate: today, deadline: today);
+        when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
+        final notifier = container.read(taskProvider.notifier);
+        await pumpEventQueue();
+        when(
+          mockTaskRepo.getUnscheduled,
+        ).thenAnswer((_) async => [task.copyWith(scheduledDate: null)]);
+        clearInteractions(mockTaskRepo);
+
+        await notifier.unScheduleTask(task);
+
+        verifyNever(() => mockTaskRepo.updateAll(any()));
+      },
+    );
+
     test('unScheduleTask without subtasks clears scheduledDate', () async {
       final task = createTestTask(
         scheduledDate: DateTime(2026, 8),

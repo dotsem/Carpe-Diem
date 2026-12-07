@@ -16,7 +16,7 @@ class TaskSchedulingService {
     final updates = <Task>[];
 
     for (final task in backlog) {
-      if (task.deadline != null) {
+      if (task.deadline != null && !task.isCompleted) {
         final normalizedDeadline = task.deadline!.normalize;
         if (normalizedDeadline.isBefore(
           normalizedToday.add(const Duration(days: 1)),

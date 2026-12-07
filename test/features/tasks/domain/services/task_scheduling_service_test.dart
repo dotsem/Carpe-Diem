@@ -52,6 +52,24 @@ void main() {
       );
     });
 
+    group('autoScheduleDeadlines completed tasks', () {
+      test('skips completed tasks', () async {
+        final done = createTestTask(
+          deadline: DateTime(2026, 8, 5),
+          status: TaskStatus.done,
+        );
+        when(() => mockRepo.getUnscheduled()).thenAnswer((_) async => [done]);
+        when(() => mockRepo.updateAll(any())).thenAnswer((_) async {});
+
+        await service.autoScheduleDeadlines(today: DateTime(2026, 8, 10));
+
+        final updates =
+            verify(() => mockRepo.updateAll(captureAny())).captured.single
+                as List<Task>;
+        expect(updates, isEmpty);
+      });
+    });
+
     group('buildScheduleCascadeCommand', () {
       test('returns single UpdateCommand when cascadeChildren is false', () {
         final task = createTestTask(id: 'p1', title: 'Parent');

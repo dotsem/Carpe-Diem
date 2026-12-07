@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/midnight_timer.dart';
@@ -65,19 +67,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  void _handleDayChange() {
+  Future<void> _handleDayChange() async {
     if (!mounted) return;
 
     ref.invalidate(clockProvider);
-
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final notifier = ref.read(taskProvider.notifier);
 
-    final selectedDate = ref.read(selectedDateProvider);
-    if (selectedDate.normalize.isBefore(today)) {
+    // why: select first, awaiting before it re-triggers build's stale-date check
+    if (ref.read(selectedDateProvider).normalize.isBefore(today)) {
       ref.read(selectedDateProvider.notifier).select(now);
-      ref.read(taskProvider.notifier).loadTasksForDate(now);
     }
+    await notifier.autoScheduleDeadlines();
+    if (!mounted) return;
+    await notifier.loadTasksForDate(ref.read(selectedDateProvider));
   }
 
   @override
@@ -112,7 +116,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (daysFromToday < 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _handleDayChange();
+        unawaited(_handleDayChange());
       });
     }
 

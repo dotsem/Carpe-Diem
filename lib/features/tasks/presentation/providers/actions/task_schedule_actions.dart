@@ -28,7 +28,7 @@ extension TaskScheduleActions on TaskNotifier {
         unscheduleChildren: unscheduleChildren,
         subtasks: subtasks,
       );
-    });
+    }, autoSchedule: false);
   }
 
   Future<void> scheduleTaskWithCascade(
