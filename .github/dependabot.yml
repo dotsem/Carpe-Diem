@@ -38,6 +38,10 @@ updates:
         update-types: [minor, patch]
       majors:
         update-types: [major]
+    ignore:
+      # why: v9 returns material_ui's TextTheme, incompatible with the SDK's ThemeData
+      - dependency-name: google_fonts
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: gradle
     directory: /android
