@@ -1,5 +1,7 @@
+import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
+import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,6 +97,60 @@ void main() {
 
         // Verify the loaded scheduled task card
         expect(find.text('Code widget test'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a stale selected date jumps to today and schedules due tasks',
+      (tester) async {
+        final today = DateTime.now().normalize;
+        final due = Task(
+          id: 'due',
+          title: 'Due today',
+          createdAt: today,
+          deadline: today,
+        );
+        when(
+          () => mockTaskRepo.getByDate(
+            any(),
+            prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
+          ),
+        ).thenAnswer((_) async => []);
+        when(
+          () => mockTaskRepo.getUnscheduled(),
+        ).thenAnswer((_) async => [due]);
+        when(() => mockTaskRepo.updateAll(any())).thenAnswer((_) async {});
+        final container = ProviderContainer(
+          overrides: [
+            taskRepositoryProvider.overrideWithValue(mockTaskRepo),
+            projectRepositoryProvider.overrideWithValue(mockProjectRepo),
+            labelRepositoryProvider.overrideWithValue(mockLabelRepo),
+            historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
+            keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+            tagRepositoryProvider.overrideWithValue(mockTagRepo),
+            tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+            filterModeRepositoryProvider.overrideWithValue(mockFilterModeRepo),
+          ],
+        );
+        addTearDown(container.dispose);
+        container
+            .read(selectedDateProvider.notifier)
+            .select(today.subtract(const Duration(days: 1)));
+
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: Scaffold(body: HomeScreen())),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(container.read(selectedDateProvider).normalize, today);
+        final updates =
+            verify(() => mockTaskRepo.updateAll(captureAny())).captured.last
+                as List<Task>;
+        expect(updates.single.scheduledDate, today);
       },
     );
   });

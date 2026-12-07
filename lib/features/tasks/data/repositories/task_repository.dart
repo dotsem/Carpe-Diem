@@ -206,6 +206,7 @@ class TaskRepository extends ITaskRepository {
 
   @override
   Future<void> updateAll(List<Task> tasks) async {
+    if (tasks.isEmpty) return;
     await session.run(() async {
       for (final task in tasks) {
         await _update(task);

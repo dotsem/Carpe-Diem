@@ -71,19 +71,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (!mounted) return;
 
     ref.invalidate(clockProvider);
-    final notifier = ref.read(taskProvider.notifier);
-    await notifier.autoScheduleDeadlines();
-    await notifier.refreshAll();
-    if (!mounted) return;
-
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final notifier = ref.read(taskProvider.notifier);
 
-    final selectedDate = ref.read(selectedDateProvider);
-    if (selectedDate.normalize.isBefore(today)) {
+    // why: select first, awaiting before it re-triggers build's stale-date check
+    if (ref.read(selectedDateProvider).normalize.isBefore(today)) {
       ref.read(selectedDateProvider.notifier).select(now);
-      await notifier.loadTasksForDate(now);
     }
+    await notifier.autoScheduleDeadlines();
+    if (!mounted) return;
+    await notifier.loadTasksForDate(ref.read(selectedDateProvider));
   }
 
   @override
