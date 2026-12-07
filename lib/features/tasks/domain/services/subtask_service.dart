@@ -10,7 +10,11 @@ class SubtaskService {
     final incomplete = (await _repo.getByParent(
       task.id,
     )).where((subtask) => !subtask.isCompleted).toList();
-    return incomplete.isEmpty
+    // why: a backlog parent whose open subtasks are all planned has nothing to ask
+    final allPlanned =
+        task.scheduledDate == null &&
+        incomplete.every((subtask) => subtask.scheduledDate != null);
+    return incomplete.isEmpty || allPlanned
         ? null
         : SubtaskCompletionConflict(
             parentTask: task,
