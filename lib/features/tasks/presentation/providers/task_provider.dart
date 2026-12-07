@@ -55,8 +55,11 @@ class TaskNotifier extends Notifier<TaskState> {
     return TaskState(currentDate: DateTime.now().normalize, isLoading: true);
   }
 
+  Future<void> autoScheduleDeadlines() =>
+      schedulingService.autoScheduleDeadlines(today: DateTime.now());
+
   Future<void> _init() async {
-    await schedulingService.autoScheduleDeadlines(today: DateTime.now());
+    await autoScheduleDeadlines();
     if (!ref.mounted) return;
     await refreshAll();
     if (!ref.mounted) return;
@@ -65,11 +68,13 @@ class TaskNotifier extends Notifier<TaskState> {
 
   Future<void> executeCommand(Command cmd) async {
     await ref.read(undoRedoProvider.notifier).execute(cmd);
+    await autoScheduleDeadlines();
     await refreshAll();
   }
 
   Future<void> runCommand(Future<Command?> Function() build) async {
     await ref.read(undoRedoProvider.notifier).run(build);
+    await autoScheduleDeadlines();
     await refreshAll();
   }
 

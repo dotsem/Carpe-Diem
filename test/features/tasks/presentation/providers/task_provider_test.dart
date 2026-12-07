@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -26,6 +27,15 @@ Future<void> _waitForTaskState(
   }, fireImmediately: true);
   await completer.future;
   subscription.close();
+}
+
+class _NoopCommand implements Command {
+  @override
+  Future<void> execute() async {}
+  @override
+  Future<void> undo() async {}
+  @override
+  String get description => 'noop';
 }
 
 void main() {
@@ -96,6 +106,22 @@ void main() {
       );
 
       expect(initContainer.read(taskProvider).tasks.single.id, 'due');
+    });
+
+    test('executing a command schedules tasks whose deadline is due', () async {
+      final due = createTestTask(id: 'due', deadline: DateTime.now().normalize);
+      when(mockTaskRepo.getUnscheduled).thenAnswer((_) async => [due]);
+      clearInteractions(mockTaskRepo);
+
+      await container
+          .read(taskProvider.notifier)
+          .executeCommand(_NoopCommand());
+
+      final updates =
+          verify(() => mockTaskRepo.updateAll(captureAny())).captured.single
+              as List<Task>;
+      expect(updates.single.id, 'due');
+      expect(updates.single.scheduledDate, DateTime.now().normalize);
     });
 
     test('a stale date response cannot replace the current date', () async {

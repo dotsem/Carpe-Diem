@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/midnight_timer.dart';
@@ -65,10 +67,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
-  void _handleDayChange() {
+  Future<void> _handleDayChange() async {
     if (!mounted) return;
 
     ref.invalidate(clockProvider);
+    final notifier = ref.read(taskProvider.notifier);
+    await notifier.autoScheduleDeadlines();
+    await notifier.refreshAll();
+    if (!mounted) return;
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -76,7 +82,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final selectedDate = ref.read(selectedDateProvider);
     if (selectedDate.normalize.isBefore(today)) {
       ref.read(selectedDateProvider.notifier).select(now);
-      ref.read(taskProvider.notifier).loadTasksForDate(now);
+      await notifier.loadTasksForDate(now);
     }
   }
 
@@ -112,7 +118,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (daysFromToday < 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        _handleDayChange();
+        unawaited(_handleDayChange());
       });
     }
 
