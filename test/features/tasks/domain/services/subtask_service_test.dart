@@ -47,6 +47,38 @@ void main() {
         expect(conflict, isNull);
       });
 
+      test(
+        'returns null for backlog parent when open subtasks are planned',
+        () async {
+          final parent = createTestTask(id: 'p1');
+          final planned = createTestTask(
+            id: 's1',
+            parentId: 'p1',
+            scheduledDate: DateTime(2026),
+          );
+          when(
+            () => mockRepo.getByParent('p1'),
+          ).thenAnswer((_) async => [planned]);
+
+          expect(await service.checkSubtaskConflict(parent), isNull);
+        },
+      );
+
+      test('returns conflict when a backlog subtask remains', () async {
+        final parent = createTestTask(id: 'p1');
+        final planned = createTestTask(
+          id: 's1',
+          parentId: 'p1',
+          scheduledDate: DateTime(2026),
+        );
+        final backlog = createTestTask(id: 's2', parentId: 'p1');
+        when(
+          () => mockRepo.getByParent('p1'),
+        ).thenAnswer((_) async => [planned, backlog]);
+
+        expect(await service.checkSubtaskConflict(parent), isNotNull);
+      });
+
       test('returns conflict with incomplete subtasks only', () async {
         final parent = createTestTask(id: 'p1');
         final sub1 = createTestTask(id: 's1', parentId: 'p1');

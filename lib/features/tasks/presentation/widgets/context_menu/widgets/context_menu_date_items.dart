@@ -25,7 +25,13 @@ List<PopupMenuEntry<void>> buildDateScheduleItems(
 
   void scheduleTarget(DateTime targetDate) {
     final subtasks = taskNotifier.getAllSubtasks(task.id);
-    final incompleteSubtasks = subtasks.where((t) => !t.isCompleted).toList();
+    final isBacklogParent = task.scheduledDate == null;
+    final incompleteSubtasks = subtasks
+        .where(
+          (t) =>
+              !t.isCompleted && !(isBacklogParent && t.scheduledDate != null),
+        )
+        .toList();
 
     if (incompleteSubtasks.isNotEmpty) {
       showDialog<void>(
