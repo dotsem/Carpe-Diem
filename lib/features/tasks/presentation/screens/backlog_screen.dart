@@ -4,6 +4,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_provide
 import 'package:carpe_diem/features/filter/presentation/providers/hidden_counts_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/filter_bar.dart';
+import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/tasks/domain/task_selection_utils.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_schedule_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
@@ -20,7 +21,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class BacklogScreen extends ConsumerStatefulWidget {
-  const BacklogScreen({super.key});
+  /// Tab to open, as the `tab` value of `/tasks`; null keeps the current one.
+  final String? initialTab;
+
+  const BacklogScreen({super.key, this.initialTab});
 
   @override
   ConsumerState<BacklogScreen> createState() => _BacklogScreenState();
@@ -44,6 +48,7 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(taskProvider.notifier).loadUnscheduledTasks();
+      _selectInitialTab();
     });
 
     _searchFocusNode.addListener(_handleSearchFocusChange);
@@ -69,6 +74,15 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
         onEscape: _leaveSearch,
       );
     };
+  }
+
+  void _selectInitialTab() {
+    final tab = widget.initialTab;
+    if (tab == null) return;
+    final labelIds = ref.read(labelProvider).labels.map((l) => l.id).toSet();
+    ref
+        .read(backlogLabelTabProvider.notifier)
+        .select(BacklogLabelTabState.fromString(tab, validLabelIds: labelIds));
   }
 
   void _handleSearchFocusChange() {

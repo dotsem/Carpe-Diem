@@ -12,11 +12,13 @@ import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_layout.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/clock_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
+import 'package:carpe_diem/features/tasks/presentation/providers/task_deadline_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_layout_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/shortcuts/home_shortcuts.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_day_selector.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_planner_pane.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/home/soon_approaching_deadlines.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -100,6 +102,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     ref.watch(taskProvider);
     final filterState = ref.watch(filterProvider);
+    final hasDeadlines = ref.watch(
+      upcomingDeadlinesProvider.select((a) => a.value?.isNotEmpty ?? false),
+    );
     final taskLayout = ref.watch(taskLayoutProvider);
     final selectedDate = ref.watch(selectedDateProvider);
     final isToday = selectedDate.isToday;
@@ -159,7 +164,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ],
             ),
-            const HomeDaySelector(),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Flexible(child: HomeDaySelector()),
+                if (hasDeadlines) ...const [
+                  SizedBox(width: 8),
+                  SizedBox(
+                    height: 60,
+                    child: VerticalDivider(width: 1, indent: 8, endIndent: 8),
+                  ),
+                  SizedBox(width: 8),
+                ],
+                const SoonApproachingDeadlines(),
+              ],
+            ),
             FilterBar(
               filter: filterState.filter,
               isBypassed: filterState.isBypassed,
