@@ -24,6 +24,13 @@ Section? parseSettingsSection(Uri uri, Object? extra) {
   return extra is Section ? extra : null;
 }
 
+/// Raw `tab` query value of `/tasks` (`all`, `deadlines`, `inbox` or a label
+/// id); validated against the loaded labels by the backlog screen.
+String? parseBacklogTab(Uri uri) {
+  final tab = uri.queryParameters['tab'];
+  return tab == null || tab.isEmpty ? null : tab;
+}
+
 // why: declarative route builders are verified through findMatch without
 // constructing screens and their repository graphs.
 // coverage:ignore-start
@@ -56,8 +63,12 @@ final appRouter = GoRouter(
         ),
         GoRoute(
           path: '/tasks',
-          pageBuilder: (context, state) =>
-              const NoTransitionPage(child: BacklogScreen()),
+          pageBuilder: (context, state) {
+            final tab = parseBacklogTab(state.uri);
+            return NoTransitionPage(
+              child: BacklogScreen(key: ValueKey(tab), initialTab: tab),
+            );
+          },
         ),
         GoRoute(
           path: '/history',

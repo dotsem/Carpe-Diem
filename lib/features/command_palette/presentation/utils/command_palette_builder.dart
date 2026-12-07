@@ -7,7 +7,6 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_provide
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
-import 'package:carpe_diem/features/tasks/presentation/providers/backlog_label_tab_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/dialogs/import_from_md_dialog.dart';
@@ -121,10 +120,7 @@ class CommandPaletteBuilder {
         icon: Icons.inbox_outlined,
         category: CommandCategory.backlog,
         keywords: const ['backlog', 'tasks', 'all', 'inbox'],
-        onSelect: () {
-          ref.read(backlogLabelTabProvider.notifier).selectAll();
-          appRouter.go('/tasks');
-        },
+        onSelect: () => appRouter.go('/tasks?tab=all'),
       ),
     );
     commands.add(
@@ -135,10 +131,7 @@ class CommandPaletteBuilder {
         icon: Icons.flag_outlined,
         category: CommandCategory.backlog,
         keywords: const ['backlog', 'deadline', 'due', 'tasks'],
-        onSelect: () {
-          ref.read(backlogLabelTabProvider.notifier).selectDeadlines();
-          appRouter.go('/tasks');
-        },
+        onSelect: () => appRouter.go('/tasks?tab=deadlines'),
       ),
     );
     final labels = ref.read(labelProvider).labels;
@@ -152,10 +145,7 @@ class CommandPaletteBuilder {
           iconColor: label.color,
           category: CommandCategory.backlog,
           keywords: ['label', 'backlog', label.name, 'tasks'],
-          onSelect: () {
-            ref.read(backlogLabelTabProvider.notifier).selectLabel(label.id);
-            appRouter.go('/tasks');
-          },
+          onSelect: () => appRouter.go('/tasks?tab=${label.id}'),
         ),
       );
     }
@@ -167,10 +157,7 @@ class CommandPaletteBuilder {
         icon: Icons.inbox_outlined,
         category: CommandCategory.backlog,
         keywords: const ['backlog', 'tasks', 'inbox', 'no label', 'unlabeled'],
-        onSelect: () {
-          ref.read(backlogLabelTabProvider.notifier).selectInbox();
-          appRouter.go('/tasks');
-        },
+        onSelect: () => appRouter.go('/tasks?tab=inbox'),
       ),
     );
 

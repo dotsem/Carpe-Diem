@@ -82,4 +82,16 @@ void main() {
       expect(result.isError, isTrue);
     });
   });
+
+  group('parseBacklogTab', () {
+    test('returns the raw tab value', () {
+      expect(parseBacklogTab(Uri.parse('/tasks?tab=deadlines')), 'deadlines');
+      expect(parseBacklogTab(Uri.parse('/tasks?tab=abc-123')), 'abc-123');
+    });
+
+    test('returns null when absent or empty', () {
+      expect(parseBacklogTab(Uri.parse('/tasks')), isNull);
+      expect(parseBacklogTab(Uri.parse('/tasks?tab=')), isNull);
+    });
+  });
 }
