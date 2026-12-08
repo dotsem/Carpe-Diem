@@ -4,18 +4,15 @@ A document outlining the current & future development milestones for Carpe Diem.
 
 ---
 
-## Current Scope: v0.8.0
+## Current Scope: v0.9.0
 
 - [ ] **Continuous Saving:** Remove the need for manual save button. Edits to the same field coalesce into one undo step.
-- [x] **Deadline Tab:** Backlog tab listing tasks with a deadline, sorted by due date. Replaces advanced filtering (priority is covered by the urgency filter).
 - [ ] **Add & Create More:** Easily create more tasks with the same metadata.
-- [x] **Command Queue:** Queue commands instead of dropping them while another one is processing.
-- [x] **Transactional Commands:** Run compound commands inside a single database transaction.
 - [ ] **Soft Deletes:** Tombstone rows (`deleted_at`) instead of hard deletes, preparing for sync.
 
 ---
 
-## Planned: v0.9.0 (MCP)
+## Planned: v0.10.0 (MCP)
 
 - [ ] **MCP Server:** In-app local HTTP MCP server, secured with a token and Host/Origin checks.
 - [ ] **Domain-Level Tools:** Task-oriented tools (e.g. get today, plan task, add tasks) that respect planning rules.
@@ -25,14 +22,14 @@ A document outlining the current & future development milestones for Carpe Diem.
 
 ---
 
-## Planned: v0.10.0 (Project Notes)
+## Planned: v0.11.0 (Project Notes)
 
 - [ ] **Project Notes:** One markdown document per project.
 - [ ] **Extract Tasks:** Highlight text in a note to extract it as a task. Replaces markdown import preview.
 
 ---
 
-## Planned: v0.11.0 (Sync)
+## Planned: v0.12.0 (Sync)
 
 - [ ] **Hybrid Logical Clocks:** Clock-skew-safe change ordering across devices, with a device id per change.
 - [ ] **Last-Write-Wins Sync:** Per-row reconciliation, the app stays fully functional offline without setup.
@@ -41,7 +38,7 @@ A document outlining the current & future development milestones for Carpe Diem.
 
 ---
 
-## Planned: v0.12.0 (Cross Platform)
+## Planned: v0.13.0 (Cross Platform)
 
 - [ ] **Mobile Support:** Full replica on Android and iOS with an adaptive shell (swipeable kanban columns, sheets instead of sidebar, long-press instead of hover and context menus).
 
