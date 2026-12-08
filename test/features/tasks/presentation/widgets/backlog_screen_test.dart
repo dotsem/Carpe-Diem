@@ -145,7 +145,9 @@ void main() {
           tester.getTopRight(find.byType(FuzzySearchBar)).dx,
           lessThanOrEqualTo(
             tester
-                    .getTopRight(find.widgetWithIcon(IconButton, Icons.search))
+                    .getTopRight(
+                      find.widgetWithIcon(IconButton, Icons.search_off),
+                    )
                     .dx +
                 16,
           ),
