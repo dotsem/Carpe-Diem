@@ -68,115 +68,114 @@ class ProjectDetailHeader extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 16,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: project.color,
-                        ),
+                Row(
+                  children: [
+                    Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: project.color,
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          project.name,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            project.name,
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        onPressed: () => context.openRightSidebar(
-                          EditProjectPanel(project.id),
-                        ),
-                        tooltip: 'Edit Project',
-                      ),
-
-                      const SizedBox(width: 8),
-                      BulkActionMenu(
-                        options: [
-                          const BulkActionOption(
-                            value: 'import',
-                            icon: Icons.download,
-                            label: 'Import from Markdown',
-                            enabled: true,
-                          ),
-                          BulkActionOption(
-                            value: 'archive',
-                            icon: project.isActive
-                                ? Icons.archive_outlined
-                                : Icons.unarchive_outlined,
-                            label: project.isActive
-                                ? 'Archive Project'
-                                : 'Restore Project',
-                            enabled: true,
-                          ),
-                          const BulkActionOption(
-                            value: 'delete',
-                            icon: Icons.delete_outline,
-                            label: 'Delete Project',
-                            enabled: true,
-                            isDestructive: true,
+                          if (project.deadline != null)
+                            DeadlineChip(
+                              deadline: project.deadline!,
+                              today: DateTime.now().normalize,
+                            ),
+                          ...labels.map(
+                            (label) =>
+                                LabelChip(label: label, verticalPadding: 1),
                           ),
                         ],
-                        onOptionSelected: (value) {
-                          switch (value) {
-                            case 'import':
-                              unawaited(
-                                showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      ImportFromMDDialog(project: project),
-                                ),
-                              );
-                            case 'archive':
-                              ref
-                                  .read(projectProvider.notifier)
-                                  .toggleProjectActive(project);
-                            case 'delete':
-                              _delete(context, ref);
-                          }
-                        },
                       ),
-                      if (search case final search?) ...[
-                        const SizedBox(width: 8),
-                        search,
-                      ],
-                      if (project.isActive) ...[
-                        const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: () => context.openRightSidebar(
-                            AddTaskPanel(initialProjectId: project.id),
-                          ),
-                          icon: const Icon(Icons.add),
-                          label: const Text('Add Task'),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () => context.openRightSidebar(
+                        EditProjectPanel(project.id),
+                      ),
+                      tooltip: 'Edit Project',
+                    ),
+
+                    const SizedBox(width: 8),
+                    BulkActionMenu(
+                      options: [
+                        const BulkActionOption(
+                          value: 'import',
+                          icon: Icons.download,
+                          label: 'Import from Markdown',
+                          enabled: true,
+                        ),
+                        BulkActionOption(
+                          value: 'archive',
+                          icon: project.isActive
+                              ? Icons.archive_outlined
+                              : Icons.unarchive_outlined,
+                          label: project.isActive
+                              ? 'Archive Project'
+                              : 'Restore Project',
+                          enabled: true,
+                        ),
+                        const BulkActionOption(
+                          value: 'delete',
+                          icon: Icons.delete_outline,
+                          label: 'Delete Project',
+                          enabled: true,
+                          isDestructive: true,
                         ),
                       ],
-                    ],
-                  ),
-                ),
-                Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    if (project.deadline != null)
-                      DeadlineChip(
-                        deadline: project.deadline!,
-                        today: DateTime.now().normalize,
-                      ),
-                    ...labels.map(
-                      (label) => LabelChip(label: label, verticalPadding: 1),
+                      onOptionSelected: (value) {
+                        switch (value) {
+                          case 'import':
+                            unawaited(
+                              showDialog<void>(
+                                context: context,
+                                builder: (_) =>
+                                    ImportFromMDDialog(project: project),
+                              ),
+                            );
+                          case 'archive':
+                            ref
+                                .read(projectProvider.notifier)
+                                .toggleProjectActive(project);
+                          case 'delete':
+                            _delete(context, ref);
+                        }
+                      },
                     ),
+                    if (search case final search?) ...[
+                      const SizedBox(width: 8),
+                      search,
+                    ],
+                    if (project.isActive) ...[
+                      const SizedBox(width: 8),
+                      FilledButton.icon(
+                        onPressed: () => context.openRightSidebar(
+                          AddTaskPanel(initialProjectId: project.id),
+                        ),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Task'),
+                      ),
+                    ],
                   ],
                 ),
                 if (project.description?.isNotEmpty == true) ...[

@@ -16,15 +16,9 @@ class ProjectDetailToolbar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final divider = Divider(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      height: 1,
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        divider,
         FilterBar(
           filter: ref.watch(filterProvider).filter,
           isBypassed: ref.watch(filterProvider).isBypassed,
@@ -34,7 +28,10 @@ class ProjectDetailToolbar extends ConsumerWidget {
           onFilterTap: onShowFilter,
           onClearFilter: () => ref.read(filterProvider.notifier).clearFilter(),
         ),
-        divider,
+        Divider(
+          color: Theme.of(context).colorScheme.surfaceContainerHigh,
+          height: 1,
+        ),
       ],
     );
   }
