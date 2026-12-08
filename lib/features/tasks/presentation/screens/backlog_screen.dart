@@ -202,7 +202,6 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
                     onClose: _leaveSearch,
                   ),
                 ),
-                const BacklogLabelTabBar(),
                 FilterBar(
                   filter: ref.watch(filterProvider).filter,
                   isBypassed: ref.watch(filterProvider).isBypassed,
@@ -212,7 +211,7 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
                   onClearFilter: () =>
                       ref.read(filterProvider.notifier).clearFilter(),
                 ),
-                const Divider(height: 1),
+                const BacklogLabelTabBar(),
                 Expanded(
                   child: BacklogList(
                     searchQuery: _searchQuery,
