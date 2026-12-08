@@ -148,6 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       final int d => '$d days from now',
                     },
               actions: [
+                // TODO: header search (HeaderSearch) once Today gets list search, left of Add Task
                 IconButton(
                   onPressed: () =>
                       ref.read(taskLayoutProvider.notifier).toggleLayout(),

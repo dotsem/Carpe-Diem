@@ -5,6 +5,8 @@ import 'package:carpe_diem/core/utils/search_navigation_utils.dart';
 import 'package:carpe_diem/features/common/presentation/providers/window_title_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/header_search.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/header_search_controller.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
@@ -32,8 +34,7 @@ class ProjectDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
+  final _search = HeaderSearchController();
   final FocusNode _mainFocusNode = FocusNode();
   String _searchQuery = '';
   bool _isLoading = true;
@@ -49,8 +50,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     super.initState();
     _loadTasks();
 
-    _searchFocusNode.addListener(_handleSearchFocusChange);
-    _searchFocusNode.onKeyEvent = (node, event) {
+    _search.focus.addListener(_handleSearchFocusChange);
+    _search.focus.onKeyEvent = (node, event) {
       return SearchNavigationUtils.handleSearchKeyEvent(
         event: event,
         orderedIds: _orderedItemIds,
@@ -72,9 +73,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
 
   @override
   void dispose() {
-    _searchFocusNode.removeListener(_handleSearchFocusChange);
-    _searchController.dispose();
-    _searchFocusNode.dispose();
+    _search.focus.removeListener(_handleSearchFocusChange);
+    _search.dispose();
     _mainFocusNode.dispose();
     for (final node in _itemFocusNodes.values) {
       node.dispose();
@@ -106,13 +106,12 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   }
 
   void _leaveSearch() {
-    _searchFocusNode.unfocus();
-    setState(() => _highlightedTaskId = null);
-    if (_orderedItemIds.isNotEmpty) {
-      _itemFocusNodes[_orderedItemIds.first]?.requestFocus();
-    } else {
-      _mainFocusNode.requestFocus();
-    }
+    _search.close();
+    setState(() {
+      _searchQuery = '';
+      _highlightedTaskId = null;
+    });
+    _mainFocusNode.requestFocus();
   }
 
   void _moveFocus(int delta) => FocusUtils.moveFocus(
@@ -154,7 +153,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     _orderedItemIds.clear();
     _orderedItemIds.addAll(ids);
     final next = SearchNavigationUtils.syncHighlight(
-      isSearching: _searchFocusNode.hasFocus,
+      isSearching: _search.focus.hasFocus,
       orderedIds: ids,
       current: _highlightedTaskId,
     );
@@ -186,7 +185,7 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     });
 
     _highlightedTaskId = SearchNavigationUtils.syncHighlight(
-      isSearching: _searchFocusNode.hasFocus,
+      isSearching: _search.focus.hasFocus,
       orderedIds: _orderedItemIds,
       current: _highlightedTaskId,
     );
@@ -229,9 +228,9 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
       project: project,
       onMoveNext: () => _moveFocus(1),
       onMovePrev: () => _moveFocus(-1),
-      onFocusSearch: _searchFocusNode.requestFocus,
+      onFocusSearch: _search.open,
       onUnfocusSearch: () {
-        if (_searchFocusNode.hasFocus) _leaveSearch();
+        if (_search.isOpen) _leaveSearch();
       },
       onNewTask: () => context.openRightSidebar(
         AddTaskPanel(initialProjectId: widget.projectId),
@@ -248,14 +247,19 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ProjectDetailHeader(project: project),
+                  ProjectDetailHeader(
+                    project: project,
+                    search: HeaderSearch(
+                      search: _search,
+                      hintText: 'Search tasks...',
+                      onChanged: (value) =>
+                          setState(() => _searchQuery = value),
+                      onSubmitted: _onSearchSubmitted,
+                      onClose: _leaveSearch,
+                    ),
+                  ),
                   ProjectDetailToolbar(
-                    searchController: _searchController,
-                    searchFocusNode: _searchFocusNode,
                     hiddenCount: hiddenCount,
-                    onSearchChanged: (value) =>
-                        setState(() => _searchQuery = value),
-                    onSearchSubmitted: _onSearchSubmitted,
                     onShowFilter: _showFilter,
                   ),
                   Expanded(

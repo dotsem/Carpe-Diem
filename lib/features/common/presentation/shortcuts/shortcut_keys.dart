@@ -93,6 +93,7 @@ abstract class ModeKeys {
 abstract class SearchKeys {
   static const char = '/';
   static const LogicalKeyboardKey keyboardKey = LogicalKeyboardKey.slash;
+  static const LogicalKeyboardKey findKey = LogicalKeyboardKey.keyF;
 }
 
 abstract class HelpKeys {
