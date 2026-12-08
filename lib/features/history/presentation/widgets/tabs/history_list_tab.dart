@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/layout/content_inset.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/task_card.dart';
@@ -66,55 +67,62 @@ class _HistoryListTabState extends ConsumerState<HistoryListTab> {
     final sortedKeys = groupedTasks.keys.toList()
       ..sort((a, b) => b.compareTo(a));
 
-    return ListView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: sortedKeys.length + (widget.hasMore ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == sortedKeys.length) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          );
-        }
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView.builder(
+        controller: _scrollController,
+        padding: EdgeInsets.symmetric(
+          horizontal: 16 + contentSideInset(constraints.maxWidth),
+        ),
+        itemCount: sortedKeys.length + (widget.hasMore ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == sortedKeys.length) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            );
+          }
 
-        final dateKey = sortedKeys[index];
-        final dayTasks = groupedTasks[dateKey]!;
-        final date = DateTime.parse(dateKey);
+          final dateKey = sortedKeys[index];
+          final dayTasks = groupedTasks[dateKey]!;
+          final date = DateTime.parse(dateKey);
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-              child: Text(
-                _formatDateHeader(date),
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                  fontSize: 12,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 8,
+                ),
+                child: Text(
+                  _formatDateHeader(date),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                    fontSize: 12,
+                  ),
                 ),
               ),
-            ),
-            ...dayTasks.map((task) {
-              final project = task.projectId != null
-                  ? projectState.getById(task.projectId!)
-                  : null;
-              return TaskCard(
-                task: task,
-                project: project,
-                onToggle: (_) {}, // Read-only for history
-                onTap: () {},
-                leading: const SizedBox.shrink(),
-                showStrikeThroughOnCompleted: false,
-              );
-            }),
-          ],
-        );
-      },
+              ...dayTasks.map((task) {
+                final project = task.projectId != null
+                    ? projectState.getById(task.projectId!)
+                    : null;
+                return TaskCard(
+                  task: task,
+                  project: project,
+                  onToggle: (_) {}, // Read-only for history
+                  onTap: () {},
+                  leading: const SizedBox.shrink(),
+                  showStrikeThroughOnCompleted: false,
+                );
+              }),
+            ],
+          );
+        },
+      ),
     );
   }
 
