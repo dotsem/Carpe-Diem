@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:carpe_diem/core/layout/content_inset.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
@@ -159,7 +162,10 @@ class _BacklogListState extends ConsumerState<BacklogList> {
               controller: _scrollController,
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 16,
+                    horizontal: contentSideInset(constraints.maxWidth),
+                  ),
                   sliver: Builder(
                     builder: (context) {
                       final scope = TaskReorderScope.of(context);
@@ -202,7 +208,10 @@ class _BacklogListState extends ConsumerState<BacklogList> {
                                   onSelectedChanged: widget.onSelectedChanged,
                                   onEdit: widget.onEdit,
                                   trailingBuilder: widget.trailingBuilder,
-                                  maxWidth: constraints.maxWidth,
+                                  maxWidth: math.min(
+                                    constraints.maxWidth,
+                                    maxContentWidth,
+                                  ),
                                 );
                               },
                               childCount: slotInfo.totalCount,

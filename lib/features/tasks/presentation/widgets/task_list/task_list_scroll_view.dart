@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/layout/content_inset.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
@@ -89,55 +90,61 @@ class _TaskListScrollViewState extends ConsumerState<TaskListScrollView> {
         nodes: widget.activeNodes,
         padding: widget.padding,
         onDrop: _handleDrop,
-        child: CustomScrollView(
-          controller: _scrollController,
-          slivers: [
-            SliverPadding(
-              padding: widget.padding.copyWith(top: 0),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  if (widget.activeNodes.isNotEmpty) ...[
-                    _TaskTopDropZone(height: widget.padding.top),
-                    ActiveTaskReorderableList(
-                      nodes: widget.activeNodes,
-                      widgets: widget.activeWidgets,
-                      selectedTaskIds: widget.selectedTaskIds,
-                      isReorderEnabled: widget.isReorderEnabled,
-                      isPlanView: widget.isPlanView,
-                      onReorder: (task, newSortOrder) => ref
-                          .read(taskProvider.notifier)
-                          .reorderTask(
-                            task,
-                            newSortOrder,
-                            isPlanOrder: widget.isPlanView,
-                          ),
-                      onMultiReorder: (newSortOrders) => ref
-                          .read(taskProvider.notifier)
-                          .bulkReorderTasks(
-                            newSortOrders,
-                            isPlanOrder: widget.isPlanView,
-                          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) => CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverPadding(
+                padding:
+                    widget.padding.copyWith(top: 0) +
+                    EdgeInsets.symmetric(
+                      horizontal: contentSideInset(constraints.maxWidth),
                     ),
-                  ] else ...[
-                    SizedBox(height: widget.padding.top),
-                  ],
-                  if (widget.doneCount > 0) ...[
-                    TaskListDoneSection(
-                      count: widget.doneCount,
-                      isExpanded: widget.isDoneExpanded,
-                      onToggle: widget.onToggleDone,
-                      children: widget.doneWidgets,
-                    ),
-                  ],
-                ]),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    if (widget.activeNodes.isNotEmpty) ...[
+                      _TaskTopDropZone(height: widget.padding.top),
+                      ActiveTaskReorderableList(
+                        nodes: widget.activeNodes,
+                        widgets: widget.activeWidgets,
+                        selectedTaskIds: widget.selectedTaskIds,
+                        isReorderEnabled: widget.isReorderEnabled,
+                        isPlanView: widget.isPlanView,
+                        onReorder: (task, newSortOrder) => ref
+                            .read(taskProvider.notifier)
+                            .reorderTask(
+                              task,
+                              newSortOrder,
+                              isPlanOrder: widget.isPlanView,
+                            ),
+                        onMultiReorder: (newSortOrders) => ref
+                            .read(taskProvider.notifier)
+                            .bulkReorderTasks(
+                              newSortOrders,
+                              isPlanOrder: widget.isPlanView,
+                            ),
+                      ),
+                    ] else ...[
+                      SizedBox(height: widget.padding.top),
+                    ],
+                    if (widget.doneCount > 0) ...[
+                      TaskListDoneSection(
+                        count: widget.doneCount,
+                        isExpanded: widget.isDoneExpanded,
+                        onToggle: widget.onToggleDone,
+                        children: widget.doneWidgets,
+                      ),
+                    ],
+                  ]),
+                ),
               ),
-            ),
-            if (widget.activeNodes.isNotEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: TaskEmptySpaceDropZone(),
-              ),
-          ],
+              if (widget.activeNodes.isNotEmpty)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: TaskEmptySpaceDropZone(),
+                ),
+            ],
+          ),
         ),
       ),
     );
