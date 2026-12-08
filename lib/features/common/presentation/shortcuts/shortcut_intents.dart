@@ -349,8 +349,8 @@ final backlogShortcutEntries = [
     category: 'Backlog',
   ),
   const ShortcutEntry(
-    key: SearchKeys.char,
-    description: 'Focus search',
+    key: '${SearchKeys.char} / Ctrl + F',
+    description: 'Open search',
     category: 'Backlog',
   ),
   const ShortcutEntry(
@@ -387,8 +387,8 @@ final projectDetailShortcutEntries = [
     category: 'Project Detail',
   ),
   const ShortcutEntry(
-    key: SearchKeys.char,
-    description: 'Focus search',
+    key: '${SearchKeys.char} / Ctrl + F',
+    description: 'Open search',
     category: 'Project Detail',
   ),
   const ShortcutEntry(

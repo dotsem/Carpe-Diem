@@ -21,8 +21,9 @@ import 'package:go_router/go_router.dart';
 /// archive, delete and add-task actions.
 class ProjectDetailHeader extends ConsumerWidget {
   final Project project;
+  final Widget? search;
 
-  const ProjectDetailHeader({required this.project, super.key});
+  const ProjectDetailHeader({required this.project, this.search, super.key});
 
   void _delete(BuildContext context, WidgetRef ref) => unawaited(
     showDeleteProjectDialog(
@@ -147,6 +148,10 @@ class ProjectDetailHeader extends ConsumerWidget {
                           }
                         },
                       ),
+                      if (search case final search?) ...[
+                        const SizedBox(width: 8),
+                        search,
+                      ],
                       if (project.isActive) ...[
                         const SizedBox(width: 8),
                         FilledButton.icon(

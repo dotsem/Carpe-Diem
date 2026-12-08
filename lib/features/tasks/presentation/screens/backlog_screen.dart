@@ -1,5 +1,7 @@
 import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/search_navigation_utils.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/header_search.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/header_search_controller.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/hidden_counts_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
@@ -15,7 +17,6 @@ import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_h
 import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_label_tab_bar.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_list.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_bulk_actions_bar.dart';
-import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,8 +32,7 @@ class BacklogScreen extends ConsumerStatefulWidget {
 }
 
 class _BacklogScreenState extends ConsumerState<BacklogScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  final FocusNode _searchFocusNode = FocusNode();
+  final _search = HeaderSearchController();
   final FocusNode _mainFocusNode = FocusNode();
 
   final Map<String, FocusNode> _itemFocusNodes = {};
@@ -51,8 +51,8 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
       _selectInitialTab();
     });
 
-    _searchFocusNode.addListener(_handleSearchFocusChange);
-    _searchFocusNode.onKeyEvent = (node, event) {
+    _search.focus.addListener(_handleSearchFocusChange);
+    _search.focus.onKeyEvent = (node, event) {
       return SearchNavigationUtils.handleSearchKeyEvent(
         event: event,
         orderedIds: _orderedItemIds,
@@ -91,9 +91,8 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
 
   @override
   void dispose() {
-    _searchFocusNode.removeListener(_handleSearchFocusChange);
-    _searchController.dispose();
-    _searchFocusNode.dispose();
+    _search.focus.removeListener(_handleSearchFocusChange);
+    _search.dispose();
     _mainFocusNode.dispose();
     for (final node in _itemFocusNodes.values) {
       node.dispose();
@@ -102,12 +101,24 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
   }
 
   void _leaveSearch() {
-    _searchFocusNode.unfocus();
-    setState(() => _highlightedTaskId = null);
-    if (_orderedItemIds.isNotEmpty) {
+    _search.close();
+    setState(() {
+      _searchQuery = '';
+      _highlightedTaskId = null;
+    });
+    _mainFocusNode.requestFocus();
+  }
+
+  void _onSearchSubmitted(String _) {
+    final task = ref
+        .read(taskProvider)
+        .unscheduledTasks
+        .where((t) => t.id == _highlightedTaskId)
+        .firstOrNull;
+    if (task != null) {
+      BacklogDialogHandlers.showEditTask(context, task);
+    } else if (_orderedItemIds.isNotEmpty) {
       _itemFocusNodes[_orderedItemIds.first]?.requestFocus();
-    } else {
-      _mainFocusNode.requestFocus();
     }
   }
 
@@ -146,7 +157,7 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
     final provider = ref.watch(taskProvider);
 
     _highlightedTaskId = SearchNavigationUtils.syncHighlight(
-      isSearching: _searchFocusNode.hasFocus,
+      isSearching: _search.focus.hasFocus,
       orderedIds: _orderedItemIds,
       current: _highlightedTaskId,
     );
@@ -162,9 +173,9 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
       onPrevTab: () => ref.read(backlogLabelTabProvider.notifier).prevTab(),
       onNextTab: () => ref.read(backlogLabelTabProvider.notifier).nextTab(),
       onShowFilter: () => showFilterDialog(context, ref),
-      onFocusSearch: _searchFocusNode.requestFocus,
+      onFocusSearch: _search.open,
       onUnfocusSearch: () {
-        if (_searchFocusNode.hasFocus) _leaveSearch();
+        if (_search.isOpen) _leaveSearch();
       },
       onNewTask: () => BacklogDialogHandlers.showAddTask(context, ref: ref),
       onPlanTask: () =>
@@ -181,7 +192,16 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BacklogHeader(searchQuery: _searchQuery),
+                BacklogHeader(
+                  searchQuery: _searchQuery,
+                  search: HeaderSearch(
+                    search: _search,
+                    hintText: 'Search backlog tasks...',
+                    onChanged: (value) => setState(() => _searchQuery = value),
+                    onSubmitted: _onSearchSubmitted,
+                    onClose: _leaveSearch,
+                  ),
+                ),
                 const BacklogLabelTabBar(),
                 FilterBar(
                   filter: ref.watch(filterProvider).filter,
@@ -191,31 +211,6 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
                   onFilterTap: () => showFilterDialog(context, ref),
                   onClearFilter: () =>
                       ref.read(filterProvider.notifier).clearFilter(),
-                ),
-                const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: FuzzySearchBar(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    hintText: 'Search backlog tasks... (Press / to focus)',
-                    onChanged: (value) => setState(() {
-                      _searchQuery = value;
-                    }),
-                    onSubmitted: (_) {
-                      if (_highlightedTaskId != null) {
-                        final tasks = ref.read(taskProvider).unscheduledTasks;
-                        final task = tasks
-                            .where((t) => t.id == _highlightedTaskId)
-                            .firstOrNull;
-                        if (task != null) {
-                          BacklogDialogHandlers.showEditTask(context, task);
-                        }
-                      } else if (_orderedItemIds.isNotEmpty) {
-                        _itemFocusNodes[_orderedItemIds.first]?.requestFocus();
-                      }
-                    },
-                  ),
                 ),
                 const Divider(height: 1),
                 Expanded(
@@ -247,7 +242,7 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
                       _orderedItemIds.clear();
                       _orderedItemIds.addAll(ids);
                       final next = SearchNavigationUtils.syncHighlight(
-                        isSearching: _searchFocusNode.hasFocus,
+                        isSearching: _search.focus.hasFocus,
                         orderedIds: ids,
                         current: _highlightedTaskId,
                       );

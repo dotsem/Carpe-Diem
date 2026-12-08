@@ -8,8 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Title row of the backlog screen with random-task, import and add actions.
 class BacklogHeader extends ConsumerWidget {
   final String searchQuery;
+  final Widget? search;
 
-  const BacklogHeader({required this.searchQuery, super.key});
+  const BacklogHeader({required this.searchQuery, this.search, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,6 +45,7 @@ class BacklogHeader extends ConsumerWidget {
           },
         ),
         const SizedBox(width: 8),
+        if (search case final search?) ...[search, const SizedBox(width: 8)],
         FilledButton.icon(
           onPressed: () => BacklogDialogHandlers.showAddTask(context, ref: ref),
           icon: const Icon(Icons.add),

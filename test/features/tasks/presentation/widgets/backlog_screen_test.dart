@@ -3,7 +3,9 @@ import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/screens/backlog_screen.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_draggable_item.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_platform_draggable.dart';
+import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -91,11 +93,108 @@ void main() {
         // Verify the task card is loaded from unscheduled tasks
         expect(find.text('Legacy code cleanup'), findsOneWidget);
 
-        // Verify search and add buttons exist
-        expect(find.byType(TextField), findsOneWidget);
+        // Verify search icon (bar stays closed) and add button exist
+        expect(find.byIcon(Icons.search), findsOneWidget);
+        expect(find.byType(TextField), findsNothing);
         expect(find.text('Add Task'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'search icon opens the floating bar, typing filters and escape clears and closes',
+      (tester) async {
+        final now = DateTime.now();
+        when(
+          () => mockTaskRepo.getUnscheduled(
+            prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            Task(id: 'a', title: 'Alpha chore', createdAt: now),
+            Task(id: 'b', title: 'Beta chore', createdAt: now),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(mockTaskRepo),
+              projectRepositoryProvider.overrideWithValue(mockProjectRepo),
+              labelRepositoryProvider.overrideWithValue(mockLabelRepo),
+              historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
+              keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+              tagRepositoryProvider.overrideWithValue(mockTagRepo),
+              tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+              filterModeRepositoryProvider.overrideWithValue(
+                mockFilterModeRepo,
+              ),
+            ],
+            child: const MaterialApp(home: Scaffold(body: BacklogScreen())),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.search));
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(FuzzySearchBar)).width,
+          lessThanOrEqualTo(360),
+        );
+        expect(
+          tester.getTopRight(find.byType(FuzzySearchBar)).dx,
+          lessThanOrEqualTo(
+            tester
+                    .getTopRight(find.widgetWithIcon(IconButton, Icons.search))
+                    .dx +
+                16,
+          ),
+        );
+
+        await tester.enterText(find.byType(TextField), 'Alpha');
+        await tester.pumpAndSettle();
+        expect(find.text('Alpha chore'), findsOneWidget);
+        expect(find.text('Beta chore'), findsNothing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsNothing);
+        expect(find.text('Beta chore'), findsOneWidget);
+      },
+    );
+
+    testWidgets('slash key opens the search bar', (tester) async {
+      when(
+        () => mockTaskRepo.getUnscheduled(
+          prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
+        ),
+      ).thenAnswer((_) async => []);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            taskRepositoryProvider.overrideWithValue(mockTaskRepo),
+            projectRepositoryProvider.overrideWithValue(mockProjectRepo),
+            labelRepositoryProvider.overrideWithValue(mockLabelRepo),
+            historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
+            keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+            tagRepositoryProvider.overrideWithValue(mockTagRepo),
+            tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+            filterModeRepositoryProvider.overrideWithValue(mockFilterModeRepo),
+          ],
+          child: const MaterialApp(home: Scaffold(body: BacklogScreen())),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.slash);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).focusNode?.hasFocus,
+        isTrue,
+      );
+    });
 
     testWidgets(
       'deadlines tab nests inheriting subtasks, detaches differing ones and disables dragging',

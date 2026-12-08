@@ -44,6 +44,10 @@ class ProjectDetailShortcuts extends ConsumerWidget {
       child: Shortcuts(
         shortcuts: {
           const CharacterActivator(SearchKeys.char): const FocusSearchIntent(),
+          const SingleActivator(SearchKeys.findKey, control: true):
+              const FocusSearchIntent(),
+          const SingleActivator(SearchKeys.findKey, meta: true):
+              const FocusSearchIntent(),
           const SingleActivator(AppKeyBindings.escape):
               const UnfocusSearchIntent(),
           if (project.isActive)

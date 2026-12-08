@@ -49,6 +49,9 @@ class BacklogShortcuts extends ConsumerWidget {
       child: Shortcuts(
         shortcuts: const {
           CharacterActivator(SearchKeys.char): FocusSearchIntent(),
+          SingleActivator(SearchKeys.findKey, control: true):
+              FocusSearchIntent(),
+          SingleActivator(SearchKeys.findKey, meta: true): FocusSearchIntent(),
           SingleActivator(AppKeyBindings.escape): UnfocusSearchIntent(),
           CharacterActivator(AddKeys.char): NewTaskIntent(),
           CharacterActivator(AddKeys.upper): NewTaskIntent(),
