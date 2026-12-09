@@ -1,6 +1,6 @@
 # 0010: Task form values
 
-Status: draft
+Status: done (#180)
 
 ## Why
 

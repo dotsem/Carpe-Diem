@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/form/task_form_values.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/form/utils/task_form_submit_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,13 +62,7 @@ void main() {
         ref: capturedRef,
         rawTitle: 'Filled Task',
         description: null,
-        scheduledDate: null,
-        deadline: null,
-        blockedById: null,
-        selectedProjectId: null,
-        parentId: null,
-        selectedLabelIds: [],
-        selectedTagIds: [],
+        values: const TaskFormValues(),
         initialTask: existingTask,
       );
       await tester.pumpAndSettle();
