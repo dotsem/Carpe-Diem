@@ -47,6 +47,7 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
   List<String> _inheritedLabelIds = [];
   List<String> _previousParsedIds = [];
   final _menus = TaskFormMenuControllers();
+  final _titleFocus = FocusNode();
 
   bool get isEditing => widget.initialTask != null;
 
@@ -136,6 +137,7 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
     _titleController.removeListener(_onTitleChanged);
     _titleController.dispose();
     _descController.dispose();
+    _titleFocus.dispose();
     super.dispose();
   }
 
@@ -146,6 +148,7 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
         isEditing: isEditing,
         onDelete: _onDelete,
         onSubmit: _submit,
+        onSubmitAndAddMore: _onSubmitAndAddMore,
       ),
       child: TaskFormShortcuts(
         onPlacementChanged: (p) =>
@@ -156,6 +159,7 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
         tagMenuController: _menus.tag,
         onAddSubtask: widget.initialTask != null ? _onAddSubtask : null,
         onSubmit: _submit,
+        onSubmitAndAddMore: _onSubmitAndAddMore,
         child: TaskFormFields(
           values: _v,
           onChanged: (v) => setState(() => _v = v),
@@ -170,10 +174,14 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
           projectTasks: _projectTasks,
           inheritedLabelIds: _inheritedLabelIds,
           initialTask: widget.initialTask,
+          titleFocusNode: _titleFocus,
         ),
       ),
     );
   }
+
+  VoidCallback? get _onSubmitAndAddMore =>
+      isEditing ? null : () => _submit(addMore: true);
 
   void _onAddSubtask() {
     if (widget.initialTask == null) return;
@@ -195,20 +203,35 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
     );
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool addMore = false}) async {
     final rawTitle = _titleController.text.trim();
     if (rawTitle.isEmpty) {
       setState(() => _titleError = 'Task name is required');
       return;
     }
 
-    await TaskFormSubmitHandler.submit(
+    final submitted = await TaskFormSubmitHandler.submit(
       context: context,
       ref: ref,
       rawTitle: rawTitle,
       description: _descController.text,
       values: _v,
       initialTask: widget.initialTask,
+      keepOpen: addMore,
     );
+    if (addMore && submitted && mounted) _resetForNext();
+  }
+
+  // why: clearing the title fires _onTitleChanged, so _v must be replaced
+  // last or the listener would write stale tag ids back.
+  void _resetForNext() {
+    _previousParsedIds = [];
+    _titleController.clear();
+    _descController.clear();
+    setState(() {
+      _titleError = null;
+      _v = _v.inheritable();
+    });
+    _titleFocus.requestFocus();
   }
 }

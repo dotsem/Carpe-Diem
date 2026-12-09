@@ -26,6 +26,7 @@ class TaskFormFields extends ConsumerWidget {
   final List<Task> projectTasks;
   final List<String> inheritedLabelIds;
   final Task? initialTask;
+  final FocusNode? titleFocusNode;
 
   const TaskFormFields({
     required this.values,
@@ -38,6 +39,7 @@ class TaskFormFields extends ConsumerWidget {
     required this.projectTasks,
     required this.inheritedLabelIds,
     required this.initialTask,
+    this.titleFocusNode,
     super.key,
   });
 
@@ -68,6 +70,7 @@ class TaskFormFields extends ConsumerWidget {
           titleController: titleController,
           descController: descController,
           titleError: titleError,
+          titleFocusNode: titleFocusNode,
           onTagSelected: (tag) => _addTagFromMenu(ref, tag),
         ),
         const SizedBox(height: 8),
