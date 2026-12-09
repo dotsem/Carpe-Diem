@@ -1,6 +1,6 @@
 # 0009: Transactional commands
 
-Status: approve
+Status: done (#167)
 
 ## Why
 
