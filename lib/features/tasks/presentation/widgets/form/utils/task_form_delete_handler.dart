@@ -23,11 +23,10 @@ abstract final class TaskFormDeleteHandler {
 
     showDialog<void>(
       context: context,
-      builder: (ctx) => DeleteDialog(
+      builder: (_) => DeleteDialog(
         title: 'Delete Task',
         message: message,
         onConfirm: () {
-          Navigator.of(ctx).pop();
           ref.read(taskProvider.notifier).deleteTask(task);
           ref.read(rightSidebarProvider.notifier).close();
         },

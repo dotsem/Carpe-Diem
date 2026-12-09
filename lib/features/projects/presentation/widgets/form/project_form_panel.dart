@@ -195,15 +195,12 @@ class _ProjectFormPanelState extends ConsumerState<ProjectFormPanel> {
 
     showDialog<void>(
       context: context,
-      builder: (ctx) => DeleteDialog(
+      builder: (_) => DeleteDialog(
         title: 'Delete Project',
         message: 'Are you sure you want to delete this project?',
         onConfirm: () async {
           final provider = ref.read(projectProvider.notifier);
           await provider.deleteProject(p);
-          if (ctx.mounted) {
-            Navigator.of(ctx).pop();
-          }
           ref.read(rightSidebarProvider.notifier).close();
         },
       ),
