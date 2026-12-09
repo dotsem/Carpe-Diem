@@ -82,6 +82,7 @@ void main() {
       await tester.pumpWidget(buildPanel());
       await tester.pumpAndSettle();
       expect(find.byTooltip(_createMoreTooltip), findsOneWidget);
+      expect(find.byTooltip('Create Task (Ctrl+Enter)'), findsOneWidget);
 
       await tester.pumpWidget(
         buildPanel(initialTask: createTestTask(title: 'Existing')),

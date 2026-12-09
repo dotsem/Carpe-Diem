@@ -68,12 +68,15 @@ class _CreateAndAddMoreButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 2,
       children: [
-        SplitButtonHalf(
-          side: SplitSide.leading,
-          onPressed: onCreate,
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
-          child: const Text('Create Task'),
+        Tooltip(
+          message: 'Create Task (Ctrl+Enter)',
+          child: SplitButtonHalf(
+            side: SplitSide.leading,
+            onPressed: onCreate,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            child: const Text('Create Task'),
+          ),
         ),
         Tooltip(
           message: 'Create & add another (Ctrl+Shift+Enter)',
