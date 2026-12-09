@@ -15,13 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class _SqlCommand implements Command {
-  _SqlCommand(SqliteSession session, this.id)
-    : tagRepo = TagRepository(session);
-
   final TagRepository tagRepo;
   final String id;
   bool failExecute = false;
   bool failUndo = false;
+
+  _SqlCommand(SqliteSession session, this.id)
+    : tagRepo = TagRepository(session);
 
   @override
   String get description => id;
@@ -40,9 +40,9 @@ class _SqlCommand implements Command {
 }
 
 class _FailingTaskRepository extends TaskRepository {
-  _FailingTaskRepository(super.session);
-
   int updates = 0;
+
+  _FailingTaskRepository(super.session);
 
   @override
   Future<void> update(Task task) async {
