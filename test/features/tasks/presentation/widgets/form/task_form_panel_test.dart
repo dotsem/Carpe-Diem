@@ -3,6 +3,8 @@ import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/righ
 import 'package:carpe_diem/features/common/presentation/shortcuts/app_shortcuts.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/tags/data/models/tag.dart';
+import 'package:carpe_diem/features/tags/presentation/providers/tag_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/form/task_form_panel.dart';
@@ -284,5 +286,60 @@ void main() {
         expect(updatedTask.sortOrder, equals('0|h00000:'));
       },
     );
+
+    testWidgets('saving an unchanged urgent task keeps its fields', (
+      tester,
+    ) async {
+      final existingTask = createTestTask(
+        id: 't_urgent',
+        title: 'Urgent Task',
+        isUrgent: true,
+        deadline: DateTime(2026, 3, 2),
+        labelIds: const ['l1'],
+      ).copyWith(sortOrder: '0|h00000:');
+
+      when(
+        () => repos.mockTaskRepo.getById('t_urgent'),
+      ).thenAnswer((_) async => existingTask);
+      when(() => repos.mockTaskRepo.update(any())).thenAnswer((_) async => {});
+
+      await tester.pumpWidget(buildTestWidget(initialTask: existingTask));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+
+      final updatedTask =
+          verify(() => repos.mockTaskRepo.update(captureAny())).captured.first
+              as Task;
+      expect(updatedTask.isUrgent, isTrue);
+      expect(updatedTask.deadline, DateTime(2026, 3, 2));
+      expect(updatedTask.labelIds, ['l1']);
+    });
+
+    testWidgets('typing a known #tag in the title selects it on create', (
+      tester,
+    ) async {
+      when(
+        repos.mockTagRepo.getAll,
+      ).thenAnswer((_) async => [const Tag(id: 'tag1', name: 'work')]);
+      when(() => repos.mockTaskRepo.insert(any())).thenAnswer((_) async => {});
+
+      await tester.pumpWidget(buildTestWidget());
+      await ProviderScope.containerOf(
+        tester.element(find.byType(TaskFormPanel)),
+      ).read(tagProvider.notifier).loadTags();
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).first, 'Plan #work ');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create Task'));
+      await tester.pumpAndSettle();
+
+      final inserted =
+          verify(() => repos.mockTaskRepo.insert(captureAny())).captured.first
+              as Task;
+      expect(inserted.tagIds, ['tag1']);
+    });
   });
 }

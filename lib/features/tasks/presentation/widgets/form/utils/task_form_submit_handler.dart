@@ -7,8 +7,8 @@ import 'package:carpe_diem/features/tags/presentation/utils/tag_parser.dart';
 import 'package:carpe_diem/features/tags/presentation/widgets/dialogs/create_tags_prompt_dialog.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_placement.dart';
-import 'package:carpe_diem/features/tasks/domain/task_draft.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/form/task_form_values.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,15 +18,8 @@ abstract final class TaskFormSubmitHandler {
     required WidgetRef ref,
     required String rawTitle,
     required String? description,
-    required DateTime? scheduledDate,
-    required DateTime? deadline,
-    required String? blockedById,
-    required String? selectedProjectId,
-    required String? parentId,
-    required List<String> selectedLabelIds,
-    required List<String> selectedTagIds,
+    required TaskFormValues values,
     required Task? initialTask,
-    TaskPlacement? placement,
   }) async {
     final parsedTagNames = TagParser.parseTags(rawTitle);
     final existingTags = ref.read(tagProvider).tags;
@@ -37,7 +30,7 @@ abstract final class TaskFormSubmitHandler {
         .where((name) => !existingNamesSet.contains(name.toLowerCase()))
         .toList();
 
-    final finalTagIds = List<String>.from(selectedTagIds);
+    final finalTagIds = List<String>.from(values.tagIds);
     final tagsToStrip = <String>[];
 
     if (newTagNames.isNotEmpty) {
@@ -80,19 +73,20 @@ abstract final class TaskFormSubmitHandler {
               initialTask.copyWith(
                 title: titleToSave,
                 description: trimmedDesc ?? '',
-                scheduledDate: scheduledDate,
-                deadline: deadline,
-                blockedById: blockedById,
-                projectId: selectedProjectId,
-                parentId: parentId,
-                labelIds: selectedLabelIds,
+                scheduledDate: values.scheduledDate,
+                deadline: values.deadline,
+                blockedById: values.blockedById,
+                projectId: values.projectId,
+                parentId: values.parentId,
+                labelIds: values.labelIds,
                 tagIds: finalTagIds,
-                isUrgent: placement == TaskPlacement.urgent,
+                isUrgent: values.placement == TaskPlacement.urgent,
               ),
               placement:
-                  (initialTask.isUrgent && placement == TaskPlacement.urgent)
+                  (initialTask.isUrgent &&
+                      values.placement == TaskPlacement.urgent)
                   ? null
-                  : placement,
+                  : values.placement,
             ),
       );
     } else {
@@ -100,22 +94,14 @@ abstract final class TaskFormSubmitHandler {
         ref
             .read(taskProvider.notifier)
             .addTask(
-              TaskDraft(
-                title: titleToSave,
-                description: trimmedDesc,
-                scheduledDate: scheduledDate,
-                projectId: selectedProjectId,
-                placement: placement ?? TaskPlacement.bottom,
-                deadline: deadline,
-                blockedById: blockedById,
-                parentId: parentId,
-                labelIds: selectedLabelIds,
-                tagIds: finalTagIds,
-              ),
+              values
+                  .copyWith(tagIds: finalTagIds)
+                  .toDraft(titleToSave, trimmedDesc),
             ),
       );
     }
 
+    final parentId = values.parentId;
     if (parentId != null && initialTask == null) {
       final sidebarState = ref.read(rightSidebarProvider);
       if (sidebarState.history.isNotEmpty &&
