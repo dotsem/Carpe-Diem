@@ -7,7 +7,7 @@ A document outlining the current & future development milestones for Carpe Diem.
 ## Current Scope: v0.9.0
 
 - [ ] **Continuous Saving:** Remove the need for manual save button. Edits to the same field coalesce into one undo step.
-- [ ] **Add & Create More:** Easily create more tasks with the same metadata.
+- [x] **Add & Create More:** Easily create more tasks with the same metadata.
 - [ ] **Soft Deletes:** Tombstone rows (`deleted_at`) instead of hard deletes, preparing for sync.
 
 ---
