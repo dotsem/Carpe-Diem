@@ -1,6 +1,12 @@
-# 0006: File size and module boundaries
+---
+status: done
+pr: [154, 155, 157, 158, 159, 160]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#154, #155, #157, #158, #159, #160)
+# 0006: File size and module boundaries
 
 ## Why
 

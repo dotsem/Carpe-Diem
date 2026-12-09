@@ -1,6 +1,12 @@
-# 0005: Refresh and async correctness
+---
+status: done
+pr: [152]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#152)
+# 0005: Refresh and async correctness
 
 ## Why
 

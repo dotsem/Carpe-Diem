@@ -1,6 +1,12 @@
-# 0002: Full, useful coverage for the non-screen layers
+---
+status: done
+pr: [153]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#153)
+# 0002: Full, useful coverage for the non-screen layers
 
 ## Why
 

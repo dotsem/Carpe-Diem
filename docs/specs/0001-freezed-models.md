@@ -1,6 +1,12 @@
-# 0001: Freezed for data models
+---
+status: done
+pr: [145]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#145)
+# 0001: Freezed for data models
 
 ## Why
 

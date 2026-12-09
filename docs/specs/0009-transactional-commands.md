@@ -1,6 +1,12 @@
-# 0009: Transactional commands
+---
+status: done
+pr: [167]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#167)
+# 0009: Transactional commands
 
 ## Why
 

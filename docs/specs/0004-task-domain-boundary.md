@@ -1,6 +1,12 @@
-# 0004: Task domain boundary
+---
+status: done
+pr: [151]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#151)
+# 0004: Task domain boundary
 
 ## Why
 

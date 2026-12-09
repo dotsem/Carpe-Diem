@@ -1,6 +1,12 @@
-# 0003: Extract flutter_ext into the dotmaterial package
+---
+status: done
+pr: [150]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#150)
+# 0003: Extract flutter_ext into the dotmaterial package
 
 > **Deviation (#150):** CI uses a separate `.github/workflows/dotmaterial.yml` with `coverage-report: false` instead of the `test-paths` input. Package coverage is not in the app's coverage report until dotactions supports a configurable coverage `comment-key`.
 

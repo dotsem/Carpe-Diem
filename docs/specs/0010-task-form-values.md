@@ -1,6 +1,12 @@
-# 0010: Task form values
+---
+status: done
+pr: [180]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#180)
+# 0010: Task form values
 
 ## Why
 

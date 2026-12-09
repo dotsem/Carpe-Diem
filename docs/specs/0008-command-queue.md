@@ -1,6 +1,12 @@
-# 0008: Command queue
+---
+status: done
+pr: [166]
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: done (#166)
+# 0008: Command queue
 
 ## Why
 

@@ -1,6 +1,12 @@
-# 0007: One standard way to define shortcuts
+---
+status: draft
+pr: []
+depends: []
+supersedes: []
+superseded_by: []
+---
 
-Status: draft
+# 0007: One standard way to define shortcuts
 
 ## Why
 
