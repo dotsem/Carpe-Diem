@@ -3,17 +3,24 @@ import 'package:flutter/material.dart';
 enum SplitSide { leading, trailing }
 
 /// One half of a split button: rounded outer corner, tight inner corner.
+///
+/// Tonal by default; pass [backgroundColor] and [foregroundColor] for another
+/// look (a custom background also drops the shadow).
 class SplitButtonHalf extends StatelessWidget {
   final SplitSide side;
   final VoidCallback? onPressed;
   final Widget child;
   final Widget? icon;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
 
   const SplitButtonHalf({
     required this.side,
     required this.onPressed,
     required this.child,
     this.icon,
+    this.backgroundColor,
+    this.foregroundColor,
     super.key,
   });
 
@@ -32,9 +39,11 @@ class SplitButtonHalf extends StatelessWidget {
           end: leading ? inner : outer,
         ),
       ),
-      backgroundColor: Theme.of(
-        context,
-      ).colorScheme.primary.withValues(alpha: 0.3),
+      backgroundColor:
+          backgroundColor ??
+          Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+      foregroundColor: foregroundColor,
+      elevation: backgroundColor == null ? null : 0,
     );
 
     final icon = this.icon;
