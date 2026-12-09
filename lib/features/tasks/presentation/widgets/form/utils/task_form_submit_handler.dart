@@ -20,6 +20,7 @@ abstract final class TaskFormSubmitHandler {
     required String? description,
     required TaskFormValues values,
     required Task? initialTask,
+    bool keepOpen = false,
   }) async {
     final parsedTagNames = TagParser.parseTags(rawTitle);
     final existingTags = ref.read(tagProvider).tags;
@@ -100,6 +101,8 @@ abstract final class TaskFormSubmitHandler {
             ),
       );
     }
+
+    if (keepOpen) return true;
 
     final parentId = values.parentId;
     if (parentId != null && initialTask == null) {

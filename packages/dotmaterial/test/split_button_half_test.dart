@@ -108,4 +108,51 @@ void main() {
     expect(radius.topStart, const Radius.circular(4));
     expect(radius.topEnd, const Radius.circular(16));
   });
+
+  testWidgets('applies a custom background and foreground without shadow', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        SplitButtonHalf(
+          side: SplitSide.leading,
+          onPressed: () {},
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+          child: const Text('Add'),
+        ),
+      ),
+    );
+
+    final style = tester
+        .widget<ButtonStyleButton>(find.bySubtype<ButtonStyleButton>())
+        .style!;
+    expect(style.backgroundColor!.resolve({}), Colors.red);
+    expect(style.foregroundColor!.resolve({}), Colors.white);
+    expect(style.elevation!.resolve({}), 0);
+  });
+
+  testWidgets('keeps the tonal defaults when no colors are given', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        SplitButtonHalf(
+          side: SplitSide.leading,
+          onPressed: () {},
+          child: const Text('Add'),
+        ),
+      ),
+    );
+
+    final context = tester.element(find.byType(SplitButtonHalf));
+    final style = tester
+        .widget<ButtonStyleButton>(find.bySubtype<ButtonStyleButton>())
+        .style!;
+    expect(
+      style.backgroundColor!.resolve({}),
+      Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+    );
+    expect(style.elevation, isNull);
+  });
 }

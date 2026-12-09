@@ -12,6 +12,7 @@ class TaskBasicsSection extends StatelessWidget {
   final TextEditingController descController;
   final String? titleError;
   final ValueChanged<Tag> onTagSelected;
+  final FocusNode? titleFocusNode;
 
   const TaskBasicsSection({
     required this.parentId,
@@ -20,6 +21,7 @@ class TaskBasicsSection extends StatelessWidget {
     required this.descController,
     required this.titleError,
     required this.onTagSelected,
+    this.titleFocusNode,
     super.key,
   });
 
@@ -36,6 +38,7 @@ class TaskBasicsSection extends StatelessWidget {
         ],
         TagAutocompleteTextField(
           controller: titleController,
+          focusNode: titleFocusNode,
           autofocus: true,
           decoration: InputDecoration(
             hintText: 'Task name',

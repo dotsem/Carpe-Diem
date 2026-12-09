@@ -303,6 +303,11 @@ final taskDialogShortcutEntries = [
     category: 'Task Editor',
   ),
   const ShortcutEntry(
+    key: 'Ctrl + Shift + Enter',
+    description: 'Save and create another',
+    category: 'Task Editor',
+  ),
+  const ShortcutEntry(
     key: 'Esc',
     description: 'Cancel / Close',
     category: 'Task Editor',
