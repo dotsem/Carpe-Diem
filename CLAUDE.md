@@ -41,3 +41,5 @@ Always format and check your code before finishing tasks:
 | `flutter test` | Executes the unit/widget test suite |
 
 For specific instructions on clean architecture, repository decoupling, and testing patterns, consult [GUIDELINES.md](GUIDELINES.md) and [.agents/rules/ponytail.md](.agents/rules/ponytail.md).
+
+Specs live in `docs/specs/` ([GUIDELINES.md](GUIDELINES.md) §2.6). Do not read specs with `status: done` unless the task links them or a spec's `depends`/`supersedes` lists them.

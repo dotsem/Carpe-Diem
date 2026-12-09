@@ -104,8 +104,9 @@ A widget's suffix says what part of the screen it is. Use these terms with only 
 
 ### 2.6 Specs
 - **Location**: `docs/specs/NNNN-slug.md`, one flat file per spec. No folders, so numbering sorts correctly. Put a multi-step rollout in the spec's `## Plan` section.
-- **Outline**: `Status`, `## Why`, `## Scope / Non-goals`, `## Design`, `## Risks`, `## Plan`, `## Verification`, `## Assumptions`. Drop sections that don't apply.
-- **Status**: `draft` → `approved` → `done (#<PR>)`. Use the merge PR number, never a release version: the version is unknown at merge time.
+- **Structure**: YAML frontmatter (`status`, `pr`, `depends`, `supersedes`, `superseded_by`), then `## Why`, `## Scope`, `## Design`, `## Risks`, `## Plan`, `## Verification`, `## Assumptions`, in that order. The `spec` skill defines the slots.
+- **Status**: `draft` → `approved` → `done`, with the merge PR numbers in `pr` (never a release version: it is unknown at merge time).
+- **Reading**: agents read a `done` spec only when it is linked or listed in `depends`/`supersedes`. The code wins over a done spec.
 
 ---
 
