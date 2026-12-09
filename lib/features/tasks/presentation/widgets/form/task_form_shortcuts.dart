@@ -13,6 +13,7 @@ class TaskFormShortcuts extends StatelessWidget {
   final MenuController? tagMenuController;
   final VoidCallback? onAddSubtask;
   final VoidCallback onSubmit;
+  final VoidCallback? onSubmitAndAddMore;
 
   const TaskFormShortcuts({
     required this.child,
@@ -24,6 +25,7 @@ class TaskFormShortcuts extends StatelessWidget {
     this.labelMenuController,
     this.tagMenuController,
     this.onAddSubtask,
+    this.onSubmitAndAddMore,
   });
 
   void _toggleMenu(MenuController? controller) {
@@ -54,7 +56,13 @@ class TaskFormShortcuts extends StatelessWidget {
 
     switch (event.logicalKey) {
       case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter:
-        onSubmit();
+        if (!HardwareKeyboard.instance.isShiftPressed) {
+          onSubmit();
+          return true;
+        }
+        final addMore = onSubmitAndAddMore;
+        if (addMore == null) return false;
+        addMore();
         return true;
       case LogicalKeyboardKey.digit1 || LogicalKeyboardKey.numpad1:
         onPlacementChanged(TaskPlacement.bottom);
