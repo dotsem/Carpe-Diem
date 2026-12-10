@@ -56,7 +56,7 @@ class UpcomingDeadlines extends ConsumerWidget {
     );
     if (!showPopover) return tile;
     return HoverPopover(
-      popover: (_) => const UpcomingDeadlinesPopover(),
+      popover: (_, close) => UpcomingDeadlinesPopover(onClose: close),
       child: tile,
     );
   }

@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 /// or moving through the safe triangle between them (see [isHeadingToward]).
 class HoverPopover extends StatefulWidget {
   final Widget child;
-  final WidgetBuilder popover;
+
+  /// Builds the popover; calling `close` hides it, e.g. after an action.
+  final Widget Function(BuildContext context, VoidCallback close) popover;
 
   const HoverPopover({required this.child, required this.popover, super.key});
 
@@ -82,7 +84,10 @@ class _HoverPopoverState extends State<HoverPopover> {
             Offset.zero & info.childSize,
           ),
         ),
-        child: KeyedSubtree(key: _popoverKey, child: widget.popover(context)),
+        child: KeyedSubtree(
+          key: _popoverKey,
+          child: widget.popover(context, _hide),
+        ),
       ),
       child: MouseRegion(onEnter: _show, child: widget.child),
     );

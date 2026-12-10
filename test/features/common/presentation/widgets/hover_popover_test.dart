@@ -14,7 +14,7 @@ void main() {
           home: Align(
             alignment: Alignment.topCenter,
             child: HoverPopover(
-              popover: (_) =>
+              popover: (_, _) =>
                   const SizedBox(key: body, width: 300, height: 200),
               child: const SizedBox(key: trigger, width: 50, height: 50),
             ),
@@ -68,7 +68,7 @@ void main() {
           home: Align(
             alignment: Alignment.topCenter,
             child: HoverPopover(
-              popover: (_) => const Tooltip(
+              popover: (_, _) => const Tooltip(
                 message: 'inner tip',
                 child: SizedBox(key: body, width: 300, height: 200),
               ),
@@ -86,6 +86,37 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.text('inner tip'), findsOneWidget);
+    });
+
+    testWidgets('the popover can close itself', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topCenter,
+            child: HoverPopover(
+              popover: (_, close) => SizedBox(
+                key: body,
+                width: 300,
+                height: 200,
+                child: GestureDetector(onTap: close),
+              ),
+              child: const SizedBox(key: trigger, width: 50, height: 50),
+            ),
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byKey(trigger)));
+      await tester.pump();
+      await mouse.moveTo(tester.getCenter(find.byKey(body)));
+      await tester.pump();
+
+      await tester.tap(find.byKey(body), kind: PointerDeviceKind.mouse);
+      await tester.pump();
+
+      expect(find.byKey(body), findsNothing);
     });
   });
 }

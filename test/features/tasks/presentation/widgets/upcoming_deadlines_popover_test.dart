@@ -1,3 +1,5 @@
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_deadline_provider.dart';
@@ -13,26 +15,35 @@ import '../../../../helpers/task_test_helpers.dart';
 void main() {
   group('UpcomingDeadlinesPopover', () {
     late TestTaskRepositories repos;
+    late ProviderContainer container;
+    var closed = 0;
 
     setUpAll(() => registerFallbackValue(createTestTask()));
 
     setUp(() {
       repos = TestTaskRepositories()..setupDefaultStubs();
       when(() => repos.mockTaskRepo.update(any())).thenAnswer((_) async {});
+      closed = 0;
     });
 
     Future<void> pump(WidgetTester tester, List<Task> tasks) async {
       final deadline = DateTime.now().add(const Duration(days: 2));
+      container = ProviderContainer(
+        overrides: [
+          ...repos.providerOverrides,
+          upcomingDeadlineTasksProvider.overrideWith(
+            (ref) async => [for (final t in tasks) (t, deadline)],
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
       await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...repos.providerOverrides,
-            upcomingDeadlineTasksProvider.overrideWith(
-              (ref) async => [for (final t in tasks) (t, deadline)],
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: UpcomingDeadlinesPopover(onClose: () => closed++),
             ),
-          ],
-          child: const MaterialApp(
-            home: Scaffold(body: UpcomingDeadlinesPopover()),
           ),
         ),
       );
@@ -77,6 +88,19 @@ void main() {
       expect(updated.id, 'a');
       expect(updated.status, TaskStatus.inProgress);
       expect(updated.scheduledDate, DateTime(now.year, now.month, now.day));
+    });
+
+    testWidgets('tapping a task edits it in place and closes', (tester) async {
+      await pump(tester, [createTestTask(id: 'a', title: 'Write report')]);
+
+      await tester.tap(find.text('Write report'));
+      await tester.pump();
+
+      expect(
+        container.read(rightSidebarProvider).activePanel,
+        const EditTaskPanel('a'),
+      );
+      expect(closed, 1);
     });
   });
 }

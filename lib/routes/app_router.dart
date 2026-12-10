@@ -26,15 +26,9 @@ Section? parseSettingsSection(Uri uri, Object? extra) {
 
 /// Raw `tab` query value of `/tasks` (`all`, `deadlines`, `inbox` or a label
 /// id); validated against the loaded labels by the backlog screen.
-String? parseBacklogTab(Uri uri) => _nonEmptyQuery(uri, 'tab');
-
-/// Id of the task to open in the edit sidebar, as the `task` value of
-/// `/tasks`.
-String? parseBacklogTask(Uri uri) => _nonEmptyQuery(uri, 'task');
-
-String? _nonEmptyQuery(Uri uri, String key) {
-  final value = uri.queryParameters[key];
-  return value == null || value.isEmpty ? null : value;
+String? parseBacklogTab(Uri uri) {
+  final tab = uri.queryParameters['tab'];
+  return tab == null || tab.isEmpty ? null : tab;
 }
 
 // why: declarative route builders are verified through findMatch without
@@ -71,13 +65,8 @@ final appRouter = GoRouter(
           path: '/tasks',
           pageBuilder: (context, state) {
             final tab = parseBacklogTab(state.uri);
-            final taskId = parseBacklogTask(state.uri);
             return NoTransitionPage(
-              child: BacklogScreen(
-                key: ValueKey((tab, taskId)),
-                initialTab: tab,
-                initialTaskId: taskId,
-              ),
+              child: BacklogScreen(key: ValueKey(tab), initialTab: tab),
             );
           },
         ),

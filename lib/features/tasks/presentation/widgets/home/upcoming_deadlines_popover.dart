@@ -1,3 +1,5 @@
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_completion_actions.dart';
@@ -6,7 +8,6 @@ import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.d
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Hover card listing the tasks behind the upcoming deadlines tile; its height
 /// follows the number of tasks up to [maxHeight], then it scrolls.
@@ -14,7 +15,10 @@ class UpcomingDeadlinesPopover extends ConsumerWidget {
   static const double width = 360;
   static const double maxHeight = 420;
 
-  const UpcomingDeadlinesPopover({super.key});
+  /// Hides the popover, called after a task is opened for editing.
+  final VoidCallback onClose;
+
+  const UpcomingDeadlinesPopover({required this.onClose, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,7 +40,8 @@ class UpcomingDeadlinesPopover extends ConsumerWidget {
           shrinkWrap: true,
           padding: const EdgeInsets.all(8),
           itemCount: tasks.length,
-          itemBuilder: (context, i) => _DeadlineTaskCard(task: tasks[i].$1),
+          itemBuilder: (context, i) =>
+              _DeadlineTaskCard(task: tasks[i].$1, onClose: onClose),
         ),
       ),
     );
@@ -45,8 +50,9 @@ class UpcomingDeadlinesPopover extends ConsumerWidget {
 
 class _DeadlineTaskCard extends ConsumerWidget {
   final Task task;
+  final VoidCallback onClose;
 
-  const _DeadlineTaskCard({required this.task});
+  const _DeadlineTaskCard({required this.task, required this.onClose});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +65,10 @@ class _DeadlineTaskCard extends ConsumerWidget {
       task: task,
       project: project,
       onToggle: (_) => ref.read(taskProvider.notifier).toggleComplete(task),
-      onTap: () => context.go('/tasks?tab=deadlines&task=${task.id}'),
+      onTap: () {
+        context.openRightSidebar(EditTaskPanel(task.id), ref);
+        onClose();
+      },
     );
   }
 }
