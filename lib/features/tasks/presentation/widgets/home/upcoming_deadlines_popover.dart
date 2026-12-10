@@ -59,7 +59,7 @@ class _DeadlineTaskCard extends ConsumerWidget {
       task: task,
       project: project,
       onToggle: (_) => ref.read(taskProvider.notifier).toggleComplete(task),
-      onTap: () => context.go('/tasks?tab=deadlines'),
+      onTap: () => context.go('/tasks?tab=deadlines&task=${task.id}'),
     );
   }
 }

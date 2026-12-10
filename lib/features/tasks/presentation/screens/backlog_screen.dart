@@ -1,5 +1,7 @@
 import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/search_navigation_utils.dart';
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
+import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search_controller.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
@@ -25,7 +27,10 @@ class BacklogScreen extends ConsumerStatefulWidget {
   /// Tab to open, as the `tab` value of `/tasks`; null keeps the current one.
   final String? initialTab;
 
-  const BacklogScreen({super.key, this.initialTab});
+  /// Task to open in the edit sidebar, as the `task` value of `/tasks`.
+  final String? initialTaskId;
+
+  const BacklogScreen({super.key, this.initialTab, this.initialTaskId});
 
   @override
   ConsumerState<BacklogScreen> createState() => _BacklogScreenState();
@@ -49,6 +54,10 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(taskProvider.notifier).loadUnscheduledTasks();
       _selectInitialTab();
+      // why: runs after AppShell's close-on-navigate, which is queued first.
+      if (widget.initialTaskId case final id?) {
+        context.openRightSidebar(EditTaskPanel(id), ref);
+      }
     });
 
     _search.focus.addListener(_handleSearchFocusChange);

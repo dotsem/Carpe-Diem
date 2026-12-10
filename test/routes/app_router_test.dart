@@ -94,4 +94,18 @@ void main() {
       expect(parseBacklogTab(Uri.parse('/tasks?tab=')), isNull);
     });
   });
+
+  group('parseBacklogTask', () {
+    test('returns the task id to open', () {
+      expect(
+        parseBacklogTask(Uri.parse('/tasks?tab=deadlines&task=t-1')),
+        't-1',
+      );
+    });
+
+    test('returns null when absent or empty', () {
+      expect(parseBacklogTask(Uri.parse('/tasks?tab=deadlines')), isNull);
+      expect(parseBacklogTask(Uri.parse('/tasks?task=')), isNull);
+    });
+  });
 }
