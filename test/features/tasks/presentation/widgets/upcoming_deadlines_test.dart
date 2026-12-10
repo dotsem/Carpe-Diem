@@ -1,13 +1,13 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/clock_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_deadline_provider.dart';
-import 'package:carpe_diem/features/tasks/presentation/widgets/home/soon_approaching_deadlines.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/home/upcoming_deadlines.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('SoonApproachingDeadlines', () {
+  group('UpcomingDeadlines', () {
     final today = DateTime(2026, 6, 10);
 
     Future<void> pump(WidgetTester tester, List<DateTime> deadlines) =>
@@ -18,7 +18,7 @@ void main() {
               upcomingDeadlinesProvider.overrideWith((ref) async => deadlines),
             ],
             child: const MaterialApp(
-              home: Scaffold(body: Row(children: [SoonApproachingDeadlines()])),
+              home: Scaffold(body: Row(children: [UpcomingDeadlines()])),
             ),
           ),
         );

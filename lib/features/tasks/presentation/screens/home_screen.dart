@@ -20,7 +20,7 @@ import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.d
 import 'package:carpe_diem/features/tasks/presentation/shortcuts/home_shortcuts.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_day_selector.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/home/home_planner_pane.dart';
-import 'package:carpe_diem/features/tasks/presentation/widgets/home/soon_approaching_deadlines.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/home/upcoming_deadlines.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -181,7 +181,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   SizedBox(width: 8),
                 ],
-                const SoonApproachingDeadlines(),
+                const UpcomingDeadlines(),
               ],
             ),
             FilterBar(
