@@ -24,6 +24,7 @@ class SettingsConstants {
   static const RightPanelPresentation defaultRightPanelPresentation =
       RightPanelPresentation.overlay;
   static const bool defaultAnimationsEnabled = true;
+  static const bool defaultShowPopoverUpcomingDeadlines = true;
 
   // Setting keys
   static const String keyMaxPlanningDays = 'max_planning_days';
@@ -52,6 +53,8 @@ class SettingsConstants {
   static const String keyReviewState = 'show_review_state';
   static const String keyRightPanelPresentation = 'right_panel_presentation';
   static const String keyAnimationsEnabled = 'animations_enabled';
+  static const String keyShowPopoverUpcomingDeadlines =
+      'show_popover_upcoming_deadlines';
 }
 
 enum RightPanelPresentation {

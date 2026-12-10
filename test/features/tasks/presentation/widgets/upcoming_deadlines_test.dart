@@ -1,4 +1,6 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/hover_popover.dart';
+import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/clock_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_deadline_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/home/upcoming_deadlines.dart';
@@ -10,18 +12,26 @@ void main() {
   group('UpcomingDeadlines', () {
     final today = DateTime(2026, 6, 10);
 
-    Future<void> pump(WidgetTester tester, List<DateTime> deadlines) =>
-        tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              clockProvider.overrideWithValue(today),
-              upcomingDeadlinesProvider.overrideWith((ref) async => deadlines),
-            ],
-            child: const MaterialApp(
-              home: Scaffold(body: Row(children: [UpcomingDeadlines()])),
-            ),
+    Future<void> pump(
+      WidgetTester tester,
+      List<DateTime> deadlines, {
+      bool showPopover = true,
+    }) => tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(
+            () => _FixedSettings(showPopover: showPopover),
           ),
-        );
+          clockProvider.overrideWithValue(today),
+          upcomingDeadlinesDateTimeProvider.overrideWith(
+            (ref) async => deadlines,
+          ),
+        ],
+        child: const MaterialApp(
+          home: Scaffold(body: Row(children: [UpcomingDeadlines()])),
+        ),
+      ),
+    );
 
     Color countColor(WidgetTester tester) =>
         tester.widget<Text>(find.byType(Text)).style!.color!;
@@ -68,5 +78,29 @@ void main() {
       expect(countColor(tester), isNot(AppColors.error));
       expect(countColor(tester), isNot(AppColors.warning));
     });
+
+    testWidgets('no hover popover when the setting is off', (tester) async {
+      await pump(tester, [today], showPopover: false);
+      await tester.pump();
+
+      expect(find.byType(HoverPopover), findsNothing);
+      expect(find.text('1'), findsOneWidget);
+    });
+
+    testWidgets('hover popover when the setting is on', (tester) async {
+      await pump(tester, [today]);
+      await tester.pump();
+
+      expect(find.byType(HoverPopover), findsOneWidget);
+    });
   });
+}
+
+class _FixedSettings extends SettingsNotifier {
+  final bool showPopover;
+  _FixedSettings({required this.showPopover});
+
+  @override
+  SettingsState build() =>
+      SettingsState({'show_popover_upcoming_deadlines': '$showPopover'});
 }
