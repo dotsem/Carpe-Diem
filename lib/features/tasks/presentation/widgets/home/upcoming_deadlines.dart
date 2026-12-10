@@ -8,8 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-class SoonApproachingDeadlines extends ConsumerWidget {
-  const SoonApproachingDeadlines({super.key});
+class UpcomingDeadlines extends ConsumerWidget {
+  const UpcomingDeadlines({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
