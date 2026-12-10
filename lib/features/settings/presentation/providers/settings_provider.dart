@@ -117,6 +117,10 @@ class SettingsState {
     SettingsConstants.keyAnimationsEnabled,
     SettingsConstants.defaultAnimationsEnabled,
   );
+  bool get showPopoverUpcomingDeadlines => _map.getBool(
+    SettingsConstants.keyShowPopoverUpcomingDeadlines,
+    SettingsConstants.defaultShowPopoverUpcomingDeadlines,
+  );
 }
 
 class SettingsNotifier extends Notifier<SettingsState> {
@@ -223,6 +227,8 @@ class SettingsNotifier extends Notifier<SettingsState> {
       _set(SettingsConstants.keyRightPanelPresentation, mode);
   Future<void> setAnimationsEnabled(bool enabled) =>
       _set(SettingsConstants.keyAnimationsEnabled, enabled);
+  Future<void> setShowPopoverUpcomingDeadlines(bool enabled) =>
+      _set(SettingsConstants.keyShowPopoverUpcomingDeadlines, enabled);
 }
 
 final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(() {

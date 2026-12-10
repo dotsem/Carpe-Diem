@@ -50,6 +50,14 @@ class PlanningSection extends ConsumerWidget {
               onChanged: settingsNotifier.setEnableRandomTask,
             ),
             SettingsSwitchTile(
+              icon: Icons.flag_outlined,
+              title: 'Upcoming Deadlines Popover',
+              subtitle:
+                  'Show the deadline tasks when hovering the deadlines tile',
+              value: settings.showPopoverUpcomingDeadlines,
+              onChanged: settingsNotifier.setShowPopoverUpcomingDeadlines,
+            ),
+            SettingsSwitchTile(
               icon: Icons.approval,
               title: 'Show review state',
               subtitle:

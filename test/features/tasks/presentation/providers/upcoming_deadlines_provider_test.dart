@@ -9,7 +9,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/task_test_helpers.dart';
 
 void main() {
-  group('upcomingDeadlinesProvider', () {
+  group('upcomingDeadlinesDateTimeProvider', () {
     final today = DateTime(2026, 6, 10);
 
     test('counts open unscheduled deadlines inside the window', () async {
@@ -38,7 +38,9 @@ void main() {
         ],
       );
 
-      final result = await container.read(upcomingDeadlinesProvider.future);
+      final result = await container.read(
+        upcomingDeadlinesDateTimeProvider.future,
+      );
 
       expect(result, [inside.normalize]);
     });

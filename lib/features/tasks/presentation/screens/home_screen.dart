@@ -107,7 +107,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.watch(taskProvider);
     final filterState = ref.watch(filterProvider);
     final hasDeadlines = ref.watch(
-      upcomingDeadlinesProvider.select((a) => a.value?.isNotEmpty ?? false),
+      upcomingDeadlinesDateTimeProvider.select(
+        (a) => a.value?.isNotEmpty ?? false,
+      ),
     );
     final taskLayout = ref.watch(taskLayoutProvider);
     final selectedDate = ref.watch(selectedDateProvider);
