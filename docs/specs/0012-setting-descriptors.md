@@ -1,6 +1,6 @@
 ---
-status: approved
-pr: []
+status: done
+pr: [187]
 depends: []
 supersedes: []
 superseded_by: []
