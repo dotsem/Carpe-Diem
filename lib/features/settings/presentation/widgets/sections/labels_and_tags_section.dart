@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/labels/presentation/widgets/label_picker.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/settings_input_tiles.dart';
@@ -71,7 +72,7 @@ class LabelsAndTagsSection extends ConsumerWidget {
               title: 'Tag Absorption',
               subtitle:
                   'Decide if hashtags typed in the title append to or replace current tag selections.',
-              value: settings.tagAbsorption,
+              value: settings.get(Settings.tagAbsorption),
               items: const [
                 DropdownMenuItem(
                   value: Absorption.replace,
@@ -81,23 +82,25 @@ class LabelsAndTagsSection extends ConsumerWidget {
               ],
               onChanged: (absorption) {
                 if (absorption == null) return;
-                settingsNotifier.setTagAbsorption(absorption);
+                settingsNotifier.set(Settings.tagAbsorption, absorption);
               },
             ),
             SettingsSwitchTile(
               icon: Icons.title,
               title: 'Keep tags in title',
               subtitle: 'Preserve tags within the task title.',
-              value: settings.keepTagsInTitle,
-              onChanged: settingsNotifier.setKeepTagsInTitle,
+              value: settings.get(Settings.keepTagsInTitle),
+              onChanged: (v) =>
+                  settingsNotifier.set(Settings.keepTagsInTitle, v),
             ),
             SettingsSwitchTile(
-              enabled: settings.keepTagsInTitle,
+              enabled: settings.get(Settings.keepTagsInTitle),
               icon: Icons.tag,
               title: 'Show hashtag in title',
               subtitle: 'Show hashtag character in the title of the task.',
-              value: settings.showHashtagInTitle,
-              onChanged: settingsNotifier.setShowHashtagInTitle,
+              value: settings.get(Settings.showHashtagInTitle),
+              onChanged: (v) =>
+                  settingsNotifier.set(Settings.showHashtagInTitle, v),
             ),
           ],
         ),

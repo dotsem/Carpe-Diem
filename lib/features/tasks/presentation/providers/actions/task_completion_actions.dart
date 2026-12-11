@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/tasks/data/models/subtask_completion_conflict.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -59,7 +60,7 @@ extension TaskCompletionActions on TaskNotifier {
       if (useTimer) {
         timerNotifier.startPending(
           task.id,
-          settings.taskCompletionDelay,
+          settings.get(Settings.taskCompletionDelay),
           () => completeTask(task),
         );
       } else {
@@ -72,7 +73,7 @@ extension TaskCompletionActions on TaskNotifier {
       case TaskStatus.todo:
         await startTask(task);
         return null;
-      case TaskStatus.inProgress when settings.reviewState:
+      case TaskStatus.inProgress when settings.get(Settings.reviewState):
         await updateTaskStatus(task, TaskStatus.review);
         return null;
       case TaskStatus.inProgress:

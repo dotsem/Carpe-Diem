@@ -1,4 +1,5 @@
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 
@@ -86,7 +87,7 @@ extension TaskScheduleActions on TaskNotifier {
   Future<void> scheduleTasksForNextWorkDay(List<String> taskIds) async {
     await scheduleTasksForDate(
       taskIds,
-      DateTime.now().next(settings.firstDayOfWeek),
+      DateTime.now().next(settings.get(Settings.firstDayOfWeek)),
     );
   }
 

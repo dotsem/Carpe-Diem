@@ -1,4 +1,5 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
@@ -73,7 +74,7 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
         .where(
           (t) =>
               t.status.isInProgress ||
-              (!settings.reviewState && t.status.isReview),
+              (!settings.get(Settings.reviewState) && t.status.isReview),
         )
         .toList();
     final review = tasks.where((t) => t.status.isReview).toList();
@@ -96,7 +97,7 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
       final orderedIds = [
         ...getFlatIds(todo),
         ...getFlatIds(inProgress),
-        if (settings.reviewState) ...getFlatIds(review),
+        if (settings.get(Settings.reviewState)) ...getFlatIds(review),
       ];
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.onOrderedIdsChanged!(orderedIds);
@@ -109,7 +110,7 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
           final isNarrow = constraints.maxWidth < 800;
           final isExpanded = !isNarrow || _forceExpanded || _isDraggingOver;
 
-          final columnCount = settings.reviewState ? 4 : 3;
+          final columnCount = settings.get(Settings.reviewState) ? 4 : 3;
           const columnSpacing = 8.0;
           const narrowColumnWidth = 24.0;
 
@@ -157,7 +158,7 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
                     ),
                   ),
                   const SizedBox(width: columnSpacing),
-                  if (settings.reviewState) ...[
+                  if (settings.get(Settings.reviewState)) ...[
                     SizedBox(
                       width: responsiveColumnWidth,
                       child: KanbanColumn(

@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/settings_input_tiles.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/settings_section.dart';
@@ -22,7 +23,7 @@ class DataManagementSection extends ConsumerWidget {
               icon: Icons.analytics_outlined,
               title: 'Default Stats Period',
               subtitle: 'Initial timeframe for history and statistics',
-              value: settings.defaultStatsPeriod,
+              value: settings.get(Settings.defaultStatsPeriod),
               items: const [
                 DropdownMenuItem(value: 'daily', child: Text('Daily')),
                 DropdownMenuItem(value: 'weekly', child: Text('Weekly')),
@@ -30,7 +31,7 @@ class DataManagementSection extends ConsumerWidget {
               ],
               onChanged: (value) {
                 if (value != null) {
-                  settingsNotifier.setDefaultStatsPeriod(value);
+                  settingsNotifier.set(Settings.defaultStatsPeriod, value);
                 }
               },
             ),
@@ -38,7 +39,7 @@ class DataManagementSection extends ConsumerWidget {
               icon: Icons.auto_delete_outlined,
               title: 'History Retention',
               subtitle: 'Automatically delete old completed tasks',
-              value: settings.historyRetention,
+              value: settings.get(Settings.historyRetention),
               items: const [
                 DropdownMenuItem(value: 0, child: Text('Keep Forever')),
                 DropdownMenuItem(value: 30, child: Text('30 Days')),
@@ -46,7 +47,9 @@ class DataManagementSection extends ConsumerWidget {
                 DropdownMenuItem(value: 365, child: Text('1 Year')),
               ],
               onChanged: (value) {
-                if (value != null) settingsNotifier.setHistoryRetention(value);
+                if (value != null) {
+                  settingsNotifier.set(Settings.historyRetention, value);
+                }
               },
             ),
             SettingsSwitchTile(
@@ -54,8 +57,9 @@ class DataManagementSection extends ConsumerWidget {
               title: 'Hide archived projects',
               subtitle:
                   'They can still be temporarily shown by clicking "Show archived projects" button',
-              value: settings.showActiveProjectsOnly,
-              onChanged: settingsNotifier.setShowActiveProjectsOnly,
+              value: settings.get(Settings.showActiveProjectsOnly),
+              onChanged: (v) =>
+                  settingsNotifier.set(Settings.showActiveProjectsOnly, v),
             ),
           ],
         ),

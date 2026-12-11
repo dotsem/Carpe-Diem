@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/common/presentation/widgets/entity_timestamps_info.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tags/data/models/tag.dart';
 import 'package:carpe_diem/features/tags/presentation/widgets/tag_highlighting_controller.dart';
@@ -46,7 +47,7 @@ class TaskFormFields extends ConsumerWidget {
   bool get _isEditing => initialTask != null;
 
   void _addTagFromMenu(WidgetRef ref, Tag tag) {
-    if (ref.read(settingsProvider).keepTagsInTitle ||
+    if (ref.read(settingsProvider).get(Settings.keepTagsInTitle) ||
         values.tagIds.contains(tag.id)) {
       return;
     }
@@ -96,7 +97,9 @@ class TaskFormFields extends ConsumerWidget {
               onChanged(values.copyWith(scheduledDate: d)),
           deadline: values.deadline,
           onDeadlineChanged: (d) => onChanged(values.copyWith(deadline: d)),
-          maxPlanningDays: ref.read(settingsProvider).maxPlanningDays,
+          maxPlanningDays: ref
+              .read(settingsProvider)
+              .get(Settings.maxPlanningDays),
         ),
         CategorizationSection(
           selectedLabelIds: values.labelIds,

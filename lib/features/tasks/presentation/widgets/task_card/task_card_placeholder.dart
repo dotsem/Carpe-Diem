@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/base_task_card.dart';
@@ -28,10 +29,10 @@ class TaskCardPlaceholder extends ConsumerWidget {
         child: BaseTaskCard(
           task: task,
           project: project,
-          compactMode: settings.compactMode,
-          showDescriptionOnCard: settings.showDescriptionOnCard,
-          showHashtagInTitle: settings.showHashtagInTitle,
-          taskGradientWidth: settings.taskGradientWidth,
+          compactMode: settings.get(Settings.compactMode),
+          showDescriptionOnCard: settings.get(Settings.showDescriptionOnCard),
+          showHashtagInTitle: settings.get(Settings.showHashtagInTitle),
+          taskGradientWidth: settings.get(Settings.taskGradientWidth),
           isOverdue: task.isOverdue,
         ),
       ),

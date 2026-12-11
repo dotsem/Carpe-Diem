@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -214,7 +215,7 @@ void main() {
         await container.read(taskProvider.notifier).loadTasksForDate(date);
         await container
             .read(settingsProvider.notifier)
-            .setPrioritizeDeadlines(false);
+            .set(Settings.prioritizeDeadlines, false);
 
         expect(container.read(taskProvider).tasks.single.id, 'kept');
       },
@@ -385,7 +386,9 @@ void main() {
     test(
       'toggleComplete transitions inProgress to review when reviewState is enabled',
       () async {
-        await container.read(settingsProvider.notifier).setReviewState(true);
+        await container
+            .read(settingsProvider.notifier)
+            .set(Settings.reviewState, true);
         final inProgressTask = createTestTask(status: TaskStatus.inProgress);
         when(() => mockTaskRepo.getById(any())).thenAnswer((_) async => null);
         when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
@@ -410,7 +413,9 @@ void main() {
     test(
       'toggleComplete transitions inProgress to done when reviewState is disabled',
       () async {
-        await container.read(settingsProvider.notifier).setReviewState(false);
+        await container
+            .read(settingsProvider.notifier)
+            .set(Settings.reviewState, false);
         final inProgressTask = createTestTask(status: TaskStatus.inProgress);
         when(() => mockTaskRepo.getById(any())).thenAnswer((_) async => null);
         when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
@@ -435,7 +440,9 @@ void main() {
     test(
       'toggleComplete transitions review to done when reviewState is disabled',
       () async {
-        await container.read(settingsProvider.notifier).setReviewState(false);
+        await container
+            .read(settingsProvider.notifier)
+            .set(Settings.reviewState, false);
         final reviewTask = createTestTask(status: TaskStatus.review);
         when(() => mockTaskRepo.getById(any())).thenAnswer((_) async => null);
         when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
@@ -460,7 +467,9 @@ void main() {
     test(
       'toggleComplete transitions review to done when reviewState is enabled',
       () async {
-        await container.read(settingsProvider.notifier).setReviewState(true);
+        await container
+            .read(settingsProvider.notifier)
+            .set(Settings.reviewState, true);
         final reviewTask = createTestTask(status: TaskStatus.review);
         when(() => mockTaskRepo.getById(any())).thenAnswer((_) async => null);
         when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
@@ -568,7 +577,9 @@ void main() {
     test('toggleComplete completes the task once the timer fires', () async {
       final task = createTestTask(status: TaskStatus.inProgress);
       when(() => mockTaskRepo.update(any())).thenAnswer((_) async => {});
-      await container.read(settingsProvider.notifier).setTaskCompletionDelay(0);
+      await container
+          .read(settingsProvider.notifier)
+          .set(Settings.taskCompletionDelay, 0);
 
       await container
           .read(taskProvider.notifier)

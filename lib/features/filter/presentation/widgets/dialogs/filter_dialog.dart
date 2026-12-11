@@ -5,6 +5,7 @@ import 'package:carpe_diem/features/filter/presentation/widgets/common/filter_ac
 import 'package:carpe_diem/features/filter/presentation/widgets/label_filter_picker.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/project_filter_picker.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/tag_filter_picker.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class _FilterDialogState extends ConsumerState<FilterDialog> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
-    final interactionMethod = settings.filterInteractionMethod;
+    final interactionMethod = settings.get(Settings.filterInteractionMethod);
 
     return SizedDialog(
       title: 'Filter Tasks',

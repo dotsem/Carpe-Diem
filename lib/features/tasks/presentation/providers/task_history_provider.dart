@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
 import 'package:carpe_diem/features/history/data/models/history_overview.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +15,7 @@ class TaskHistoryNotifier extends Notifier<void> {
   }) async {
     final taskRepo = ref.read(taskRepositoryProvider);
     final settings = ref.read(settingsProvider);
-    final days = settings.historyRetention;
+    final days = settings.get(Settings.historyRetention);
     if (days > 0) {
       final deletedCount = await taskRepo.cleanupHistory(days);
       if (deletedCount > 0) {

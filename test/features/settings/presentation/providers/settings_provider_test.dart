@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
@@ -27,10 +28,10 @@ void main() {
 
     test('should initialize with default empty settings state', () {
       final state = container.read(settingsProvider);
-      expect(state.compactMode, isFalse);
-      expect(state.themeMode, equals(ThemeMode.system));
+      expect(state.get(Settings.compactMode), isFalse);
+      expect(state.get(Settings.themeMode), equals(ThemeMode.system));
       expect(
-        state.rightPanelPresentation,
+        state.get(Settings.rightPanelPresentation),
         equals(RightPanelPresentation.overlay),
       );
     });
@@ -47,10 +48,10 @@ void main() {
       await container.read(settingsProvider.notifier).loadSettings();
 
       final state = container.read(settingsProvider);
-      expect(state.themeMode, equals(ThemeMode.dark));
-      expect(state.compactMode, isTrue);
+      expect(state.get(Settings.themeMode), equals(ThemeMode.dark));
+      expect(state.get(Settings.compactMode), isTrue);
       expect(
-        state.rightPanelPresentation,
+        state.get(Settings.rightPanelPresentation),
         equals(RightPanelPresentation.docked),
       );
       verify(() => mockRepo.getAll()).called(1);
@@ -62,15 +63,18 @@ void main() {
         when(() => mockRepo.set(any(), any())).thenAnswer((_) async => {});
 
         final notifier = container.read(settingsProvider.notifier);
-        await notifier.setThemeMode(ThemeMode.light);
+        await notifier.set(Settings.themeMode, ThemeMode.light);
 
         final state = container.read(settingsProvider);
-        expect(state.themeMode, equals(ThemeMode.light));
+        expect(state.get(Settings.themeMode), equals(ThemeMode.light));
         verify(() => mockRepo.set('theme_mode', 'light')).called(1);
 
-        await notifier.setRightPanelPresentation(RightPanelPresentation.docked);
+        await notifier.set(
+          Settings.rightPanelPresentation,
+          RightPanelPresentation.docked,
+        );
         expect(
-          container.read(settingsProvider).rightPanelPresentation,
+          container.read(settingsProvider).get(Settings.rightPanelPresentation),
           equals(RightPanelPresentation.docked),
         );
         verify(
@@ -86,7 +90,10 @@ void main() {
 
       await container.read(settingsProvider.notifier).loadSettings();
 
-      expect(container.read(settingsProvider).themeMode, ThemeMode.system);
+      expect(
+        container.read(settingsProvider).get(Settings.themeMode),
+        ThemeMode.system,
+      );
     });
 
     test(
@@ -96,63 +103,65 @@ void main() {
         when(() => mockRepo.delete(any())).thenAnswer((_) async {});
         final notifier = container.read(settingsProvider.notifier);
 
-        await notifier.setMaxPlanningDays(14);
-        await notifier.setFirstDayOfWeek(DateTime.sunday);
-        await notifier.setTaskCompletionDelay(9);
-        await notifier.setInheritParentDeadline(false);
-        await notifier.setPrioritizeDeadlines(false);
-        await notifier.setPrioritizeOverdue(true);
-        await notifier.setInheritProjectDeadline(true);
-        await notifier.setTaskGradientWidth(0.75);
-        await notifier.setCompactMode(true);
-        await notifier.setShowDescriptionOnCard(false);
-        await notifier.setDefaultProjectId('project');
-        await notifier.setHistoryRetention(30);
-        await notifier.setDefaultStatsPeriod('monthly');
-        await notifier.setShowActiveProjectsOnly(true);
-        await notifier.setEnableRandomTask(true);
-        await notifier.setFilterInteractionMethod(
+        await notifier.set(Settings.maxPlanningDays, 14);
+        await notifier.set(Settings.firstDayOfWeek, DateTime.sunday);
+        await notifier.set(Settings.taskCompletionDelay, 9);
+        await notifier.set(Settings.inheritParentDeadline, false);
+        await notifier.set(Settings.prioritizeDeadlines, false);
+        await notifier.set(Settings.prioritizeOverdue, true);
+        await notifier.set(Settings.inheritProjectDeadline, true);
+        await notifier.set(Settings.taskGradientWidth, 0.75);
+        await notifier.set(Settings.compactMode, true);
+        await notifier.set(Settings.showDescriptionOnCard, false);
+        await notifier.set(Settings.defaultProjectId, 'project');
+        await notifier.set(Settings.historyRetention, 30);
+        await notifier.set(Settings.defaultStatsPeriod, 'monthly');
+        await notifier.set(Settings.showActiveProjectsOnly, true);
+        await notifier.set(Settings.enableRandomTask, true);
+        await notifier.set(
+          Settings.filterInteractionMethod,
           FilterInteractionMethod.leftRightClick,
         );
-        await notifier.setPersistentFilter(true);
-        await notifier.setTagAbsorption(Absorption.replace);
-        await notifier.setKeepTagsInTitle(false);
-        await notifier.setShowHashtagInTitle(true);
-        await notifier.setReviewState(true);
-        await notifier.setAnimationsEnabled(false);
+        await notifier.set(Settings.persistentFilter, true);
+        await notifier.set(Settings.tagAbsorption, Absorption.replace);
+        await notifier.set(Settings.keepTagsInTitle, false);
+        await notifier.set(Settings.showHashtagInTitle, true);
+        await notifier.set(Settings.reviewState, true);
+        await notifier.set(Settings.animationsEnabled, false);
 
         final state = container.read(settingsProvider);
-        expect(state.maxPlanningDays, 14);
-        expect(state.firstDayOfWeek, DateTime.sunday);
-        expect(state.taskCompletionDelay, 9);
-        expect(state.inheritParentDeadline, isFalse);
-        expect(state.prioritizeDeadlines, isFalse);
-        expect(state.prioritizeOverdue, isTrue);
-        expect(state.inheritProjectDeadline, isTrue);
-        expect(state.taskGradientWidth, 0.75);
-        expect(state.compactMode, isTrue);
-        expect(state.showDescriptionOnCard, isFalse);
-        expect(state.defaultProjectId, 'project');
-        expect(state.historyRetention, 30);
-        expect(state.defaultStatsPeriod, 'monthly');
-        expect(state.showActiveProjectsOnly, isTrue);
-        expect(state.enableRandomTask, isTrue);
+        expect(state.get(Settings.maxPlanningDays), 14);
+        expect(state.get(Settings.firstDayOfWeek), DateTime.sunday);
+        expect(state.get(Settings.taskCompletionDelay), 9);
+        expect(state.get(Settings.inheritParentDeadline), isFalse);
+        expect(state.get(Settings.prioritizeDeadlines), isFalse);
+        expect(state.get(Settings.prioritizeOverdue), isTrue);
+        expect(state.get(Settings.inheritProjectDeadline), isTrue);
+        expect(state.get(Settings.taskGradientWidth), 0.75);
+        expect(state.get(Settings.compactMode), isTrue);
+        expect(state.get(Settings.showDescriptionOnCard), isFalse);
+        expect(state.get(Settings.defaultProjectId), 'project');
+        expect(state.get(Settings.historyRetention), 30);
+        expect(state.get(Settings.defaultStatsPeriod), 'monthly');
+        expect(state.get(Settings.showActiveProjectsOnly), isTrue);
+        expect(state.get(Settings.enableRandomTask), isTrue);
         expect(
-          state.filterInteractionMethod,
+          state.get(Settings.filterInteractionMethod),
           FilterInteractionMethod.leftRightClick,
         );
-        expect(state.persistentFilter, isTrue);
-        expect(state.tagAbsorption, Absorption.replace);
-        expect(state.keepTagsInTitle, isFalse);
-        expect(state.showHashtagInTitle, isTrue);
-        expect(state.reviewState, isTrue);
-        expect(state.animationsEnabled, isFalse);
+        expect(state.get(Settings.persistentFilter), isTrue);
+        expect(state.get(Settings.tagAbsorption), Absorption.replace);
+        expect(state.get(Settings.keepTagsInTitle), isFalse);
+        expect(state.get(Settings.showHashtagInTitle), isTrue);
+        expect(state.get(Settings.reviewState), isTrue);
+        expect(state.get(Settings.animationsEnabled), isFalse);
 
-        await notifier.setDefaultProjectId(null);
-        expect(container.read(settingsProvider).defaultProjectId, isNull);
-        verify(
-          () => mockRepo.delete(SettingsConstants.keyDefaultProjectId),
-        ).called(1);
+        await notifier.set(Settings.defaultProjectId, null);
+        expect(
+          container.read(settingsProvider).get(Settings.defaultProjectId),
+          isNull,
+        );
+        verify(() => mockRepo.delete(Settings.defaultProjectId.key)).called(1);
       },
     );
   });

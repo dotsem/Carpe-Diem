@@ -2,6 +2,7 @@ import 'package:carpe_diem/features/common/presentation/providers/repository_pro
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
 import 'package:carpe_diem/features/history/data/models/history_overview.dart';
 import 'package:carpe_diem/features/history/presentation/providers/history_list_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:flutter/material.dart' show DateTimeRange;
@@ -64,7 +65,9 @@ void main() {
       when(() => settings.set(any(), any())).thenAnswer((_) async {});
 
       container.read(historyListProvider.notifier).setDateRange(picked);
-      await container.read(settingsProvider.notifier).setCompactMode(true);
+      await container
+          .read(settingsProvider.notifier)
+          .set(Settings.compactMode, true);
 
       expect(container.read(historyListProvider).dateRange, picked);
     });

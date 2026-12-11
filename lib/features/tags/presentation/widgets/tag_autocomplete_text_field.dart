@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tags/data/models/tag.dart';
 import 'package:carpe_diem/features/tags/presentation/providers/tag_icon_provider.dart';
@@ -176,7 +177,9 @@ class _TagAutocompleteTextFieldState
     final before = text.substring(0, start);
     final after = text.substring(end);
 
-    final keepTagsInTitle = ref.read(settingsProvider).keepTagsInTitle;
+    final keepTagsInTitle = ref
+        .read(settingsProvider)
+        .get(Settings.keepTagsInTitle);
     final newText = keepTagsInTitle
         ? '$before#${tag.name} $after'
         : '$before $after'.replaceAll(RegExp(r'\s+'), ' ').trimLeft();

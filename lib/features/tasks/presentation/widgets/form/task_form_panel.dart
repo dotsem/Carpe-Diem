@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/sticky_footer_layout.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/providers/tag_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/utils/tag_sync_utils.dart';
@@ -93,7 +94,7 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
       allTags: ref.read(tagProvider).tags,
       currentSelectedIds: _v.tagIds,
       previousParsedIds: _previousParsedIds,
-      mode: ref.read(settingsProvider).tagAbsorption,
+      mode: ref.read(settingsProvider).get(Settings.tagAbsorption),
     );
 
     _previousParsedIds = TagSyncUtils.parsedTagIds(

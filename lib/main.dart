@@ -10,6 +10,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_modes_p
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/providers/tag_icon_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/providers/tag_provider.dart';
@@ -79,11 +80,11 @@ class CarpeDiemApp extends ConsumerWidget {
         title: AppConstants.appName,
         theme: AppTheme.light(null),
         darkTheme: AppTheme.dark(null),
-        themeMode: settings.themeMode,
+        themeMode: settings.get(Settings.themeMode),
         routerConfig: appRouter,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('en', 'US'), Locale('en', 'GB')],
-        locale: settings.firstDayOfWeek == DateTime.monday
+        locale: settings.get(Settings.firstDayOfWeek) == DateTime.monday
             ? const Locale('en', 'GB')
             : const Locale('en', 'US'),
         builder: (context, child) {

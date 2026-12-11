@@ -1,6 +1,7 @@
 import 'package:carpe_diem/core/constants/app_motion.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_completion_actions.dart';
@@ -77,7 +78,7 @@ class _TaskCardState extends ConsumerState<TaskCard>
     final settings = ref.read(settingsProvider);
     _controller = AnimationController(
       vsync: this,
-      duration: Duration(seconds: settings.taskCompletionDelay),
+      duration: Duration(seconds: settings.get(Settings.taskCompletionDelay)),
     );
     _checkPending();
   }
@@ -88,7 +89,7 @@ class _TaskCardState extends ConsumerState<TaskCard>
     if (timerNotifier.isTaskPending(widget.task.id)) {
       final progress = timerNotifier.getPendingProgress(
         widget.task.id,
-        settings.taskCompletionDelay,
+        settings.get(Settings.taskCompletionDelay),
       );
       if (progress < 1.0) {
         _controller.value = progress;
@@ -140,7 +141,10 @@ class _TaskCardState extends ConsumerState<TaskCard>
     if (isPending && !_controller.isAnimating && _controller.value < 1.0) {
       final progress = ref
           .read(taskTimerProvider.notifier)
-          .getPendingProgress(widget.task.id, settings.taskCompletionDelay);
+          .getPendingProgress(
+            widget.task.id,
+            settings.get(Settings.taskCompletionDelay),
+          );
       _controller.value = progress;
       _controller.forward();
     } else if (!isPending &&
@@ -150,8 +154,9 @@ class _TaskCardState extends ConsumerState<TaskCard>
 
     final isOverdue = widget.task.isOverdue;
 
-    final isCompact = widget.compactOverride ?? settings.compactMode;
-    final showDescription = settings.showDescriptionOnCard;
+    final isCompact =
+        widget.compactOverride ?? settings.get<bool>(Settings.compactMode);
+    final showDescription = settings.get(Settings.showDescriptionOnCard);
 
     return AnimatedBuilder(
       animation: _controller,
@@ -192,8 +197,8 @@ class _TaskCardState extends ConsumerState<TaskCard>
         isHighlighted: widget.isHighlighted,
         compactMode: isCompact,
         showDescriptionOnCard: showDescription,
-        showHashtagInTitle: settings.showHashtagInTitle,
-        taskGradientWidth: settings.taskGradientWidth,
+        showHashtagInTitle: settings.get(Settings.showHashtagInTitle),
+        taskGradientWidth: settings.get(Settings.taskGradientWidth),
         hideProjectInfo: widget.hideProjectInfo,
         hideProjectGradient: widget.hideProjectGradient,
         onTap: widget.onTap,

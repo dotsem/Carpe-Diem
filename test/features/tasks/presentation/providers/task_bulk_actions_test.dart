@@ -1,5 +1,6 @@
 import 'package:carpe_diem/core/undo_redo/undo_redo_provider.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_bulk_actions.dart';
@@ -167,7 +168,7 @@ void main() {
 
         await container
             .read(settingsProvider.notifier)
-            .setInheritProjectDeadline(true);
+            .set(Settings.inheritProjectDeadline, true);
 
         final notifier = container.read(taskProvider.notifier);
         const md = '- [ ] Task from markdown 1\n- [x] Task from markdown 2';
@@ -251,7 +252,7 @@ void main() {
       ).thenAnswer((_) async => project);
       await container
           .read(settingsProvider.notifier)
-          .setInheritProjectDeadline(true);
+          .set(Settings.inheritProjectDeadline, true);
 
       await container
           .read(taskProvider.notifier)

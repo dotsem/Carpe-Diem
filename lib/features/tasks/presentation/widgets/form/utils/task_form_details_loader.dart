@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
@@ -48,7 +49,7 @@ abstract final class TaskFormDetailsLoader {
     }
 
     if (!isEditing && selectedProjectId == null && parentId == null) {
-      selectedProjectId = settings.defaultProjectId;
+      selectedProjectId = settings.get(Settings.defaultProjectId);
     }
 
     if (selectedProjectId == null) {
@@ -71,7 +72,7 @@ abstract final class TaskFormDetailsLoader {
     }.toList();
 
     if (!isEditing &&
-        settings.inheritProjectDeadline &&
+        settings.get(Settings.inheritProjectDeadline) &&
         project?.deadline != null) {
       deadline ??= project?.deadline;
     }

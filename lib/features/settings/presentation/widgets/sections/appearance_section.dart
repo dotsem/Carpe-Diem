@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/interactive_task_card.dart';
@@ -24,7 +25,7 @@ class AppearanceSection extends ConsumerWidget {
               icon: Icons.palette_outlined,
               title: 'Theme Mode',
               subtitle: 'Choose your preferred theme',
-              value: settings.themeMode,
+              value: settings.get(Settings.themeMode),
               items: const [
                 DropdownMenuItem(
                   value: ThemeMode.system,
@@ -34,7 +35,9 @@ class AppearanceSection extends ConsumerWidget {
                 DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
               ],
               onChanged: (value) {
-                if (value != null) settingsNotifier.setThemeMode(value);
+                if (value != null) {
+                  settingsNotifier.set(Settings.themeMode, value);
+                }
               },
             ),
             SettingsDropdownTile<RightPanelPresentation>(
@@ -42,7 +45,7 @@ class AppearanceSection extends ConsumerWidget {
               title: 'Right Panel Layout',
               subtitle:
                   'Choose between an overlay drawer or docked split view on desktop',
-              value: settings.rightPanelPresentation,
+              value: settings.get(Settings.rightPanelPresentation),
               items: const [
                 DropdownMenuItem(
                   value: RightPanelPresentation.overlay,
@@ -55,7 +58,7 @@ class AppearanceSection extends ConsumerWidget {
               ],
               onChanged: (value) {
                 if (value != null) {
-                  settingsNotifier.setRightPanelPresentation(value);
+                  settingsNotifier.set(Settings.rightPanelPresentation, value);
                 }
               },
             ),
@@ -63,22 +66,24 @@ class AppearanceSection extends ConsumerWidget {
               icon: Icons.compress_outlined,
               title: 'Compact Mode',
               subtitle: 'Reduce card size and text density',
-              value: settings.compactMode,
-              onChanged: settingsNotifier.setCompactMode,
+              value: settings.get(Settings.compactMode),
+              onChanged: (v) => settingsNotifier.set(Settings.compactMode, v),
             ),
             SettingsSwitchTile(
               icon: Icons.description_outlined,
               title: 'Show Descriptions',
               subtitle: 'Display task descriptions on cards',
-              value: settings.showDescriptionOnCard,
-              onChanged: settingsNotifier.setShowDescriptionOnCard,
+              value: settings.get(Settings.showDescriptionOnCard),
+              onChanged: (v) =>
+                  settingsNotifier.set(Settings.showDescriptionOnCard, v),
             ),
             SettingsSwitchTile(
               icon: Icons.animation,
               title: 'Animations',
               subtitle: 'Enable or disable animations',
-              value: settings.animationsEnabled,
-              onChanged: settingsNotifier.setAnimationsEnabled,
+              value: settings.get(Settings.animationsEnabled),
+              onChanged: (v) =>
+                  settingsNotifier.set(Settings.animationsEnabled, v),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -102,8 +107,9 @@ class AppearanceSection extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   InteractiveTaskCard(
-                    initialWidth: settings.taskGradientWidth,
-                    onChanged: settingsNotifier.setTaskGradientWidth,
+                    initialWidth: settings.get(Settings.taskGradientWidth),
+                    onChanged: (v) =>
+                        settingsNotifier.set(Settings.taskGradientWidth, v),
                   ),
                 ],
               ),

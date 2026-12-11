@@ -1,4 +1,5 @@
 import 'package:carpe_diem/core/theme/animation_context.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,8 @@ class _SwingingDragProxyState extends ConsumerState<SwingingDragProxy>
   }
 
   bool get _animationsEnabled =>
-      ref.read(settingsProvider).animationsEnabled && context.animationsEnabled;
+      ref.read(settingsProvider).get(Settings.animationsEnabled) &&
+      context.animationsEnabled;
 
   void _handlePointer(PointerEvent event) {
     if (!mounted) return;
@@ -128,7 +130,7 @@ class _SwingingDragProxyState extends ConsumerState<SwingingDragProxy>
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final effectiveAngle =
-        (settings.animationsEnabled && context.animationsEnabled)
+        (settings.get(Settings.animationsEnabled) && context.animationsEnabled)
         ? _angle
         : 0.0;
 

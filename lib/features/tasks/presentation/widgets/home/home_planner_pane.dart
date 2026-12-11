@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_layout.dart';
@@ -43,7 +45,7 @@ class HomePlannerPane extends ConsumerWidget {
     final filter = ref.watch(filterProvider).activeFilter;
     final taskLayout = ref.watch(taskLayoutProvider);
     final settings = ref.watch(settingsProvider);
-    final showActiveOnly = settings.showActiveProjectsOnly;
+    final showActiveOnly = settings.get(Settings.showActiveProjectsOnly);
     final isToday = selectedDate.isToday;
 
     final overdue = provider.overdueTasks.where((t) {

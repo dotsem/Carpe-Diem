@@ -1,4 +1,4 @@
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/base_task_card.dart';
@@ -125,8 +125,6 @@ void main() {
 class _DisabledAnimationSettingsNotifier extends SettingsNotifier {
   @override
   SettingsState build() {
-    return const SettingsState({
-      SettingsConstants.keyAnimationsEnabled: 'false',
-    });
+    return SettingsState({Settings.animationsEnabled.key: 'false'});
   }
 }

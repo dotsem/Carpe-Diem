@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/providers/tag_provider.dart';
 import 'package:carpe_diem/features/tags/presentation/utils/tag_parser.dart';
@@ -55,10 +57,10 @@ abstract final class TaskFormSubmitHandler {
     }
 
     final settings = ref.read(settingsProvider);
-    var titleToSave = settings.keepTagsInTitle
+    var titleToSave = settings.get(Settings.keepTagsInTitle)
         ? rawTitle
         : TagParser.stripTags(rawTitle);
-    if (settings.keepTagsInTitle && tagsToStrip.isNotEmpty) {
+    if (settings.get(Settings.keepTagsInTitle) && tagsToStrip.isNotEmpty) {
       titleToSave = TagParser.stripSpecificTags(titleToSave, tagsToStrip);
     }
 

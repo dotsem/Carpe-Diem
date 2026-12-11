@@ -5,6 +5,7 @@ import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/righ
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/widgets/project_grid_section.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -197,7 +198,7 @@ class ProjectGridState extends ConsumerState<ProjectGrid> {
     }
 
     final settings = ref.watch(settingsProvider);
-    final showActiveOnly = settings.showActiveProjectsOnly;
+    final showActiveOnly = settings.get(Settings.showActiveProjectsOnly);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
