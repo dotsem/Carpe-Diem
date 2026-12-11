@@ -2,6 +2,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_provide
 import 'package:carpe_diem/features/history/data/models/history_overview.dart';
 import 'package:carpe_diem/features/history/presentation/providers/activity_provider.dart';
 import 'package:carpe_diem/features/history/presentation/providers/history_insights_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_history_provider.dart';
@@ -44,7 +45,7 @@ class HistoryListNotifier extends Notifier<HistoryListState> {
     final settings = ref.read(settingsProvider);
     final now = DateTime.now();
 
-    switch (settings.defaultStatsPeriod) {
+    switch (settings.get(Settings.defaultStatsPeriod)) {
       case 'daily':
         _dateRange = DateTimeRange(
           start: DateTime(now.year, now.month, now.day),

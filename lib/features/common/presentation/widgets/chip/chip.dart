@@ -3,6 +3,7 @@ import 'package:carpe_diem/core/utils/color_utils.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/chip/small_chip.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/domain/deadline_urgency.dart';
@@ -56,7 +57,8 @@ class StatusChip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final showReview =
-        task.status.isReview && ref.watch(settingsProvider).reviewState;
+        task.status.isReview &&
+        ref.watch(settingsProvider).get(Settings.reviewState);
     final color = showReview ? AppColors.review : AppColors.accent;
     final label = showReview ? 'Review' : 'In Progress';
 

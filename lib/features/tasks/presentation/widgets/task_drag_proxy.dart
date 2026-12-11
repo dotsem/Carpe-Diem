@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/common/presentation/widgets/swinging_drag_proxy.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/base_task_card.dart';
@@ -50,16 +51,23 @@ class TaskDragProxy extends ConsumerWidget {
                   child: BaseTaskCard(
                     task: task,
                     project: project,
-                    compactMode: settings.compactMode,
-                    showDescriptionOnCard: settings.showDescriptionOnCard,
-                    showHashtagInTitle: settings.showHashtagInTitle,
-                    taskGradientWidth: settings.taskGradientWidth,
+                    compactMode: settings.get(Settings.compactMode),
+                    showDescriptionOnCard: settings.get(
+                      Settings.showDescriptionOnCard,
+                    ),
+                    showHashtagInTitle: settings.get(
+                      Settings.showHashtagInTitle,
+                    ),
+                    taskGradientWidth: settings.get(Settings.taskGradientWidth),
                     isOverdue: task.isOverdue,
                   ),
                 ),
                 if (selectedCount > 1)
                   Transform.translate(
-                    offset: Offset(0, settings.compactMode ? -14 : -16),
+                    offset: Offset(
+                      0,
+                      settings.get(Settings.compactMode) ? -14 : -16,
+                    ),
                     child: Row(
                       children: [
                         Expanded(

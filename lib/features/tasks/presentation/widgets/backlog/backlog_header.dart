@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/common/presentation/widgets/bulk_action_menu.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/screen_header.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/backlog/backlog_dialog_handlers.dart';
 import 'package:flutter/material.dart';
@@ -20,7 +21,7 @@ class BacklogHeader extends ConsumerWidget {
       title: 'Backlog',
       subtitle: 'Tasks without a scheduled date',
       actions: [
-        if (settings.enableRandomTask) ...[
+        if (settings.get(Settings.enableRandomTask)) ...[
           IconButton(
             onPressed: () =>
                 BacklogDialogHandlers.pickRandomTask(context, ref, searchQuery),

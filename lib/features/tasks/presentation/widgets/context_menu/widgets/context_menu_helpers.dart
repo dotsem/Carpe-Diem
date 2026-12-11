@@ -1,8 +1,10 @@
 import 'dart:async';
+
 import 'package:carpe_diem/core/constants/app_constants.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/context_menu_item_tile.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/dialogs/custom_date_picker_dialog.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -28,10 +30,15 @@ List<PopupMenuEntry<void>> buildProgressStateItems(
       _buildMarkAsDone(ref, task, onAction),
     ]);
   } else if (task.status.isInProgress ||
-      (!settings.reviewState && task.status.isReview)) {
+      (!settings.get(Settings.reviewState) && task.status.isReview)) {
     items.addAll([
       _buildBackToTodo(ref, task, onAction),
-      ?_buildMarkForReview(ref, task, settings.reviewState, onAction),
+      ?_buildMarkForReview(
+        ref,
+        task,
+        settings.get(Settings.reviewState),
+        onAction,
+      ),
       _buildMarkAsDone(ref, task, onAction),
     ]);
   } else if (task.status.isReview) {
@@ -44,7 +51,12 @@ List<PopupMenuEntry<void>> buildProgressStateItems(
     items.addAll([
       _buildBackToTodo(ref, task, onAction),
       _buildBackToInProgress(ref, task, onAction),
-      ?_buildMarkForReview(ref, task, settings.reviewState, onAction),
+      ?_buildMarkForReview(
+        ref,
+        task,
+        settings.get(Settings.reviewState),
+        onAction,
+      ),
     ]);
   }
   return items;
@@ -232,7 +244,7 @@ PopupMenuItem<void> buildTopRow(
                     initialDate: task.scheduledDate ?? DateTime.now(),
                     firstDate: AppConstants.appFirstDate,
                     lastDate: DateTime.now().add(
-                      Duration(days: settings.maxPlanningDays),
+                      Duration(days: settings.get(Settings.maxPlanningDays)),
                     ),
                   );
                 },

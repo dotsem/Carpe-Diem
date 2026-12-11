@@ -5,6 +5,7 @@ import 'package:carpe_diem/features/filter/presentation/providers/filter_modes_p
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/save_mode_dialog.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/settings_input_tiles.dart';
 import 'package:carpe_diem/features/settings/presentation/widgets/settings_section.dart';
@@ -38,7 +39,7 @@ class FilteringOptionsSection extends ConsumerWidget {
           icon: Icons.filter_alt_outlined,
           title: 'Filter Tap Interaction',
           subtitle: 'Choose how tapping filter chips in the dialog behaves',
-          value: settings.filterInteractionMethod,
+          value: settings.get(Settings.filterInteractionMethod),
           items: const [
             DropdownMenuItem(
               value: FilterInteractionMethod.cycle,
@@ -53,7 +54,7 @@ class FilteringOptionsSection extends ConsumerWidget {
           ],
           onChanged: (value) {
             if (value != null) {
-              settingsNotifier.setFilterInteractionMethod(value);
+              settingsNotifier.set(Settings.filterInteractionMethod, value);
             }
           },
         ),
@@ -61,9 +62,9 @@ class FilteringOptionsSection extends ConsumerWidget {
           icon: Icons.save_outlined,
           title: 'Persistent Filters',
           subtitle: 'Remembers filters between app sessions',
-          value: settings.persistentFilter,
+          value: settings.get(Settings.persistentFilter),
           onChanged: (value) {
-            settingsNotifier.setPersistentFilter(value);
+            settingsNotifier.set(Settings.persistentFilter, value);
             if (value) {
               ref.read(filterProvider.notifier).saveFilter();
             } else {

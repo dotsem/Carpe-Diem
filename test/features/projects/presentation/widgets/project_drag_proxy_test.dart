@@ -1,7 +1,7 @@
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/projects/presentation/widgets/project_card.dart';
 import 'package:carpe_diem/features/projects/presentation/widgets/project_drag_proxy.dart';
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -117,8 +117,6 @@ void main() {
 class _DisabledAnimationSettingsNotifier extends SettingsNotifier {
   @override
   SettingsState build() {
-    return const SettingsState({
-      SettingsConstants.keyAnimationsEnabled: 'false',
-    });
+    return SettingsState({Settings.animationsEnabled.key: 'false'});
   }
 }

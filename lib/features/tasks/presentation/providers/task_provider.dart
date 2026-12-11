@@ -6,6 +6,7 @@ import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/common/presentation/providers/task_service_providers.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_placement.dart';
@@ -91,8 +92,8 @@ class TaskNotifier extends Notifier<TaskState> {
     final results = await Future.wait([
       repo.getByDate(
         normalized,
-        prioritizeDeadlines: s.prioritizeDeadlines,
-        prioritizeOverdue: s.prioritizeOverdue,
+        prioritizeDeadlines: s.get(Settings.prioritizeDeadlines),
+        prioritizeOverdue: s.get(Settings.prioritizeOverdue),
       ),
       repo.getOverdue(normalized),
     ]);
@@ -108,8 +109,8 @@ class TaskNotifier extends Notifier<TaskState> {
     if (!silent) state = state.copyWith(isLoading: true);
     final s = settings;
     final unscheduled = await repo.getUnscheduled(
-      prioritizeDeadlines: s.prioritizeDeadlines,
-      prioritizeOverdue: s.prioritizeOverdue,
+      prioritizeDeadlines: s.get(Settings.prioritizeDeadlines),
+      prioritizeOverdue: s.get(Settings.prioritizeOverdue),
     );
     if (!ref.mounted) return;
     state = state.copyWith(
@@ -194,7 +195,7 @@ class TaskNotifier extends Notifier<TaskState> {
 
   Future<List<Task>> getTasksForProject(String projectId) => repo.getByProject(
     projectId,
-    prioritizeDeadlines: settings.prioritizeDeadlines,
+    prioritizeDeadlines: settings.get(Settings.prioritizeDeadlines),
   );
 
   Future<Task?> findById(String id) async =>

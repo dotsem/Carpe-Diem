@@ -1,6 +1,7 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/hover_popover.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/domain/deadline_urgency.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/clock_provider.dart';
@@ -29,7 +30,9 @@ class UpcomingDeadlines extends ConsumerWidget {
     };
     final count = deadlines.length;
     final showPopover = ref.watch(
-      settingsProvider.select((s) => s.showPopoverUpcomingDeadlines),
+      settingsProvider.select(
+        (s) => s.get(Settings.showPopoverUpcomingDeadlines),
+      ),
     );
 
     final tile = Semantics(

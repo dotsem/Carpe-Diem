@@ -7,6 +7,7 @@ import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/righ
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/shell/side_nav.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -97,7 +98,7 @@ class _AppShellState extends ConsumerState<AppShell>
   @override
   Widget build(BuildContext context) {
     final animationsEnabled =
-        ref.watch(settingsProvider).animationsEnabled &&
+        ref.watch(settingsProvider).get(Settings.animationsEnabled) &&
         !MediaQuery.disableAnimationsOf(context);
     _panelController.duration = animationsEnabled
         ? AppDurations.layout
@@ -120,7 +121,8 @@ class _AppShellState extends ConsumerState<AppShell>
     final settings = ref.watch(settingsProvider);
     final isDocked =
         !isMobile &&
-        settings.rightPanelPresentation == RightPanelPresentation.docked &&
+        settings.get(Settings.rightPanelPresentation) ==
+            RightPanelPresentation.docked &&
         context.isScreenAtLeast(AppBreakpoint.lg);
 
     final currentPath = GoRouterState.of(context).uri.toString();

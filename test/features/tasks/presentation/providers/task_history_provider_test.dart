@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
 import 'package:carpe_diem/features/history/data/models/history_overview.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_history_provider.dart';
@@ -37,7 +38,9 @@ void main() {
     () async {
       var callbacks = 0;
       when(() => tasks.cleanupHistory(30)).thenAnswer((_) async => 2);
-      await container.read(settingsProvider.notifier).setHistoryRetention(30);
+      await container
+          .read(settingsProvider.notifier)
+          .set(Settings.historyRetention, 30);
 
       await container
           .read(taskHistoryProvider.notifier)

@@ -1,4 +1,4 @@
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
@@ -139,8 +139,8 @@ void main() {
     );
 
     test('sole task in deadline group does not jump to top', () {
-      const deadlineSettings = SettingsState({
-        SettingsConstants.keyPrioritizeDeadlines: 'true',
+      final deadlineSettings = SettingsState({
+        Settings.prioritizeDeadlines.key: 'true',
       });
 
       final d1 = DateTime(2026, 5);

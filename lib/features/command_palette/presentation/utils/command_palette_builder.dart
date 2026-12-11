@@ -6,6 +6,7 @@ import 'package:carpe_diem/features/common/presentation/shortcuts/app_shortcuts.
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/labels/presentation/providers/label_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
@@ -193,7 +194,10 @@ class CommandPaletteBuilder {
         keywords: const ['theme', 'dark', 'light', 'mode', 'appearance'],
         onSelect: () {
           final notifier = ref.read(settingsProvider.notifier);
-          notifier.setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark);
+          notifier.set(
+            Settings.themeMode,
+            isDark ? ThemeMode.light : ThemeMode.dark,
+          );
         },
       ),
       PaletteCommand(

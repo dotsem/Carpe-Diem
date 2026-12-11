@@ -1,4 +1,4 @@
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
@@ -137,11 +137,11 @@ void main() {
         title: 'Without Deadline',
         createdAt: now,
       );
-      const withDeadlines = SettingsState({
-        SettingsConstants.keyPrioritizeDeadlines: 'true',
+      final withDeadlines = SettingsState({
+        Settings.prioritizeDeadlines.key: 'true',
       });
-      const withoutDeadlines = SettingsState({
-        SettingsConstants.keyPrioritizeDeadlines: 'false',
+      final withoutDeadlines = SettingsState({
+        Settings.prioritizeDeadlines.key: 'false',
       });
 
       expect(

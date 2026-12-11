@@ -1,4 +1,4 @@
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/domain/reorder/task_reorder_engine.dart';
@@ -11,11 +11,11 @@ void main() {
   group('TaskReorderEngine Overdue Boundary & PrioritizeOverdue Tests', () {
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(days: 1));
-    const settingsOverdueOn = SettingsState({
-      SettingsConstants.keyPrioritizeOverdue: 'true',
+    final settingsOverdueOn = SettingsState({
+      Settings.prioritizeOverdue.key: 'true',
     });
-    const settingsOverdueOff = SettingsState({
-      SettingsConstants.keyPrioritizeOverdue: 'false',
+    final settingsOverdueOff = SettingsState({
+      Settings.prioritizeOverdue.key: 'false',
     });
 
     final urgentTask = Task(

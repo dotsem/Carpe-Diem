@@ -1,5 +1,6 @@
 import 'package:carpe_diem/features/common/presentation/widgets/chip/chip.dart';
-import 'package:carpe_diem/features/settings/presentation/constants/settings_constants.dart';
+import 'package:carpe_diem/features/settings/domain/setting.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -19,13 +20,13 @@ class _TestSettingsNotifier extends SettingsNotifier {
   @override
   SettingsState build() {
     return SettingsState({
-      SettingsConstants.keyReviewState: initialReviewState.toString(),
+      Settings.reviewState.key: initialReviewState.toString(),
     });
   }
 
   @override
-  Future<void> setReviewState(bool value) async {
-    state = SettingsState({SettingsConstants.keyReviewState: value.toString()});
+  Future<void> set<T>(Setting<T> setting, T value) async {
+    state = SettingsState({setting.key: setting.encode(value)!});
   }
 }
 
@@ -219,7 +220,9 @@ void main() {
         );
         expect(disabledItems.length, equals(2));
 
-        await testRef.read(settingsProvider.notifier).setReviewState(true);
+        await testRef
+            .read(settingsProvider.notifier)
+            .set(Settings.reviewState, true);
         await tester.pumpAndSettle();
 
         final enabledItems = buildProgressStateItems(

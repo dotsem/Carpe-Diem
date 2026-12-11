@@ -1,6 +1,7 @@
 import 'package:carpe_diem/core/reorder/lexorank.dart';
 import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:carpe_diem/core/utils/date_time_utils.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/domain/reorder/task_reorder_engine.dart';
 import 'package:carpe_diem/features/tasks/domain/services/task_markdown_parser.dart';
@@ -29,7 +30,7 @@ extension TaskBulkActions on TaskNotifier {
       var shouldInheritDeadline = false;
       if (updateProjectId &&
           projectId != null &&
-          settings.inheritProjectDeadline) {
+          settings.get(Settings.inheritProjectDeadline)) {
         final project = await projectRepo.getById(projectId);
         if (project?.deadline != null) {
           projectDeadline = project!.deadline;
@@ -68,7 +69,8 @@ extension TaskBulkActions on TaskNotifier {
               displayName: task.title,
             ),
           );
-          if (settings.inheritParentDeadline && updated.deadline != null) {
+          if (settings.get(Settings.inheritParentDeadline) &&
+              updated.deadline != null) {
             final propCmds = await deadlinePropagationService
                 .buildPropagationCommands(updated);
             commands.addAll(propCmds);
@@ -124,7 +126,7 @@ extension TaskBulkActions on TaskNotifier {
 
     await runCommand(() async {
       DateTime? projectDeadline;
-      if (projectId != null && settings.inheritProjectDeadline) {
+      if (projectId != null && settings.get(Settings.inheritProjectDeadline)) {
         final project = await projectRepo.getById(projectId);
         projectDeadline = project?.deadline;
       }

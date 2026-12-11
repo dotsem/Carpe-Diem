@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
 import 'package:carpe_diem/features/filter/data/models/task_filter.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,7 +40,7 @@ class FilterNotifier extends Notifier<FilterState> {
   }
 
   Future<void> loadFilter() async {
-    if (!ref.read(settingsProvider).persistentFilter) return;
+    if (!ref.read(settingsProvider).get(Settings.persistentFilter)) return;
     try {
       final raw = await _repo.get(keyPersistentFilterValues);
       if (raw != null && raw.isNotEmpty) {
@@ -71,7 +72,7 @@ class FilterNotifier extends Notifier<FilterState> {
   }
 
   void _persistIfEnabled() {
-    if (ref.read(settingsProvider).persistentFilter) {
+    if (ref.read(settingsProvider).get(Settings.persistentFilter)) {
       saveFilter();
     }
   }

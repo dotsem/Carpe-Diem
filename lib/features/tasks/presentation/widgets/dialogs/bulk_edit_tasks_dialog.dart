@@ -3,6 +3,7 @@ import 'package:carpe_diem/features/common/presentation/widgets/date_picker_butt
 import 'package:carpe_diem/features/common/presentation/widgets/urgency_selector.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:carpe_diem/features/projects/presentation/widgets/project_picker.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
@@ -113,7 +114,7 @@ class _BulkEditTasksDialogState extends ConsumerState<BulkEditTasksDialog> {
   }
 
   DateTime get _maxDate => DateTime.now().add(
-    Duration(days: ref.read(settingsProvider).maxPlanningDays),
+    Duration(days: ref.read(settingsProvider).get(Settings.maxPlanningDays)),
   );
 
   Widget _buildFieldRow(
