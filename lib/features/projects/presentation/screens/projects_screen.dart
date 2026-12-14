@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/screen_header.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/screen_main_focus.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/hidden_counts_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
@@ -59,9 +60,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
         }
       },
       onNewTask: () => context.openRightSidebar(const AddProjectPanel(), ref),
-      child: Focus(
+      child: ScreenMainFocus(
         focusNode: _mainFocusNode,
-        autofocus: true,
         debugLabel: 'ProjectsScreenMainFocus',
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

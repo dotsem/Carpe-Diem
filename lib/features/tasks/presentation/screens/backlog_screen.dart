@@ -2,6 +2,7 @@ import 'package:carpe_diem/core/utils/focus_utils.dart';
 import 'package:carpe_diem/core/utils/search_navigation_utils.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search_controller.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/screen_main_focus.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/hidden_counts_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
@@ -183,9 +184,8 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
       onPlanTaskTomorrow: () => _scheduleTasks(
         ref.read(taskProvider.notifier).scheduleTasksForTomorrow,
       ),
-      child: Focus(
+      child: ScreenMainFocus(
         focusNode: _mainFocusNode,
-        autofocus: true,
         debugLabel: 'BacklogScreenMainFocus',
         child: Stack(
           children: [
