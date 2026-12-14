@@ -7,6 +7,7 @@ import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/righ
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/header_search_controller.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/screen_main_focus.dart';
 import 'package:carpe_diem/features/filter/presentation/providers/filter_provider.dart';
 import 'package:carpe_diem/features/filter/presentation/widgets/dialogs/filter_dialog.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
@@ -236,9 +237,8 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
         AddTaskPanel(initialProjectId: widget.projectId),
       ),
       onShowFilter: _showFilter,
-      child: Focus(
+      child: ScreenMainFocus(
         focusNode: _mainFocusNode,
-        autofocus: true,
         debugLabel: 'ProjectDetailScreenMainFocus',
         child: Scaffold(
           backgroundColor: Theme.of(context).scaffoldBackgroundColor,

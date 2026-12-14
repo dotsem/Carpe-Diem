@@ -11,7 +11,7 @@ class HeaderSearchController {
 
   void open() {
     if (!portal.isShowing) portal.show();
-    WidgetsBinding.instance.addPostFrameCallback((_) => focus.requestFocus());
+    focus.requestFocus();
   }
 
   /// Hides the bar and drops the query so no filter outlives its visible field.
