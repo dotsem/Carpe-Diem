@@ -1,17 +1,23 @@
 import 'package:dotmaterial/dialogs/sized_dialog.dart';
+import 'package:dotmaterial/src/move_cursor.dart';
 import 'package:dotmaterial/src/range_date_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class PickDateRangeDialog extends StatefulWidget {
   final DateTimeRange initialDateRange;
   final DateTime firstDate;
   final DateTime lastDate;
+  final Map<LogicalKeyboardKey, DayStep>? keys;
+  final int firstDayOfWeek;
 
   const PickDateRangeDialog({
     required this.initialDateRange,
     required this.firstDate,
     required this.lastDate,
     super.key,
+    this.keys,
+    this.firstDayOfWeek = DateTime.monday,
   });
 
   @override
@@ -19,15 +25,8 @@ class PickDateRangeDialog extends StatefulWidget {
 }
 
 class _PickDateRangeDialogState extends State<PickDateRangeDialog> {
-  late DateTime _startDate;
-  late DateTime _endDate;
-
-  @override
-  void initState() {
-    super.initState();
-    _startDate = widget.initialDateRange.start;
-    _endDate = widget.initialDateRange.end;
-  }
+  DateTime get _startDate => widget.initialDateRange.start;
+  DateTime get _endDate => widget.initialDateRange.end;
 
   void _submit() {
     Navigator.of(context).pop(DateTimeRange(start: _startDate, end: _endDate));
@@ -65,12 +64,9 @@ class _PickDateRangeDialogState extends State<PickDateRangeDialog> {
                 initialEnd: _endDate,
                 firstDate: widget.firstDate,
                 lastDate: widget.lastDate,
-                onRangeSelected: (range) {
-                  setState(() {
-                    _startDate = range.start;
-                    _endDate = range.end;
-                  });
-                },
+                keys: widget.keys,
+                firstDayOfWeek: widget.firstDayOfWeek,
+                onRangeSelected: (range) => Navigator.of(context).pop(range),
               ),
             ),
           ],
