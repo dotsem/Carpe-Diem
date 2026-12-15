@@ -72,6 +72,7 @@ class _DatePickerButtonState extends State<DatePickerButton> {
         initialDate: initialDate,
         firstDate: firstDate,
         lastDate: lastDate,
+        title: widget.label,
       ),
     );
     if (picked != null) widget.onChanged(picked);
