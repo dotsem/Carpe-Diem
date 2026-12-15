@@ -128,6 +128,18 @@ abstract class TagsKeys {
   static const LogicalKeyboardKey keyboardKey = LogicalKeyboardKey.keyT;
 }
 
+abstract class ScheduleKeys {
+  static const char = 's';
+  static const upper = 'S';
+  static const LogicalKeyboardKey keyboardKey = LogicalKeyboardKey.keyS;
+}
+
+abstract class DeadlineKeys {
+  static const char = 'd';
+  static const upper = 'D';
+  static const LogicalKeyboardKey keyboardKey = LogicalKeyboardKey.keyD;
+}
+
 abstract class SubtaskKeys {
   static const char = 'n';
   static const upper = 'N';

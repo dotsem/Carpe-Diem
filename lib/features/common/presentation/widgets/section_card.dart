@@ -6,12 +6,18 @@ class SectionItem {
   final String title;
   final Widget child;
   final String? shortcut;
+  final Widget? titleWidget;
+
+  /// Rendered next to this item in the same row, each taking half the width.
+  final SectionItem? beside;
 
   const SectionItem({
     required this.icon,
     required this.title,
     required this.child,
     this.shortcut,
+    this.titleWidget,
+    this.beside,
   });
 }
 
@@ -69,30 +75,17 @@ class SectionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    item.icon,
-                    size: 14,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    item.title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (item.shortcut != null) ...[
-                    const SizedBox(width: 8),
-                    ShortcutHintBadge(label: item.shortcut!),
+              if (item.beside case final beside?)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _SectionItemView(item)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _SectionItemView(beside)),
                   ],
-                ],
-              ),
-              const SizedBox(height: 8),
-              item.child,
+                )
+              else
+                _SectionItemView(item),
               if (!isLast)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 10),
@@ -102,6 +95,48 @@ class SectionCard extends StatelessWidget {
           );
         }),
       ),
+    );
+  }
+}
+
+class _SectionItemView extends StatelessWidget {
+  final SectionItem item;
+
+  const _SectionItemView(this.item);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Icon(
+              item.icon,
+              size: 14,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: 6),
+            item.titleWidget ??
+                Text(
+                  item.title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            if (item.shortcut != null) ...[
+              const SizedBox(width: 8),
+              ShortcutHintBadge(label: item.shortcut!),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
+        item.child,
+      ],
     );
   }
 }

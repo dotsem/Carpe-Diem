@@ -155,6 +155,8 @@ class _TaskFormPanelState extends ConsumerState<TaskFormPanel> {
         onPlacementChanged: (p) =>
             setState(() => _v = _v.copyWith(placement: p)),
         projectMenuController: _menus.project,
+        scheduleController: _menus.schedule,
+        deadlineController: _menus.deadline,
         blockerMenuController: _menus.blocker,
         labelMenuController: _menus.label,
         tagMenuController: _menus.tag,

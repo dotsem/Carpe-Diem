@@ -293,6 +293,16 @@ final taskDialogShortcutEntries = [
     category: 'Task Editor',
   ),
   const ShortcutEntry(
+    key: 'Ctrl + S',
+    description: 'Pick scheduled date',
+    category: 'Task Editor',
+  ),
+  const ShortcutEntry(
+    key: 'Ctrl + D',
+    description: 'Pick deadline',
+    category: 'Task Editor',
+  ),
+  const ShortcutEntry(
     key: 'Ctrl + N',
     description: 'Add subtask',
     category: 'Task Editor',

@@ -1,3 +1,4 @@
+import 'package:carpe_diem/features/common/presentation/shortcuts/shortcut_keys.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/date_picker_button.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/section_card.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ class SchedulingSection extends StatelessWidget {
   final DateTime? deadline;
   final ValueChanged<DateTime?> onDeadlineChanged;
   final int maxPlanningDays;
+  final DatePickerController? scheduleController;
+  final DatePickerController? deadlineController;
 
   const SchedulingSection({
     required this.scheduledDate,
@@ -16,6 +19,8 @@ class SchedulingSection extends StatelessWidget {
     required this.onDeadlineChanged,
     required this.maxPlanningDays,
     super.key,
+    this.scheduleController,
+    this.deadlineController,
   });
 
   @override
@@ -25,27 +30,26 @@ class SchedulingSection extends StatelessWidget {
       items: [
         SectionItem(
           icon: Icons.calendar_today_outlined,
-          title: 'Planning & Dates',
-          child: Row(
-            children: [
-              Expanded(
-                child: DatePickerButton(
-                  label: 'Scheduled',
-                  date: scheduledDate,
-                  onChanged: onScheduledChanged,
-                  lastDate: DateTime.now().add(Duration(days: maxPlanningDays)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DatePickerButton(
-                  label: 'Deadline',
-                  icon: Icons.flag_outlined,
-                  date: deadline,
-                  onChanged: onDeadlineChanged,
-                ),
-              ),
-            ],
+          title: 'Schedule',
+          shortcut: 'Ctrl + ${ScheduleKeys.upper}',
+          child: DatePickerButton(
+            label: 'Scheduled',
+            controller: scheduleController,
+            date: scheduledDate,
+            onChanged: onScheduledChanged,
+            lastDate: DateTime.now().add(Duration(days: maxPlanningDays)),
+          ),
+          beside: SectionItem(
+            icon: Icons.flag_outlined,
+            title: 'Deadline',
+            shortcut: 'Ctrl + ${DeadlineKeys.upper}',
+            child: DatePickerButton(
+              label: 'Deadline',
+              icon: Icons.flag_outlined,
+              controller: deadlineController,
+              date: deadline,
+              onChanged: onDeadlineChanged,
+            ),
           ),
         ),
       ],
