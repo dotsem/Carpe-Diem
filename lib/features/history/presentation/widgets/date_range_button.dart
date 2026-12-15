@@ -1,5 +1,8 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
+import 'package:carpe_diem/features/common/presentation/shortcuts/date_picker_keys.dart';
 import 'package:carpe_diem/features/history/presentation/providers/first_completed_task_date_provider.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
+import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +69,8 @@ class DateRangeButton extends ConsumerWidget {
         initialDateRange: initialDateRange,
         firstDate: firstDate,
         lastDate: now,
+        keys: datePickerKeyMap,
+        firstDayOfWeek: ref.read(settingsProvider).get(Settings.firstDayOfWeek),
       ),
     );
 
