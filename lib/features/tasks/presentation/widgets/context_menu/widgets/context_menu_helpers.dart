@@ -241,6 +241,7 @@ PopupMenuItem<void> buildTopRow(
                 context: context,
                 builder: (dialogCtx) {
                   return CustomDatePickerDialog(
+                    title: 'Scheduled',
                     initialDate: task.scheduledDate ?? DateTime.now(),
                     firstDate: AppConstants.appFirstDate,
                     lastDate: DateTime.now().add(

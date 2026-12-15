@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/shortcuts/app_shortcuts.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/dialogs/custom_date_picker_dialog.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/form/task_form_panel.dart';
@@ -180,6 +181,25 @@ void main() {
         expect(find.text('New Tag'), findsOneWidget);
       },
     );
+
+    for (final (name, key) in [
+      ('Ctrl+S', LogicalKeyboardKey.keyS),
+      ('Ctrl+D', LogicalKeyboardKey.keyD),
+    ]) {
+      testWidgets('$name opens a date picker', (tester) async {
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomDatePickerDialog), findsNothing);
+
+        await simulateKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(key);
+        await simulateKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomDatePickerDialog), findsOneWidget);
+      });
+    }
 
     testWidgets('Ctrl+N opens subtask panel when editing task', (tester) async {
       final parentTask = createTestTask(

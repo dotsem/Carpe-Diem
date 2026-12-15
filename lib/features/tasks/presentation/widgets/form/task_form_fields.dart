@@ -97,6 +97,8 @@ class TaskFormFields extends ConsumerWidget {
               onChanged(values.copyWith(scheduledDate: d)),
           deadline: values.deadline,
           onDeadlineChanged: (d) => onChanged(values.copyWith(deadline: d)),
+          scheduleController: menus.schedule,
+          deadlineController: menus.deadline,
           maxPlanningDays: ref
               .read(settingsProvider)
               .get(Settings.maxPlanningDays),

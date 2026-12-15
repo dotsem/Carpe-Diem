@@ -1,4 +1,5 @@
 import 'package:carpe_diem/features/common/presentation/shortcuts/app_shortcuts.dart';
+import 'package:carpe_diem/features/common/presentation/widgets/date_picker_button.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_placement.dart';
 import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,8 @@ class TaskFormShortcuts extends StatelessWidget {
   final Widget child;
   final ValueChanged<TaskPlacement> onPlacementChanged;
   final MenuController projectMenuController;
+  final DatePickerController scheduleController;
+  final DatePickerController deadlineController;
   final MenuController? blockerMenuController;
   final MenuController? labelMenuController;
   final MenuController? tagMenuController;
@@ -19,6 +22,8 @@ class TaskFormShortcuts extends StatelessWidget {
     required this.child,
     required this.onPlacementChanged,
     required this.projectMenuController,
+    required this.scheduleController,
+    required this.deadlineController,
     required this.onSubmit,
     super.key,
     this.blockerMenuController,
@@ -87,6 +92,12 @@ class TaskFormShortcuts extends StatelessWidget {
         return true;
       case TagsKeys.keyboardKey:
         _toggleMenu(tagMenuController);
+        return true;
+      case ScheduleKeys.keyboardKey:
+        scheduleController.open();
+        return true;
+      case DeadlineKeys.keyboardKey:
+        deadlineController.open();
         return true;
       case SubtaskKeys.keyboardKey:
         if (onAddSubtask != null) {

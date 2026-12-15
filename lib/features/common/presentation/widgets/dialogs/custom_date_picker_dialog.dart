@@ -9,12 +9,14 @@ class CustomDatePickerDialog extends ConsumerStatefulWidget {
   final DateTime initialDate;
   final DateTime firstDate;
   final DateTime lastDate;
+  final String? title;
 
   const CustomDatePickerDialog({
     required this.initialDate,
     required this.firstDate,
     required this.lastDate,
     super.key,
+    this.title,
   });
 
   @override
@@ -37,6 +39,7 @@ class _CustomDatePickerDialogState
   @override
   Widget build(BuildContext context) {
     return SizedDialog(
+      title: widget.title,
       onSubmit: () => _confirm(_selectedDate),
       submitText: 'OK',
       padding: EdgeInsets.zero,
