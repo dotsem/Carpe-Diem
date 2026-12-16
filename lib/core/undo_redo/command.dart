@@ -54,6 +54,7 @@ class DeleteCommand<T> implements Command {
   final T item;
   final String id;
   final String displayName;
+  Future<void> Function()? _restore;
   DeleteCommand({
     required this.repo,
     required this.item,
@@ -61,11 +62,23 @@ class DeleteCommand<T> implements Command {
     required this.displayName,
   });
   @override
-  Future<void> execute() => repo.delete(id);
+  Future<void> execute() async {
+    if (repo case final UndoableDeleteRepository repository) {
+      _restore = await repository.deleteWithUndo(id);
+    } else {
+      await repo.delete(id);
+    }
+  }
+
   @override
-  Future<void> undo() => repo.insert(item);
+  Future<void> undo() => _restore?.call() ?? repo.insert(item);
   @override
   String get description => 'Delete ${repo.repositoryName}: "$displayName"';
+}
+
+/// Deletes a row and captures the inverse of any effects on related rows.
+abstract interface class UndoableDeleteRepository {
+  Future<Future<void> Function()> deleteWithUndo(String id);
 }
 
 class CompoundCommand implements Command {

@@ -1,8 +1,11 @@
+import 'package:carpe_diem/core/undo_redo/command.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_delete.dart';
 import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 
-class ProjectRepository extends IProjectRepository {
+class ProjectRepository extends IProjectRepository
+    implements UndoableDeleteRepository {
   final SqliteSession session;
 
   ProjectRepository(this.session);
@@ -93,6 +96,10 @@ class ProjectRepository extends IProjectRepository {
       }
     });
   }
+
+  @override
+  Future<Future<void> Function()> deleteWithUndo(String id) =>
+      SqliteDelete(session).project(id, delete);
 
   @override
   Future<void> delete(String id) async {
