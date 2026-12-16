@@ -265,12 +265,6 @@ class _BacklogScreenState extends ConsumerState<BacklogScreen> {
                   _lastSelectedTaskId = null;
                 }),
                 onActionCompleted: () => setState(_selectedTaskIds.clear),
-                onScheduleToday: () => _scheduleTasks(
-                  ref.read(taskProvider.notifier).scheduleTasksForToday,
-                ),
-                onScheduleTomorrow: () => _scheduleTasks(
-                  ref.read(taskProvider.notifier).scheduleTasksForTomorrow,
-                ),
               ),
             ),
           ],

@@ -17,7 +17,6 @@ import 'package:carpe_diem/features/projects/presentation/widgets/project_detail
 import 'package:carpe_diem/features/projects/presentation/widgets/project_detail/project_detail_toolbar.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/domain/task_selection_utils.dart';
-import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_schedule_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_bulk_actions_bar.dart';
 import 'package:flutter/material.dart';
@@ -125,13 +124,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
   void _openHighlightedTask() {
     final task = _tasks.where((t) => t.id == _highlightedTaskId).firstOrNull;
     if (task != null) context.openRightSidebar(EditTaskPanel(task.id));
-  }
-
-  Future<void> _scheduleSelected(
-    Future<void> Function(List<String>) action,
-  ) async {
-    await action(List<String>.of(_selectedTaskIds));
-    if (mounted) setState(_selectedTaskIds.clear);
   }
 
   void _clearSelection() => setState(() {
@@ -288,12 +280,6 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
                   tasks: _tasks,
                   onClearSelection: _clearSelection,
                   onActionCompleted: clearSelection,
-                  onScheduleToday: () => _scheduleSelected(
-                    ref.read(taskProvider.notifier).scheduleTasksForToday,
-                  ),
-                  onScheduleTomorrow: () => _scheduleSelected(
-                    ref.read(taskProvider.notifier).scheduleTasksForTomorrow,
-                  ),
                 ),
               ),
             ],

@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:carpe_diem/core/constants/app_constants.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/context_menu_item_tile.dart';
-import 'package:carpe_diem/features/common/presentation/widgets/dialogs/custom_date_picker_dialog.dart';
 import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -12,6 +10,7 @@ import 'package:carpe_diem/features/tasks/domain/reorder/task_reorder_utils.dart
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_completion_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_reorder_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/dialogs/task_schedule_date_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -237,18 +236,12 @@ PopupMenuItem<void> buildTopRow(
             onPressed: () async {
               final navigator = Navigator.of(context);
               navigator.pop();
-              final result = await showDialog<DateTime>(
-                context: context,
-                builder: (dialogCtx) {
-                  return CustomDatePickerDialog(
-                    title: 'Scheduled',
-                    initialDate: task.scheduledDate ?? DateTime.now(),
-                    firstDate: AppConstants.appFirstDate,
-                    lastDate: DateTime.now().add(
-                      Duration(days: settings.get(Settings.maxPlanningDays)),
-                    ),
-                  );
-                },
+              final today = DateTime.now();
+              final result = await showTaskScheduleDatePicker(
+                context,
+                today: today,
+                initialDate: task.scheduledDate ?? today,
+                maxPlanningDays: settings.get(Settings.maxPlanningDays),
               );
               if (result != null && result != task.scheduledDate) {
                 unawaited(

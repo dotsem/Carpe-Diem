@@ -33,17 +33,7 @@ void showTaskCardContextMenu(
 
   items.add(buildTopRow(context, ref, task, tasks));
 
-  items.addAll(
-    buildDateScheduleItems(
-      context,
-      ref,
-      task,
-      tasks,
-      localPosition,
-      renderBox,
-      onAction,
-    ),
-  );
+  items.addAll(buildDateScheduleItems(context, ref, task, onAction));
   items.add(const PopupMenuDivider(indent: 12, endIndent: 12));
   items.addAll(buildProgressStateItems(context, ref, task, onAction: onAction));
   items.add(const PopupMenuDivider(indent: 12, endIndent: 12));
