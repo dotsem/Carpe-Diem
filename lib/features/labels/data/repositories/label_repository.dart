@@ -1,8 +1,11 @@
+import 'package:carpe_diem/core/undo_redo/command.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_delete.dart';
 import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/labels/data/models/label.dart';
 
-class LabelRepository extends ILabelRepository {
+class LabelRepository extends ILabelRepository
+    implements UndoableDeleteRepository {
   final SqliteSession session;
 
   LabelRepository(this.session);
@@ -40,6 +43,10 @@ class LabelRepository extends ILabelRepository {
       whereArgs: [label.id],
     );
   }
+
+  @override
+  Future<Future<void> Function()> deleteWithUndo(String id) =>
+      SqliteDelete(session).label(id, delete);
 
   @override
   Future<void> delete(String id) async {

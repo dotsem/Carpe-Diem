@@ -1,3 +1,5 @@
+import 'package:carpe_diem/core/undo_redo/command.dart';
+import 'package:carpe_diem/features/common/data/database/sqlite_delete.dart';
 import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -7,7 +9,8 @@ import 'package:carpe_diem/features/tasks/data/repositories/task_order_sql.dart'
 import 'package:carpe_diem/features/tasks/data/repositories/task_relations_loader.dart';
 import 'package:carpe_diem/features/tasks/data/repositories/task_relations_writer.dart';
 
-class TaskRepository extends ITaskRepository {
+class TaskRepository extends ITaskRepository
+    implements UndoableDeleteRepository {
   final SqliteSession session;
 
   static const _baseSelect = '''
@@ -230,6 +233,10 @@ class TaskRepository extends ITaskRepository {
     await TaskEventLogger.logUpdate(txn, task.id, oldRow, map);
     await replaceTaskRelations(txn, task);
   }
+
+  @override
+  Future<Future<void> Function()> deleteWithUndo(String id) =>
+      SqliteDelete(session).task(id, delete);
 
   @override
   Future<void> delete(String id) async {
