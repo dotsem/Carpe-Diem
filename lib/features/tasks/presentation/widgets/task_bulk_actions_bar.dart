@@ -2,6 +2,7 @@ import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/righ
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_state.dart';
 import 'package:carpe_diem/features/common/presentation/widgets/dialogs/delete_dialog.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
+import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_schedule_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/bulk_planning_bar.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/dialogs/bulk_tasks_actions.dart';
@@ -17,16 +18,12 @@ class TaskBulkActionsBar extends ConsumerWidget {
   final List<Task> tasks;
   final VoidCallback onClearSelection;
   final VoidCallback onActionCompleted;
-  final VoidCallback onScheduleToday;
-  final VoidCallback onScheduleTomorrow;
 
   const TaskBulkActionsBar({
     required this.selectedTaskIds,
     required this.tasks,
     required this.onClearSelection,
     required this.onActionCompleted,
-    required this.onScheduleToday,
-    required this.onScheduleTomorrow,
     super.key,
   });
 
@@ -35,17 +32,16 @@ class TaskBulkActionsBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final alreadyScheduled = selectedTaskIds
-        .map((id) => tasks.where((t) => t.id == id).firstOrNull)
-        .whereType<Task>()
-        .every((task) => task.scheduledDate != null);
-
     return BulkPlanningBar(
       selectedTaskIds: selectedTaskIds,
+      tasks: tasks,
       onClearSelection: onClearSelection,
-      disableScheduling: alreadyScheduled,
-      onScheduleToday: onScheduleToday,
-      onScheduleTomorrow: onScheduleTomorrow,
+      onSchedule: (taskIds, date) async {
+        await ref
+            .read(taskProvider.notifier)
+            .scheduleTasksForDate(taskIds, date);
+        if (context.mounted) onActionCompleted();
+      },
       onBulkEdit: () {
         if (selectedTaskIds.length == 1) {
           final task = _selectedTask();

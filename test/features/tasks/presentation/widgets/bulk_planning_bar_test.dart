@@ -1,12 +1,8 @@
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
-import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
-import 'package:carpe_diem/features/tasks/presentation/providers/task_state.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/bulk_planning_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../../../../helpers/widget_test_notifiers.dart';
 
 void main() {
   testWidgets('bulk planning bar invokes actions and disables mixed grouping', (
@@ -31,20 +27,13 @@ void main() {
     var calls = 0;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          taskProvider.overrideWith(
-            () => TestTaskNotifier(
-              TaskState(currentDate: DateTime(2026), tasks: [one, two]),
-            ),
-          ),
-        ],
         child: MaterialApp(
           home: Scaffold(
             body: BulkPlanningBar(
               selectedTaskIds: const ['one', 'two'],
+              tasks: [one, two],
               onClearSelection: () => calls++,
-              onScheduleToday: () => calls++,
-              onScheduleTomorrow: () => calls++,
+              onSchedule: (_, _) async => calls++,
               onBulkEdit: () => calls++,
               onBulkDelete: () => calls++,
               onGroupTasks: () => calls++,
@@ -68,20 +57,13 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          taskProvider.overrideWith(
-            () => TestTaskNotifier(
-              TaskState(currentDate: DateTime(2026), tasks: [one]),
-            ),
-          ),
-        ],
         child: MaterialApp(
           home: Scaffold(
             body: BulkPlanningBar(
               selectedTaskIds: const ['one'],
+              tasks: [one],
               onClearSelection: () {},
-              onScheduleToday: () {},
-              onScheduleTomorrow: () {},
+              onSchedule: (_, _) async {},
               onBulkEdit: () {},
               onBulkDelete: () {},
               onGroupTasks: () => calls++,
@@ -94,33 +76,25 @@ void main() {
     expect(calls, 6);
   });
 
-  testWidgets(
-    'bulk planning bar hides empty selection and disables scheduling',
-    (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            taskProvider.overrideWith(
-              () => TestTaskNotifier(TaskState(currentDate: DateTime(2026))),
-            ),
-          ],
-          child: MaterialApp(
-            home: Column(
-              children: [
-                BulkPlanningBar(
-                  selectedTaskIds: const [],
-                  onClearSelection: () {},
-                  onScheduleToday: () {},
-                  onScheduleTomorrow: () {},
-                  onBulkEdit: () {},
-                  onBulkDelete: () {},
-                ),
-              ],
-            ),
+  testWidgets('bulk planning bar hides empty selection', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Column(
+            children: [
+              BulkPlanningBar(
+                selectedTaskIds: const [],
+                tasks: const [],
+                onClearSelection: () {},
+                onSchedule: (_, _) async {},
+                onBulkEdit: () {},
+                onBulkDelete: () {},
+              ),
+            ],
           ),
         ),
-      );
-      expect(find.textContaining('selected'), findsNothing);
-    },
-  );
+      ),
+    );
+    expect(find.textContaining('selected'), findsNothing);
+  });
 }
