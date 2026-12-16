@@ -145,7 +145,7 @@ void main() {
 
       expect(find.text('Today'), findsNothing);
       expect(find.text('Next Day'), findsNothing);
-      await tester.tap(find.text('Replan…'));
+      await tester.tap(find.text('Replan'));
       await tester.pumpAndSettle();
       final picker = find.byType(CustomDatePickerDialog);
       expect(tester.widget<CustomDatePickerDialog>(picker).initialDate, today);
@@ -154,7 +154,7 @@ void main() {
       expect(rows.values, [first, second]);
       expect(selected, [first.id, second.id]);
 
-      await tester.tap(find.text('Replan…'));
+      await tester.tap(find.text('Replan'));
       await tester.pumpAndSettle();
       selected.removeLast();
       await tester.tap(find.text('OK'));
@@ -183,7 +183,7 @@ void main() {
 
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('Next Day'), findsNothing);
-      expect(find.text('Replan…'), findsNothing);
+      expect(find.text('Replan'), findsNothing);
     });
 
     testWidgets('single delete warns about subtasks and deletes on confirm', (
