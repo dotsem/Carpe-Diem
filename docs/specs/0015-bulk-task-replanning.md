@@ -1,6 +1,6 @@
 ---
-status: approved
-pr: []
+status: done
+pr: [202]
 depends: []
 supersedes: []
 superseded_by: []
@@ -53,7 +53,7 @@ The context menu passes the viewed planner date for a planned task and an absent
 
 Apply the destination to all selected tasks, including unplanned tasks and tasks already on the destination date. Use the existing bulk scheduling operation so that eligible unplanned subtasks follow its current cascade rules and the change can be undone as one action.
 
-**Replan…** opens the existing date picker on today and uses the same allowed range as the task context menu’s date picker. Confirming applies the chosen date to the selection captured when the picker opened. Dismissing the picker leaves dates and selection intact. A successful scheduling action clears the selection as it does today.
+**Replan** opens the existing date picker on today and uses the same allowed range as the task context menu’s date picker. Confirming applies the chosen date to the selection captured when the picker opened. Dismissing the picker leaves dates and selection intact. A successful scheduling action clears the selection as it does today.
 
 Keep the existing selection count, clear action, and Edit, Group, and Delete controls.
 
@@ -71,7 +71,7 @@ Keep the existing selection count, clear action, and Edit, Group, and Delete con
 
 - A1: The Backlog and Project Detail bulk bars show the scheduling actions in the selection table. Check the date rules and bulk-bar widget behavior.
 - A2: A shared planned date determines the actions for a mixed planned and unplanned selection, and all selected tasks receive the chosen date. Check the bulk scheduling integration.
-- A3: **Replan…** opens the shared picker for multiple planned dates. Confirmation applies one date and clears the selection. Dismissal leaves dates and selection intact. Check the picker interaction in the bulk bar.
+- A3: **Replan** opens the shared picker for multiple planned dates. Confirmation applies one date and clears the selection. Dismissal leaves dates and selection intact. Check the picker interaction in the bulk bar.
 - A4: Edit, Group, Delete, and clear selection retain their behavior. Check the existing bulk-bar widget coverage.
 - A5: The context menu still uses the viewed planner date for planned tasks and offers its existing subtask choices. Check the context-menu regression coverage.
 - R1: Check destination dates with a fixed reference date across calendar boundaries and with a different date displayed in the planner.
