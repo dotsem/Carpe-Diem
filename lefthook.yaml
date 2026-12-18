@@ -7,4 +7,4 @@ pre-commit:
       stage_fixed: true
     flutter-analyze:
       glob: "*.dart"
-      run: flutter analyze
+      run: env -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE flutter analyze
