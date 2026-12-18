@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,7 +80,21 @@ class TaskDragNotifier extends Notifier<TaskDragState> {
     if ((event.buttons & kSecondaryMouseButton) != 0 &&
         state.draggedTaskId != null) {
       cancelDrag(event);
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _endDragIfUnclaimed(state.draggedTaskId);
     }
+  }
+
+  // why: Draggable skips onDragEnd once its card is unmounted mid-drag (the
+  // reorder lists hide the dragged card), so a drop no target accepts would
+  // leave the drag stuck. Deferred so other pointer-up handlers, such as
+  // TaskReorderCorridor, still see the drag before it is cleared.
+  // shortcut: any pointer's up ends the drag, track the drag pointer if multi-touch drags matter.
+  void _endDragIfUnclaimed(String? taskId) {
+    if (taskId == null) return;
+    scheduleMicrotask(() {
+      if (ref.mounted && state.draggedTaskId == taskId) endDrag();
+    });
   }
 
   void startDrag(String taskId) {
