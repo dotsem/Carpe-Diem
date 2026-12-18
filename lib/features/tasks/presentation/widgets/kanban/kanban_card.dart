@@ -4,12 +4,14 @@ import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/actions/task_completion_actions.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/context_menu/task_card_context_menu.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_scope.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/task_card.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_card/task_hierarchy_indicator.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_platform_draggable.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_item.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_scope.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class KanbanCard extends ConsumerWidget {
@@ -45,11 +47,15 @@ class KanbanCard extends ConsumerWidget {
       isOverdue: isOverdue,
     );
 
+    final scope = KanbanScope.maybeOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         return TaskPlatformDraggable(
           task: task,
           feedbackWidth: constraints.maxWidth,
+          selectedCount: scope != null && scope.movesBlock(task)
+              ? scope.selection.length
+              : 1,
           child: cardContent,
         );
       },
@@ -82,6 +88,9 @@ class KanbanCard extends ConsumerWidget {
   }) {
     final taskNotifier = ref.read(taskProvider.notifier);
     final isNested = node.isBundledUnderParent;
+    final scope = KanbanScope.maybeOf(context);
+    final selecting = scope?.isSelecting ?? false;
+    final onSelect = scope?.onSelectedChanged;
     return TaskCard(
       key: ValueKey(task.id),
       task: task,
@@ -92,10 +101,24 @@ class KanbanCard extends ConsumerWidget {
       hideProjectGradient: false,
       isOverdue: isOverdue,
       useTimer: false,
-      leading: Container(),
+      leading: selecting ? null : Container(),
+      selectionMode: selecting,
+      isChecked: selecting ? scope?.isSelected(task.id) : null,
       focusNode: focusNode,
-      onToggle: (_) => taskNotifier.toggleComplete(task),
-      onTap: () => onEdit(task),
+      onToggle: selecting
+          ? (_) => onSelect?.call(task)
+          : (_) => taskNotifier.toggleComplete(task),
+      onTap: () {
+        final isModifierPressed =
+            HardwareKeyboard.instance.isShiftPressed ||
+            HardwareKeyboard.instance.isControlPressed ||
+            HardwareKeyboard.instance.isMetaPressed;
+        if ((isModifierPressed || selecting) && onSelect != null) {
+          onSelect(task);
+        } else {
+          onEdit(task);
+        }
+      },
       onContextMenu: (localPosition, renderBox) => showTaskCardContextMenu(
         context,
         ref,
@@ -103,6 +126,9 @@ class KanbanCard extends ConsumerWidget {
         tasks,
         localPosition,
         renderBox,
+        onSelect: onSelect == null || (scope?.isSelected(task.id) ?? false)
+            ? null
+            : () => onSelect(task),
       ),
     );
   }

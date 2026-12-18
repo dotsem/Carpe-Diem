@@ -1,26 +1,21 @@
+import 'package:carpe_diem/core/reorder/lexorank.dart';
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/settings/domain/settings.dart';
 import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
+import 'package:carpe_diem/features/tasks/domain/reorder/task_reorder_engine.dart';
+import 'package:carpe_diem/features/tasks/domain/reorder/task_reorder_utils.dart';
 import 'package:carpe_diem/features/tasks/domain/task_hierarchy_utils.dart';
 import 'package:carpe_diem/features/tasks/domain/task_sort_utils.dart';
+import 'package:carpe_diem/features/tasks/presentation/providers/subtask_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/item_size_transition_builder.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_column.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-class KanbanScope extends InheritedWidget {
-  const KanbanScope({required super.child, super.key});
-
-  static bool of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<KanbanScope>() != null;
-
-  @override
-  bool updateShouldNotify(KanbanScope oldWidget) => false;
-}
 
 class KanbanBoard extends ConsumerStatefulWidget {
   final List<Task> tasks;
@@ -31,6 +26,11 @@ class KanbanBoard extends ConsumerStatefulWidget {
   final Map<String, FocusNode>? itemFocusNodes;
   final ValueChanged<List<String>>? onOrderedIdsChanged;
   final bool isPlanView;
+  final Set<String> selectedTaskIds;
+  final ValueChanged<Task>? onSelectedChanged;
+
+  /// Moves several tasks at once: task id to new rank, all to one status.
+  final void Function(Map<String, String> ranks, TaskStatus status)? onBulkMove;
 
   const KanbanBoard({
     required this.tasks,
@@ -41,6 +41,9 @@ class KanbanBoard extends ConsumerStatefulWidget {
     this.itemFocusNodes,
     this.onOrderedIdsChanged,
     this.isPlanView = true,
+    this.selectedTaskIds = const {},
+    this.onSelectedChanged,
+    this.onBulkMove,
   });
 
   @override
@@ -57,6 +60,52 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
+  }
+
+  List<Task> _visibleSelection(List<List<Task>> columns) {
+    if (widget.selectedTaskIds.isEmpty) return const [];
+    final allTasks = {
+      for (final t in ref.watch(taskProvider).allTasks) t.id: t,
+    };
+    final collapsed = ref.watch(collapsedSubtasksProvider);
+    return [
+      for (final column in columns)
+        ...TaskHierarchyUtils.buildHierarchy(
+              column,
+              allTasks: allTasks,
+              collapsedParentIds: collapsed,
+            )
+            .whereType<TaskNode>()
+            .map((n) => n.task)
+            .where((t) => widget.selectedTaskIds.contains(t.id)),
+    ];
+  }
+
+  void _dropBlock(
+    List<Task> selection,
+    List<Task> target,
+    Task dragged,
+    TaskStatus status,
+    String? anchor,
+  ) {
+    final movedIds = {for (final t in selection) t.id};
+    final remaining = target.where((t) => !movedIds.contains(t.id)).toList();
+    String? rankAt(List<Task> list, int i) =>
+        TaskReorderEngine.getEffectiveRank(
+          list,
+          i,
+          isPlanView: widget.isPlanView,
+        );
+    final ranks = TaskReorderUtils.blockRanks(
+      existingRanks: [
+        for (var i = 0; i < remaining.length; i++) ?rankAt(remaining, i),
+      ],
+      anchor: anchor ?? rankAt([dragged], 0) ?? LexoRank.defaultRank,
+      count: selection.length,
+    );
+    widget.onBulkMove?.call({
+      for (var i = 0; i < selection.length; i++) selection[i].id: ranks[i],
+    }, status);
   }
 
   @override
@@ -104,7 +153,30 @@ class _KanbanBoardState extends ConsumerState<KanbanBoard> {
       });
     }
 
+    final selection = _visibleSelection([
+      todo,
+      inProgress,
+      if (settings.get(Settings.reviewState)) review,
+      done,
+    ]);
+
     return KanbanScope(
+      selection: selection,
+      onSelectedChanged: widget.onSelectedChanged,
+      onBlockDrop: widget.onBulkMove == null
+          ? null
+          : (dragged, status, anchor) => _dropBlock(
+              selection,
+              switch (status) {
+                TaskStatus.todo => todo,
+                TaskStatus.inProgress => inProgress,
+                TaskStatus.review => review,
+                TaskStatus.done => done,
+              },
+              dragged,
+              status,
+              anchor,
+            ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final isNarrow = constraints.maxWidth < 800;

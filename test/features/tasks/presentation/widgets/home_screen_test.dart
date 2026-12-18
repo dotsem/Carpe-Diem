@@ -4,6 +4,7 @@ import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/screens/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -97,6 +98,76 @@ void main() {
 
         // Verify the loaded scheduled task card
         expect(find.text('Code widget test'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'ctrl-click starts selection with checkboxes and the bulk bar, Esc ends it',
+      (tester) async {
+        tester.view.physicalSize = const Size(1600, 900);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        final today = DateTime.now();
+        when(
+          () => mockTaskRepo.getByDate(
+            any(),
+            prioritizeDeadlines: any(named: 'prioritizeDeadlines'),
+          ),
+        ).thenAnswer(
+          (_) async => [
+            Task(
+              id: 'a',
+              title: 'Task A',
+              createdAt: today,
+              scheduledDate: today,
+            ),
+            Task(
+              id: 'b',
+              title: 'Task B',
+              createdAt: today,
+              scheduledDate: today,
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              taskRepositoryProvider.overrideWithValue(mockTaskRepo),
+              projectRepositoryProvider.overrideWithValue(mockProjectRepo),
+              labelRepositoryProvider.overrideWithValue(mockLabelRepo),
+              historyRepositoryProvider.overrideWithValue(mockHistoryRepo),
+              keyValueRepositoryProvider.overrideWithValue(mockSettingsRepo),
+              tagRepositoryProvider.overrideWithValue(mockTagRepo),
+              tagIconRepositoryProvider.overrideWithValue(mockTagIconRepo),
+              filterModeRepositoryProvider.overrideWithValue(
+                mockFilterModeRepo,
+              ),
+            ],
+            child: const MaterialApp(home: Scaffold(body: HomeScreen())),
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(find.byType(Checkbox), findsNothing);
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.tap(find.text('Task A'));
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Checkbox), findsNWidgets(2));
+        expect(find.text('1 task selected'), findsOneWidget);
+
+        await tester.tap(find.text('Task B'));
+        await tester.pumpAndSettle();
+        expect(find.text('2 tasks selected'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(Checkbox), findsNothing);
+        expect(find.textContaining('selected'), findsNothing);
       },
     );
 

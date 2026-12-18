@@ -18,6 +18,10 @@ class ToggleLayoutIntent extends Intent {
   const ToggleLayoutIntent();
 }
 
+class ClearSelectionIntent extends Intent {
+  const ClearSelectionIntent();
+}
+
 class HomeShortcuts extends ConsumerWidget {
   final Widget child;
   final VoidCallback onPrevDay;
@@ -28,6 +32,7 @@ class HomeShortcuts extends ConsumerWidget {
   final VoidCallback onMoveNext;
   final VoidCallback onMovePrev;
   final VoidCallback onNavigateToToday;
+  final VoidCallback onClearSelection;
 
   const HomeShortcuts({
     required this.child,
@@ -39,6 +44,7 @@ class HomeShortcuts extends ConsumerWidget {
     required this.onMoveNext,
     required this.onMovePrev,
     required this.onNavigateToToday,
+    required this.onClearSelection,
     super.key,
   });
 
@@ -63,6 +69,7 @@ class HomeShortcuts extends ConsumerWidget {
           SingleActivator(AppKeyBindings.arrowRight): NextDayIntent(),
           SingleActivator(AppKeyBindings.arrowDown): MoveNextIntent(),
           SingleActivator(AppKeyBindings.arrowUp): MovePrevIntent(),
+          SingleActivator(AppKeyBindings.escape): ClearSelectionIntent(),
         },
         child: Actions(
           actions: {
@@ -81,6 +88,9 @@ class HomeShortcuts extends ConsumerWidget {
             ),
             NavigateToTodayIntent: NonTypingAction<NavigateToTodayIntent>(
               (_) => onNavigateToToday(),
+            ),
+            ClearSelectionIntent: NonTypingAction<ClearSelectionIntent>(
+              (_) => onClearSelection(),
             ),
           },
           child: child,

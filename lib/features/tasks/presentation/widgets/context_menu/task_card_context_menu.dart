@@ -24,6 +24,7 @@ void showTaskCardContextMenu(
   Offset localPosition,
   RenderBox renderBox, {
   VoidCallback? onAction,
+  VoidCallback? onSelect,
 }) {
   final provider = ref.read(taskProvider.notifier);
   final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
@@ -39,6 +40,14 @@ void showTaskCardContextMenu(
   items.add(const PopupMenuDivider(indent: 12, endIndent: 12));
 
   items.addAll([
+    if (onSelect != null)
+      PopupMenuItem(
+        onTap: onSelect,
+        child: const ContextMenuItemTile(
+          leading: Icon(Icons.check_box_outlined),
+          title: 'Select',
+        ),
+      ),
     if (task.parentId != null)
       PopupMenuItem(
         onTap: () {

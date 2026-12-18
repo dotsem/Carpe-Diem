@@ -16,6 +16,7 @@ import 'package:carpe_diem/features/tasks/presentation/providers/task_provider.d
 import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_card.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_collapsed_column.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_column_header.dart';
+import 'package:carpe_diem/features/tasks/presentation/widgets/kanban/kanban_scope.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_list/task_empty_space_drop_zone.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_item.dart';
 import 'package:carpe_diem/features/tasks/presentation/widgets/task_reorder_scope.dart';
@@ -69,6 +70,10 @@ class _KanbanColumnState extends ConsumerState<KanbanColumn> {
   );
 
   void _updateOrder(Task task, String? order) {
+    final scope = KanbanScope.read(context);
+    if (scope != null && scope.movesBlock(task)) {
+      return scope.onBlockDrop?.call(task, widget.acceptedStatus, order);
+    }
     if (task.status != widget.acceptedStatus) {
       final updated = order ?? task.sortOrder;
       widget.onStatusChange(
