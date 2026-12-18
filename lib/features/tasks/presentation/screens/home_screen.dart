@@ -13,6 +13,7 @@ import 'package:carpe_diem/features/filter/presentation/widgets/filter_bar.dart'
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_layout.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/clock_provider.dart';
+import 'package:carpe_diem/features/tasks/presentation/providers/home_selection_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/selected_date_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_deadline_provider.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_layout_provider.dart';
@@ -131,6 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onShowFilter: () => _showFilterDialog(context),
       onMoveNext: () => _moveFocus(1),
       onMovePrev: () => _moveFocus(-1),
+      onClearSelection: () => ref.read(homeSelectionProvider.notifier).clear(),
       onNavigateToToday: () {
         ref.read(selectedDateProvider.notifier).select(_today);
         ref.read(taskProvider.notifier).loadTasksForDate(_today);
@@ -199,6 +201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             Expanded(
               child: HomePlannerPane(
                 itemFocusNodes: _itemFocusNodes,
+                orderedIds: _orderedItemIds,
                 onOrderedIdsChanged: (ids) {
                   _orderedItemIds.clear();
                   _orderedItemIds.addAll(ids);
