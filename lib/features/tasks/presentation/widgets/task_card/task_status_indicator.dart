@@ -1,4 +1,6 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
+import 'package:carpe_diem/features/settings/domain/settings.dart';
+import 'package:carpe_diem/features/settings/presentation/providers/settings_provider.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/presentation/providers/task_timer_provider.dart';
 import 'package:flutter/material.dart';
@@ -37,10 +39,18 @@ class TaskStatusIndicator extends ConsumerWidget {
 
     final timerNotifier = ref.read(taskTimerProvider.notifier);
     final isPending = timerNotifier.isTaskPending(task.id);
+    final reviewEnabled = ref.watch(
+      settingsProvider.select((s) => s.get(Settings.reviewState)),
+    );
 
     if (task.status.isInProgress) {
+      final message = reviewEnabled
+          ? 'Review task'
+          : isPending
+          ? 'Cancel completion'
+          : 'Complete task';
       return Tooltip(
-        message: isPending ? 'Cancel completion' : 'Complete task',
+        message: message,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
