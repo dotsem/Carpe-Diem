@@ -207,6 +207,11 @@ final homeShortcutEntries = [
     description: 'Toggle filter bypass',
     category: 'Today View',
   ),
+  const ShortcutEntry(
+    key: 'Esc',
+    description: 'Clear selection',
+    category: 'Today View',
+  ),
 ];
 
 final taskCardShortcutEntries = [

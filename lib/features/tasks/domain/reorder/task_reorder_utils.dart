@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/reorder/lexorank.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_hierarchy_node.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_position_info.dart';
@@ -117,5 +118,30 @@ class TaskReorderUtils {
       settings: settings,
       isPlanView: isPlanView,
     );
+  }
+
+  /// Ranks for [count] tasks landing as one ordered block in the gap of
+  /// [existingRanks] that holds [anchor]. [existingRanks] must exclude the
+  /// moved tasks.
+  static List<String> blockRanks({
+    required List<String> existingRanks,
+    required String anchor,
+    required int count,
+  }) {
+    String? prev;
+    String? next;
+    for (final rank in existingRanks) {
+      if (rank.compareTo(anchor) <= 0) {
+        if (prev == null || rank.compareTo(prev) > 0) prev = rank;
+      } else if (next == null || rank.compareTo(next) < 0) {
+        next = rank;
+      }
+    }
+    final ranks = <String>[];
+    for (var i = 0; i < count; i++) {
+      prev = LexoRank.generateBetween(prev, next);
+      ranks.add(prev);
+    }
+    return ranks;
   }
 }
