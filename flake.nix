@@ -19,9 +19,11 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShellNoCC {
           packages = [
-            pkgs.flutter350
+            pkgs.flutter347
             pkgs.just
             pkgs.lefthook
+            # why: macOS openrsync ignores --chmod, so flutter < 3.50 copies FlutterMacOS read-only and lipo fails
+            pkgs.rsync
           ];
         };
       });
