@@ -46,3 +46,6 @@ app.*.map.json
 /android/app/release
 
 prompt.md
+# Nix / direnv
+.direnv/
+result

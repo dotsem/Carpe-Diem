@@ -58,7 +58,7 @@ flowchart TD
 
 ### Prerequisites
 
-- Latest stable Flutter SDK
+- Flutter 3.50.1, or run `nix develop` (or direnv) to get the pinned SDK from `flake.nix`
 - Platform C++ build toolchains for your target platform
 
 ### Run Locally

@@ -24,7 +24,8 @@ class DatabaseHelper {
   }
 
   static Future<void> initialize() async {
-    if (Platform.isLinux || Platform.isWindows || Platform.isMacOS) {
+    // why: sqflite is native on macOS; overriding the global factory there triggers its warning
+    if (Platform.isLinux || Platform.isWindows) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
