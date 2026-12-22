@@ -122,6 +122,14 @@ class TaskListKeyboardShortcuts extends StatelessWidget {
             SingleActivator(TodayKeys.keyboardKey, control: true, shift: true),
             PlanTaskTomorrowIntent(),
           ),
+          const MapEntry(
+            SingleActivator(TodayKeys.keyboardKey, meta: true),
+            PlanTaskIntent(),
+          ),
+          const MapEntry(
+            SingleActivator(TodayKeys.keyboardKey, meta: true, shift: true),
+            PlanTaskTomorrowIntent(),
+          ),
         ],
       ]),
       child: Actions(

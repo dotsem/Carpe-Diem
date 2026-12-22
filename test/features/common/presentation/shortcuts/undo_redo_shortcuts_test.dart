@@ -98,6 +98,33 @@ void main() {
       },
     );
 
+    testWidgets('Cmd+Z should trigger undo and Cmd+Y should trigger redo', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestWidget(
+          const Focus(autofocus: true, child: SizedBox(width: 10, height: 10)),
+        ),
+      );
+      await tester.pump();
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyZ);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+
+      expect(mockUndoRedoNotifier.undoCalled, isTrue);
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyY);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyY);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      await tester.pump();
+
+      expect(mockUndoRedoNotifier.redoCalled, isTrue);
+    });
+
     testWidgets('Ctrl+Z and Ctrl+Y should be ignored when typing in TextField', (
       tester,
     ) async {

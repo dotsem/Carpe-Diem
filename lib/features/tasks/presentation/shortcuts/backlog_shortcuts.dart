@@ -68,6 +68,9 @@ class BacklogShortcuts extends ConsumerWidget {
               PlanTaskIntent(),
           SingleActivator(TodayKeys.keyboardKey, control: true, shift: true):
               PlanTaskTomorrowIntent(),
+          SingleActivator(TodayKeys.keyboardKey, meta: true): PlanTaskIntent(),
+          SingleActivator(TodayKeys.keyboardKey, meta: true, shift: true):
+              PlanTaskTomorrowIntent(),
           SingleActivator(AppKeyBindings.arrowDown): MoveNextIntent(),
           SingleActivator(AppKeyBindings.arrowUp): MovePrevIntent(),
         },
