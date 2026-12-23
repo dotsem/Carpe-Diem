@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:carpe_diem/core/constants/app_constants.dart';
 import 'package:carpe_diem/features/common/data/database/constants/db_constants.dart';
+import 'package:carpe_diem/features/common/data/database/legacy_db_relocation.dart';
 import 'package:carpe_diem/features/common/data/database/migration.dart';
 import 'package:carpe_diem/features/common/data/database/migration_registrar.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +40,14 @@ class DatabaseHelper {
       // why: path_provider's application directory requires a platform host;
       // repository tests pass an explicit in-memory path.
       // coverage:ignore-start
-      final dir = await getApplicationDocumentsDirectory();
-      path = join(dir.path, AppConstants.dbName);
+      final supportDir = await getApplicationSupportDirectory();
+      path = join(supportDir.path, AppConstants.dbName);
+      final documentsDir = await getApplicationDocumentsDirectory();
+      // TODO: remove once going in v1.0.0
+      await relocateLegacyDatabase(
+        from: join(documentsDir.path, AppConstants.dbName),
+        to: path,
+      );
       // coverage:ignore-end
     }
 
