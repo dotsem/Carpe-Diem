@@ -1,5 +1,6 @@
 import 'package:carpe_diem/core/theme/app_theme.dart';
 import 'package:carpe_diem/features/common/presentation/shell/right_sidebar/right_sidebar_provider.dart';
+import 'package:carpe_diem/features/common/presentation/shortcuts/shortcut_keys.dart';
 import 'package:dotmaterial/dotmaterial.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +70,7 @@ class _CreateAndAddMoreButton extends StatelessWidget {
       spacing: 2,
       children: [
         Tooltip(
-          message: 'Create Task (Ctrl+Enter)',
+          message: 'Create Task ($modKey+Enter)',
           child: SplitButtonHalf(
             side: SplitSide.leading,
             onPressed: onCreate,
@@ -79,7 +80,7 @@ class _CreateAndAddMoreButton extends StatelessWidget {
           ),
         ),
         Tooltip(
-          message: 'Create & add another (Ctrl+Shift+Enter)',
+          message: 'Create & add another ($modKey+Shift+Enter)',
           child: SplitButtonHalf(
             side: SplitSide.trailing,
             onPressed: onAddMore,

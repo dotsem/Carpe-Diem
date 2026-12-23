@@ -31,7 +31,7 @@ class SchedulingSection extends StatelessWidget {
         SectionItem(
           icon: Icons.calendar_today_outlined,
           title: 'Schedule',
-          shortcut: 'Ctrl + ${ScheduleKeys.upper}',
+          shortcut: '$modKey + ${ScheduleKeys.upper}',
           child: DatePickerButton(
             label: 'Scheduled',
             controller: scheduleController,
@@ -42,7 +42,7 @@ class SchedulingSection extends StatelessWidget {
           beside: SectionItem(
             icon: Icons.flag_outlined,
             title: 'Deadline',
-            shortcut: 'Ctrl + ${DeadlineKeys.upper}',
+            shortcut: '$modKey + ${DeadlineKeys.upper}',
             child: DatePickerButton(
               label: 'Deadline',
               icon: Icons.flag_outlined,

@@ -38,7 +38,7 @@ class ProjectsAndBlockersSection extends StatelessWidget {
         SectionItem(
           icon: Icons.folder,
           title: 'Projects',
-          shortcut: 'Ctrl + ${ProjectsKeys.upper}',
+          shortcut: '$modKey + ${ProjectsKeys.upper}',
           child: ProjectPicker(
             borderless: true,
             onChanged: onChangedProject,
@@ -50,7 +50,7 @@ class ProjectsAndBlockersSection extends StatelessWidget {
         SectionItem(
           icon: Icons.block,
           title: 'Blockers',
-          shortcut: 'Ctrl + ${BlockersKeys.upper}',
+          shortcut: '$modKey + ${BlockersKeys.upper}',
           child: BlockerPicker(
             borderless: true,
             availableTasks: availableTasks,

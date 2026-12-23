@@ -68,12 +68,12 @@ class _AddSubtaskButtonState extends ConsumerState<AddSubtaskButton> {
             ref,
           ),
           icon: const Icon(Icons.add, size: 16),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 8,
             children: [
-              Text('Add Subtask'),
-              ShortcutHintBadge(label: 'Ctrl + ${SubtaskKeys.upper}'),
+              const Text('Add Subtask'),
+              ShortcutHintBadge(label: '$modKey + ${SubtaskKeys.upper}'),
             ],
           ),
         ),

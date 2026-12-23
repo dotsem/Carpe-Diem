@@ -136,7 +136,7 @@ class _ProjectFormPanelState extends ConsumerState<ProjectFormPanel> {
               items: [
                 SectionItem(
                   icon: Icons.warning_amber_rounded,
-                  shortcut: 'Ctrl + 1..2',
+                  shortcut: '$modKey + 1..2',
                   title: 'Urgency',
                   child: UrgencySelector(
                     selected: _isUrgent,
@@ -157,7 +157,7 @@ class _ProjectFormPanelState extends ConsumerState<ProjectFormPanel> {
             const SizedBox(height: 12),
             SectionCard.single(
               icon: Icons.label_outlined,
-              shortcut: 'Ctrl + ${LabelsKeys.upper}',
+              shortcut: '$modKey + ${LabelsKeys.upper}',
               title: 'Labels',
               child: LabelPicker(
                 menuController: _labelMenuController,

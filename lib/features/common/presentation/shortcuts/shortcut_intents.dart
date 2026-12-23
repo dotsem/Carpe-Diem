@@ -113,7 +113,7 @@ class ShortcutEntry {
   });
 }
 
-final globalShortcutEntries = [
+List<ShortcutEntry> get globalShortcutEntries => [
   const ShortcutEntry(
     key: TodayKeys.upper,
     description: 'Go to Today',
@@ -149,8 +149,8 @@ final globalShortcutEntries = [
     description: 'Toggle shortcut help',
     category: 'Global',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + K',
+  ShortcutEntry(
+    key: '$modKey + K',
     description: 'Open Command Palette',
     category: 'Global',
   ),
@@ -159,24 +159,19 @@ final globalShortcutEntries = [
     description: 'Switch filter mode',
     category: 'Global',
   ),
-  const ShortcutEntry(
-    key: 'Alt',
-    description: 'Hold to show hints',
-    category: 'Global',
-  ),
-  const ShortcutEntry(
-    key: 'Ctrl + ${UndoKeys.char}',
+  ShortcutEntry(
+    key: '$modKey + ${UndoKeys.char}',
     description: 'Undo',
     category: 'Global',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + ${RedoKeys.char}',
+  ShortcutEntry(
+    key: '$modKey + ${RedoKeys.char}',
     description: 'Redo',
     category: 'Global',
   ),
 ];
 
-final homeShortcutEntries = [
+List<ShortcutEntry> get homeShortcutEntries => [
   const ShortcutEntry(
     key: '${LeftKeys.char} / ${RightKeys.char}',
     description: 'Prev / Next day',
@@ -214,7 +209,7 @@ final homeShortcutEntries = [
   ),
 ];
 
-final taskCardShortcutEntries = [
+List<ShortcutEntry> get taskCardShortcutEntries => [
   const ShortcutEntry(
     key: 'Space',
     description: 'Toggle completion',
@@ -235,19 +230,19 @@ final taskCardShortcutEntries = [
     description: 'Delete task',
     category: 'Focused Task',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + ${TodayKeys.upper}',
     description: 'Plan for today, plans all selected tasks',
     category: 'Focused Task',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Shift + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + Shift + ${TodayKeys.upper}',
     description: 'Plan for tomorrow, plans all selected tasks',
     category: 'Focused Task',
   ),
 ];
 
-final projectShortcutEntries = [
+List<ShortcutEntry> get projectShortcutEntries => [
   const ShortcutEntry(
     key:
         '${LeftKeys.char} / ${DownKeys.char} / ${UpKeys.char} / ${RightKeys.char}',
@@ -271,54 +266,54 @@ final projectShortcutEntries = [
   ),
 ];
 
-final taskDialogShortcutEntries = [
-  const ShortcutEntry(
-    key: 'Ctrl + 1..4',
+List<ShortcutEntry> get taskDialogShortcutEntries => [
+  ShortcutEntry(
+    key: '$modKey + 1..4',
     description: 'Set Placement / Urgency',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + P',
+  ShortcutEntry(
+    key: '$modKey + P',
     description: 'Open project menu',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + B',
+  ShortcutEntry(
+    key: '$modKey + B',
     description: 'Open blockers menu',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + L',
+  ShortcutEntry(
+    key: '$modKey + L',
     description: 'Open labels menu',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + T',
+  ShortcutEntry(
+    key: '$modKey + T',
     description: 'Open tags menu',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + S',
+  ShortcutEntry(
+    key: '$modKey + S',
     description: 'Pick scheduled date',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + D',
+  ShortcutEntry(
+    key: '$modKey + D',
     description: 'Pick deadline',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + N',
+  ShortcutEntry(
+    key: '$modKey + N',
     description: 'Add subtask',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Enter',
+  ShortcutEntry(
+    key: '$modKey + Enter',
     description: 'Save changes',
     category: 'Task Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Shift + Enter',
+  ShortcutEntry(
+    key: '$modKey + Shift + Enter',
     description: 'Save and create another',
     category: 'Task Editor',
   ),
@@ -329,19 +324,19 @@ final taskDialogShortcutEntries = [
   ),
 ];
 
-final projectDialogShortcutEntries = [
-  const ShortcutEntry(
-    key: 'Ctrl + 1..2',
+List<ShortcutEntry> get projectDialogShortcutEntries => [
+  ShortcutEntry(
+    key: '$modKey + 1..2',
     description: 'Urgency',
     category: 'Project Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + L',
+  ShortcutEntry(
+    key: '$modKey + L',
     description: 'Open labels menu',
     category: 'Project Editor',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Enter',
+  ShortcutEntry(
+    key: '$modKey + Enter',
     description: 'Save changes',
     category: 'Project Editor',
   ),
@@ -352,7 +347,7 @@ final projectDialogShortcutEntries = [
   ),
 ];
 
-final backlogShortcutEntries = [
+List<ShortcutEntry> get backlogShortcutEntries => [
   const ShortcutEntry(
     key: '${LeftKeys.char} / ${RightKeys.char}',
     description: 'Switch tab / domain',
@@ -368,8 +363,8 @@ final backlogShortcutEntries = [
     description: 'Add new task',
     category: 'Backlog',
   ),
-  const ShortcutEntry(
-    key: '${SearchKeys.char} / Ctrl + F',
+  ShortcutEntry(
+    key: '${SearchKeys.char} / $modKey + F',
     description: 'Open search',
     category: 'Backlog',
   ),
@@ -383,19 +378,19 @@ final backlogShortcutEntries = [
     description: 'Toggle filter bypass',
     category: 'Backlog',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + ${TodayKeys.upper}',
     description: 'Plan for today, plans all selected tasks',
     category: 'Focused Task',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Shift + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + Shift + ${TodayKeys.upper}',
     description: 'Plan for tomorrow, plans all selected tasks',
     category: 'Focused Task',
   ),
 ];
 
-final projectDetailShortcutEntries = [
+List<ShortcutEntry> get projectDetailShortcutEntries => [
   const ShortcutEntry(
     key: '${DownKeys.char} / ${UpKeys.char}',
     description: 'Focus next / prev',
@@ -406,8 +401,8 @@ final projectDetailShortcutEntries = [
     description: 'Add new task',
     category: 'Project Detail',
   ),
-  const ShortcutEntry(
-    key: '${SearchKeys.char} / Ctrl + F',
+  ShortcutEntry(
+    key: '${SearchKeys.char} / $modKey + F',
     description: 'Open search',
     category: 'Project Detail',
   ),
@@ -421,13 +416,13 @@ final projectDetailShortcutEntries = [
     description: 'Toggle filter bypass',
     category: 'Project Detail',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + ${TodayKeys.upper}',
     description: 'Plan for today, plans all selected tasks',
     category: 'Focused Task',
   ),
-  const ShortcutEntry(
-    key: 'Ctrl + Shift + ${TodayKeys.upper}',
+  ShortcutEntry(
+    key: '$modKey + Shift + ${TodayKeys.upper}',
     description: 'Plan for tomorrow, plans all selected tasks',
     category: 'Focused Task',
   ),

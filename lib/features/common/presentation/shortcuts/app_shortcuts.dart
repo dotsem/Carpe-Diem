@@ -90,7 +90,6 @@ class GlobalShortcuts extends ConsumerStatefulWidget {
 class GlobalShortcutsState extends ConsumerState<GlobalShortcuts> {
   final _overlayKey = GlobalKey<ShortcutsHelpOverlayState>();
   bool _helpVisible = false;
-  bool _isAltPressed = false;
   final Map<Object, List<ShortcutEntry>> _contextualShortcuts = {};
 
   void register(Object key, List<ShortcutEntry> shortcuts) {
@@ -117,146 +116,128 @@ class GlobalShortcutsState extends ConsumerState<GlobalShortcuts> {
   }
 
   void _updateOverlay() {
-    if (_helpVisible || _isAltPressed) {
+    if (_helpVisible) {
       _overlayKey.currentState?.show();
     } else {
       _overlayKey.currentState?.hide();
     }
   }
 
-  void _handleKeyEvent(KeyEvent event) {
-    final isAlt =
-        event.logicalKey == LogicalKeyboardKey.altLeft ||
-        event.logicalKey == LogicalKeyboardKey.altRight;
-
-    if (isAlt) {
-      if (event is KeyDownEvent && !_isAltPressed) {
-        setState(() => _isAltPressed = true);
-        _updateOverlay();
-      } else if (event is KeyUpEvent && _isAltPressed) {
-        setState(() => _isAltPressed = false);
-        _updateOverlay();
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return KeyboardListener(
-      focusNode: FocusNode(skipTraversal: true),
-      onKeyEvent: _handleKeyEvent,
-      child: Shortcuts(
-        shortcuts: const {
-          CharacterActivator(TodayKeys.upper): NavigateToTodayIntent(),
-          CharacterActivator(BacklogKeys.upper): NavigateToBacklogIntent(),
-          CharacterActivator(ProjectsKeys.upper): NavigateToProjectsIntent(),
-          CharacterActivator(HistoryKeys.upper): NavigateToHistoryIntent(),
-          CharacterActivator(TodayKeys.char): NavigateToTodayIntent(),
-          CharacterActivator(BacklogKeys.char): NavigateToBacklogIntent(),
-          CharacterActivator(ProjectsKeys.char): NavigateToProjectsIntent(),
-          CharacterActivator(HistoryKeys.char): NavigateToHistoryIntent(),
-          CharacterActivator(HelpKeys.char): ToggleHelpIntent(),
-          CharacterActivator(ModeKeys.char): SwitchModeIntent(),
-          CharacterActivator(ModeKeys.upper): SwitchModeIntent(),
-          CharacterActivator(FilterKeys.upper): ToggleFilterBypassIntent(),
-          SingleActivator(AppKeyBindings.escape): CloseHelpIntent(),
-          CharacterActivator(DownKeys.char): MoveNextIntent(),
-          CharacterActivator(UpKeys.char): MovePrevIntent(),
-          CharacterActivator(DownKeys.upper): MoveNextIntent(),
-          CharacterActivator(UpKeys.upper): MovePrevIntent(),
-          SingleActivator(AppKeyBindings.arrowDown): MoveNextIntent(),
-          SingleActivator(AppKeyBindings.arrowUp): MovePrevIntent(),
+    return Shortcuts(
+      shortcuts: const {
+        CharacterActivator(TodayKeys.upper): NavigateToTodayIntent(),
+        CharacterActivator(BacklogKeys.upper): NavigateToBacklogIntent(),
+        CharacterActivator(ProjectsKeys.upper): NavigateToProjectsIntent(),
+        CharacterActivator(HistoryKeys.upper): NavigateToHistoryIntent(),
+        CharacterActivator(TodayKeys.char): NavigateToTodayIntent(),
+        CharacterActivator(BacklogKeys.char): NavigateToBacklogIntent(),
+        CharacterActivator(ProjectsKeys.char): NavigateToProjectsIntent(),
+        CharacterActivator(HistoryKeys.char): NavigateToHistoryIntent(),
+        CharacterActivator(HelpKeys.char): ToggleHelpIntent(),
+        CharacterActivator(ModeKeys.char): SwitchModeIntent(),
+        CharacterActivator(ModeKeys.upper): SwitchModeIntent(),
+        CharacterActivator(FilterKeys.upper): ToggleFilterBypassIntent(),
+        SingleActivator(AppKeyBindings.escape): CloseHelpIntent(),
+        CharacterActivator(DownKeys.char): MoveNextIntent(),
+        CharacterActivator(UpKeys.char): MovePrevIntent(),
+        CharacterActivator(DownKeys.upper): MoveNextIntent(),
+        CharacterActivator(UpKeys.upper): MovePrevIntent(),
+        SingleActivator(AppKeyBindings.arrowDown): MoveNextIntent(),
+        SingleActivator(AppKeyBindings.arrowUp): MovePrevIntent(),
 
-          CharacterActivator(UndoKeys.char, control: true): UndoIntent(),
-          CharacterActivator(RedoKeys.char, control: true): RedoIntent(),
+        CharacterActivator(UndoKeys.char, control: true): UndoIntent(),
+        CharacterActivator(RedoKeys.char, control: true): RedoIntent(),
+        CharacterActivator(UndoKeys.char, meta: true): UndoIntent(),
+        CharacterActivator(RedoKeys.char, meta: true): RedoIntent(),
 
-          // TODO: may remove ctrl+k
-          SingleActivator(LogicalKeyboardKey.keyK, control: true):
-              OpenCommandPaletteIntent(),
-          SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-              OpenCommandPaletteIntent(),
-          SingleActivator(LogicalKeyboardKey.keyP, control: true):
-              OpenCommandPaletteIntent(),
-          SingleActivator(LogicalKeyboardKey.keyP, meta: true):
-              OpenCommandPaletteIntent(),
+        // TODO: may remove ctrl+k
+        SingleActivator(LogicalKeyboardKey.keyK, control: true):
+            OpenCommandPaletteIntent(),
+        SingleActivator(LogicalKeyboardKey.keyK, meta: true):
+            OpenCommandPaletteIntent(),
+        SingleActivator(LogicalKeyboardKey.keyP, control: true):
+            OpenCommandPaletteIntent(),
+        SingleActivator(LogicalKeyboardKey.keyP, meta: true):
+            OpenCommandPaletteIntent(),
+      },
+      child: Actions(
+        actions: {
+          OpenCommandPaletteIntent: NonTypingAction<OpenCommandPaletteIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: OpenCommandPalette');
+            CommandPalette.show();
+          }),
+          SwitchModeIntent: NonTypingAction<SwitchModeIntent>((intent) {
+            debugPrint('Shortcut: SwitchMode');
+            ModeSelectionDialog.show();
+          }),
+          MoveNextIntent: NonTypingAction<MoveNextIntent>((intent) {
+            debugPrint('Shortcut: MoveNext');
+            FocusManager.instance.primaryFocus?.focusInDirection(
+              TraversalDirection.down,
+            );
+          }),
+          MovePrevIntent: NonTypingAction<MovePrevIntent>((intent) {
+            debugPrint('Shortcut: MovePrev');
+            FocusManager.instance.primaryFocus?.focusInDirection(
+              TraversalDirection.up,
+            );
+          }),
+          NavigateToTodayIntent: NonTypingAction<NavigateToTodayIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: NavigateToToday');
+            appRouter.go('/');
+          }),
+          NavigateToBacklogIntent: NonTypingAction<NavigateToBacklogIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: NavigateToBacklog');
+            appRouter.go('/tasks');
+          }),
+          NavigateToProjectsIntent: NonTypingAction<NavigateToProjectsIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: NavigateToProjects');
+            appRouter.go('/projects');
+          }),
+          NavigateToHistoryIntent: NonTypingAction<NavigateToHistoryIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: NavigateToHistory');
+            appRouter.go('/history');
+          }),
+          ToggleHelpIntent: NonTypingAction<ToggleHelpIntent>((intent) {
+            debugPrint('Shortcut: ToggleHelp');
+            toggleHelp();
+          }),
+          CloseHelpIntent: _CloseHelpAction(this),
+          ToggleFilterBypassIntent: NonTypingAction<ToggleFilterBypassIntent>((
+            intent,
+          ) {
+            debugPrint('Shortcut: ToggleFilterBypass');
+            ref.read(filterProvider.notifier).toggleBypass();
+          }),
+          UndoIntent: NonTypingAction<UndoIntent>((intent) {
+            debugPrint('Shortcut: Undo');
+            ref.read(undoRedoProvider.notifier).undo();
+          }),
+          RedoIntent: NonTypingAction<RedoIntent>((intent) {
+            debugPrint('Shortcut: Redo');
+            ref.read(undoRedoProvider.notifier).redo();
+          }),
         },
-        child: Actions(
-          actions: {
-            OpenCommandPaletteIntent: NonTypingAction<OpenCommandPaletteIntent>(
-              (intent) {
-                debugPrint('Shortcut: OpenCommandPalette');
-                CommandPalette.show();
-              },
-            ),
-            SwitchModeIntent: NonTypingAction<SwitchModeIntent>((intent) {
-              debugPrint('Shortcut: SwitchMode');
-              ModeSelectionDialog.show();
-            }),
-            MoveNextIntent: NonTypingAction<MoveNextIntent>((intent) {
-              debugPrint('Shortcut: MoveNext');
-              FocusManager.instance.primaryFocus?.focusInDirection(
-                TraversalDirection.down,
-              );
-            }),
-            MovePrevIntent: NonTypingAction<MovePrevIntent>((intent) {
-              debugPrint('Shortcut: MovePrev');
-              FocusManager.instance.primaryFocus?.focusInDirection(
-                TraversalDirection.up,
-              );
-            }),
-            NavigateToTodayIntent: NonTypingAction<NavigateToTodayIntent>((
-              intent,
-            ) {
-              debugPrint('Shortcut: NavigateToToday');
-              appRouter.go('/');
-            }),
-            NavigateToBacklogIntent: NonTypingAction<NavigateToBacklogIntent>((
-              intent,
-            ) {
-              debugPrint('Shortcut: NavigateToBacklog');
-              appRouter.go('/tasks');
-            }),
-            NavigateToProjectsIntent: NonTypingAction<NavigateToProjectsIntent>(
-              (intent) {
-                debugPrint('Shortcut: NavigateToProjects');
-                appRouter.go('/projects');
-              },
-            ),
-            NavigateToHistoryIntent: NonTypingAction<NavigateToHistoryIntent>((
-              intent,
-            ) {
-              debugPrint('Shortcut: NavigateToHistory');
-              appRouter.go('/history');
-            }),
-            ToggleHelpIntent: NonTypingAction<ToggleHelpIntent>((intent) {
-              debugPrint('Shortcut: ToggleHelp');
-              toggleHelp();
-            }),
-            CloseHelpIntent: _CloseHelpAction(this),
-            ToggleFilterBypassIntent: NonTypingAction<ToggleFilterBypassIntent>(
-              (intent) {
-                debugPrint('Shortcut: ToggleFilterBypass');
-                ref.read(filterProvider.notifier).toggleBypass();
-              },
-            ),
-            UndoIntent: NonTypingAction<UndoIntent>((intent) {
-              debugPrint('Shortcut: Undo');
-              ref.read(undoRedoProvider.notifier).undo();
-            }),
-            RedoIntent: NonTypingAction<RedoIntent>((intent) {
-              debugPrint('Shortcut: Redo');
-              ref.read(undoRedoProvider.notifier).redo();
-            }),
-          },
-          child: Focus(
-            autofocus: true,
-            debugLabel: 'GlobalShortcutsFocus',
-            child: Stack(
-              children: [
-                widget.child,
-                ShortcutsHelpOverlay(key: _overlayKey),
-              ],
-            ),
+        child: Focus(
+          autofocus: true,
+          debugLabel: 'GlobalShortcutsFocus',
+          child: Stack(
+            children: [
+              widget.child,
+              ShortcutsHelpOverlay(key: _overlayKey),
+            ],
           ),
         ),
       ),

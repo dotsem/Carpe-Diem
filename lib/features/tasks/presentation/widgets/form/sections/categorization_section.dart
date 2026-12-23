@@ -32,7 +32,7 @@ class CategorizationSection extends StatelessWidget {
         SectionItem(
           icon: Icons.label_outlined,
           title: 'Labels',
-          shortcut: 'Ctrl + ${LabelsKeys.upper}',
+          shortcut: '$modKey + ${LabelsKeys.upper}',
           child: LabelPicker(
             selectedLabelIds: selectedLabelIds,
             inheritedLabelIds: inheritedLabelIds,
@@ -44,7 +44,7 @@ class CategorizationSection extends StatelessWidget {
         SectionItem(
           icon: Icons.tag,
           title: 'Tags',
-          shortcut: 'Ctrl + ${TagsKeys.upper}',
+          shortcut: '$modKey + ${TagsKeys.upper}',
           child: TagPicker(
             selectedTagIds: selectedTagIds,
             onSelected: onTagsSelected,

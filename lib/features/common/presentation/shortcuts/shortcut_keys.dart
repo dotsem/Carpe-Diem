@@ -1,6 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 export 'package:dotmaterial/dotmaterial.dart' show isControlOrMetaPressed;
+
+/// Label of the primary shortcut modifier: `⌘` on macOS, `Ctrl` elsewhere.
+///
+/// Every Ctrl shortcut is also bound to Cmd, so labels only change per platform.
+String get modKey =>
+    defaultTargetPlatform == TargetPlatform.macOS ? '⌘' : 'Ctrl';
 
 // Navigation Screens
 abstract class TodayKeys {
