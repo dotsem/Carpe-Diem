@@ -32,6 +32,10 @@ class DatabaseHelper {
     }
   }
 
+  /// The folder that holds the app's database file.
+  static Future<Directory> databaseDirectory() =>
+      getApplicationSupportDirectory(); // coverage:ignore-line
+
   Future<Database> _initDB() async {
     final String path;
     if (dbPath.isNotEmpty) {
@@ -40,7 +44,7 @@ class DatabaseHelper {
       // why: path_provider's application directory requires a platform host;
       // repository tests pass an explicit in-memory path.
       // coverage:ignore-start
-      final supportDir = await getApplicationSupportDirectory();
+      final supportDir = await databaseDirectory();
       path = join(supportDir.path, AppConstants.dbName);
       final documentsDir = await getApplicationDocumentsDirectory();
       // TODO: remove once going in v1.0.0
