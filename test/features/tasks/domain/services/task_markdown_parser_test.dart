@@ -46,6 +46,13 @@ void main() {
       expect(tasks[0].status, equals(TaskStatus.todo));
     });
 
+    test('parses an uppercase checkbox as a completed task', () {
+      final task = TaskMarkdownParser.parseMarkdown('- [X] Read a book').single;
+
+      expect(task.status, equals(TaskStatus.done));
+      expect(task.title, equals('Read a book'));
+    });
+
     test('should ignore empty or whitespace-only list items', () {
       const markdown = '- \n- [ ]\n- [ ] \n- [x]   \n- Valid task';
       final tasks = TaskMarkdownParser.parseMarkdown(markdown);
