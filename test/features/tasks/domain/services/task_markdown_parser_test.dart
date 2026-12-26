@@ -37,6 +37,15 @@ void main() {
       expect(tasks[1].status, equals(TaskStatus.todo));
     });
 
+    test('only checked tasks share creation and completion timestamps', () {
+      const markdown = '- [x] Done\n- [ ] Unchecked\n- Plain bullet';
+      final tasks = TaskMarkdownParser.parseMarkdown(markdown);
+
+      expect(tasks[0].completedAt, equals(tasks[0].createdAt));
+      expect(tasks[1].completedAt, isNull);
+      expect(tasks[2].completedAt, isNull);
+    });
+
     test('should ignore empty lines and non-list items', () {
       const markdown = 'Some header\n\n- [ ] Real task\nSome footer';
       final tasks = TaskMarkdownParser.parseMarkdown(markdown);
