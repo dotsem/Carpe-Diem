@@ -72,6 +72,7 @@ flutter run
 
 ```bash
 flutter test
+just test-changed # only the tests affected by your branch and uncommitted changes
 flutter analyze
 ```
 

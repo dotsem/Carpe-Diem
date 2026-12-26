@@ -120,3 +120,4 @@ Run the following commands to ensure absolute compliance before finalizing code:
 | **Generate** | `dart run build_runner build -d` |
 | **Lint / Analyze** | `flutter analyze` |
 | **Test Run** | `flutter test` |
+| **Test Affected** | `just test-changed` |
