@@ -142,16 +142,14 @@ class _ProjectDetailScreenState extends ConsumerState<ProjectDetailScreen> {
     }
   }
 
-  void _onOrderedIdsChanged(List<String> ids) {
-    _orderedItemIds.clear();
-    _orderedItemIds.addAll(ids);
-    final next = SearchNavigationUtils.syncHighlight(
-      isSearching: _search.focus.hasFocus,
-      orderedIds: ids,
-      current: _highlightedTaskId,
-    );
-    if (next != _highlightedTaskId) setState(() => _highlightedTaskId = next);
-  }
+  void _onOrderedIdsChanged(List<String> ids) =>
+      SearchNavigationUtils.updateOrderedIds(
+        orderedIds: _orderedItemIds,
+        newIds: ids,
+        isSearching: _search.focus.hasFocus,
+        currentHighlightId: _highlightedTaskId,
+        onHighlightChanged: (id) => setState(() => _highlightedTaskId = id),
+      );
 
   void _onSelectedChanged(Task task) => setState(() {
     final isShift = HardwareKeyboard.instance.isShiftPressed;

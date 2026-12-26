@@ -15,6 +15,25 @@ class SearchNavigationUtils {
     return orderedIds.contains(current) ? current : orderedIds.first;
   }
 
+  /// Updates the stored order without triggering a rebuild unless the highlight changes.
+  static void updateOrderedIds({
+    required List<String> orderedIds,
+    required List<String> newIds,
+    required bool isSearching,
+    required String? currentHighlightId,
+    required ValueChanged<String?> onHighlightChanged,
+  }) {
+    orderedIds
+      ..clear()
+      ..addAll(newIds);
+    final next = syncHighlight(
+      isSearching: isSearching,
+      orderedIds: newIds,
+      current: currentHighlightId,
+    );
+    if (next != currentHighlightId) onHighlightChanged(next);
+  }
+
   static KeyEventResult handleSearchKeyEvent({
     required KeyEvent event,
     required List<String> orderedIds,
