@@ -12,7 +12,7 @@ on:
 
 jobs:
   cd:
-    uses: dotactions/flutter/.github/workflows/cd.yml@916821837c89b9ae939b8aad540ac4dd122b0c88
+    uses: dotactions/flutter/.github/workflows/cd.yml@916821837c89b9ae939b8aad540ac4dd122b0c88 # v0.5.0
     permissions:
       contents: write
     with:
