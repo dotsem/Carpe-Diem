@@ -1,8 +1,8 @@
 import 'dart:io';
+import 'dart:math';
 
 const sqliteDir = 'lib/features/common/data/database';
 const migrationsDir = '$sqliteDir/migrations';
-const dbVersionPath = '$sqliteDir/constants/db_constants.dart';
 const templatePath = 'sqlite_migrator/template.txt';
 const registrarPath = '$sqliteDir/migration_registrar.dart';
 
@@ -13,10 +13,9 @@ class Slug {
 }
 
 void main(List<String> args) {
-  final versionFile = File(dbVersionPath);
-  if (!versionFile.existsSync()) {
+  if (!File(registrarPath).existsSync()) {
     stderr.writeln(
-      'Error: Could not find $dbVersionPath. Run from root directory.',
+      'Error: Could not find $registrarPath. Run from root directory.',
     );
     exit(1);
   }
@@ -28,12 +27,12 @@ void main(List<String> args) {
   final filename = '${isoTimestamp}_${slug.snakeCaseSlug}.dart';
   final className = 'Migration_${isoTimestamp}_${slug.pascalCaseSlug}';
 
-  final nextVersion = _bumpDbVersion(versionFile);
-
   final migrationsDirObj = Directory(migrationsDir);
   if (!migrationsDirObj.existsSync()) {
     migrationsDirObj.createSync(recursive: true);
   }
+
+  final nextVersion = _nextVersion(migrationsDirObj);
 
   _createMigrationFile(nextVersion, className, filename);
 
@@ -72,28 +71,21 @@ String _formatDateTimeToIso8601Utc(DateTime dateTime) {
   return '${y}_${m}_${d}_$hh$mm$ss';
 }
 
-int _bumpDbVersion(File versionFile) {
-  final versionContent = versionFile.readAsStringSync();
-  final versionMatch = RegExp(
-    r'static const int dbVersion = (\d+);',
-  ).firstMatch(versionContent);
-  if (versionMatch == null) {
-    stderr.writeln('Error: Could not parse dbVersion from $dbVersionPath');
-    exit(1);
+int _nextVersion(Directory migrationsDirObj) {
+  // why: version 1 is the base schema, so the first migration is 2
+  var latest = 1;
+  for (final file in migrationsDirObj.listSync().whereType<File>()) {
+    if (!file.path.endsWith('.dart')) continue;
+    final match = RegExp(
+      r'int get version => (\d+);',
+    ).firstMatch(file.readAsStringSync());
+    if (match == null) {
+      stderr.writeln('Error: Could not parse version from ${file.path}');
+      exit(1);
+    }
+    latest = max(latest, int.parse(match.group(1)!));
   }
-
-  final currentVersion = int.parse(versionMatch.group(1)!);
-  final nextVersion = currentVersion + 1;
-
-  final updatedVersionContent = versionContent.replaceFirst(
-    'static const int dbVersion = $currentVersion;',
-    'static const int dbVersion = $nextVersion;',
-  );
-  versionFile.writeAsStringSync(updatedVersionContent);
-  stdout.writeln(
-    'Bumped dbVersion in $dbVersionPath: $currentVersion -> $nextVersion',
-  );
-  return nextVersion;
+  return latest + 1;
 }
 
 void _createMigrationFile(int nextVersion, String className, String filename) {

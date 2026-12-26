@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:carpe_diem/features/common/data/database/constants/db_constants.dart';
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
+import 'package:carpe_diem/features/common/data/database/migration_registrar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -58,7 +58,7 @@ void main() {
     final db = await DatabaseHelper(dbPath: path).database;
     addTearDown(db.close);
 
-    expect(await db.getVersion(), DbConstants.dbVersion);
+    expect(await db.getVersion(), allMigrations.last.version);
 
     final taskColumns = (await db.rawQuery(
       'PRAGMA table_info(tasks)',
