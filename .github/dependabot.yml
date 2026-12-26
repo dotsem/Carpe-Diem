@@ -1,5 +1,22 @@
 version: 2
 updates:
+  # why: dependabot has no per-action schedule and rejects duplicate directories, so our own
+  # actions get a separate daily entry through a second path to the same workflow files
+  - package-ecosystem: github-actions # zizmor: ignore[dependabot-cooldown] our own releases need no cooldown
+    directory: /.github/workflows
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Brussels
+    allow:
+      - dependency-name: "dotactions/*"
+    commit-message:
+      prefix: ci(deps)
+    labels: [dependencies, ci]
+    groups:
+      dotactions:
+        patterns: ["*"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -15,6 +32,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    ignore:
+      # why: covered by the daily entry above
+      - dependency-name: "dotactions/*"
 
   - package-ecosystem: pub
     directory: /
