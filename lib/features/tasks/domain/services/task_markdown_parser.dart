@@ -20,12 +20,14 @@ class TaskMarkdownParser {
           final isDone = match.group(1) == 'x';
           final title = match.group(2)!.trim();
           if (title.isEmpty) continue;
+          final now = DateTime.now();
           tasks.add(
             Task(
               id: _uuid.v4(),
               title: title,
               status: isDone ? TaskStatus.done : TaskStatus.todo,
-              createdAt: DateTime.now(),
+              createdAt: now,
+              completedAt: isDone ? now : null,
             ),
           );
         }
