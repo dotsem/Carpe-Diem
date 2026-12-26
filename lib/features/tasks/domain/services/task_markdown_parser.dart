@@ -14,10 +14,10 @@ class TaskMarkdownParser {
 
       if (trimmed.startsWith('- ')) {
         final match = RegExp(
-          r'^- (?:\[([x\s])\]\s*)?(.*)$',
+          r'^- (?:\[([xX\s])\]\s*)?(.*)$',
         ).firstMatch(trimmed);
         if (match != null) {
-          final isDone = match.group(1) == 'x';
+          final isDone = match.group(1)?.toLowerCase() == 'x';
           final title = match.group(2)!.trim();
           if (title.isEmpty) continue;
           tasks.add(
