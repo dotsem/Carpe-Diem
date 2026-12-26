@@ -1,0 +1,7 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # why: our own org; floating minor tags deliver patches without a PR in every repo
+        "dotactions/*": ref-pin
+        "*": hash-pin

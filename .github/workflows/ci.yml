@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   ci:
-    uses: dotactions/flutter/.github/workflows/ci.yml@916821837c89b9ae939b8aad540ac4dd122b0c88 # v0.5.0
+    uses: dotactions/flutter/.github/workflows/ci.yml@v0.5
     with:
       pr-targets: '["linux"]'
       push-targets: '["linux", "windows", "macos"]'
