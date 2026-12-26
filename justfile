@@ -10,3 +10,7 @@ migrate-build:
 
 gen:
     dart run build_runner build -d
+
+# run the tests affected by changes since the branch left base
+test-changed base="origin/main":
+    dart tool/test_changed.dart "{{base}}"
