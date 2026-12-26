@@ -89,6 +89,17 @@ class FocusUtils {
     }
   }
 
+  /// Disposes and removes the nodes for which [isStale] returns true.
+  static void pruneNodes(
+    Map<String, FocusNode> itemFocusNodes, {
+    required bool Function(String id) isStale,
+  }) => itemFocusNodes.removeWhere((id, node) {
+    // why: a node with a parent is still used by a mounted widget
+    if (node.parent != null || !isStale(id)) return false;
+    node.dispose();
+    return true;
+  });
+
   static String? getFocusedId({
     required List<String> orderedItemIds,
     required Map<String, FocusNode> itemFocusNodes,
