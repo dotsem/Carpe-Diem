@@ -134,16 +134,17 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       );
     }
 
-    _orderedItemIds.clear();
+    late final allAvailableTasks = {
+      for (final t in taskState.tasks) t.id: t,
+      for (final t in taskState.overdueTasks) t.id: t,
+      for (final t in taskState.unscheduledTasks) t.id: t,
+    };
+    late final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
 
     List<TaskHierarchyNode> getHierarchyNodes(List<Task> categoryTasks) {
       if (widget.searchQuery != null && widget.searchQuery!.isNotEmpty) {
         return categoryTasks.map((t) => TaskNode(t, 0)).toList();
       }
-      final allAvailableTasks = {for (final t in taskState.tasks) t.id: t}
-        ..addAll({for (final t in taskState.overdueTasks) t.id: t})
-        ..addAll({for (final t in taskState.unscheduledTasks) t.id: t});
-      final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
       return TaskHierarchyUtils.buildHierarchy(
         categoryTasks,
         allTasks: allAvailableTasks,
@@ -152,14 +153,12 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       );
     }
 
-    void addTasksToOrder(List<Task> categoryTasks) {
-      for (final n in getHierarchyNodes(categoryTasks)) {
-        if (n.task != null) _orderedItemIds.add(n.task!.id);
-      }
+    final activeNodes = getHierarchyNodes(activeTasks);
+    final doneNodes = getHierarchyNodes(doneCategory);
+    _orderedItemIds.clear();
+    for (final nodes in [activeNodes, if (_isDoneExpanded) doneNodes]) {
+      _orderedItemIds.addAll(nodes.map((n) => n.task?.id).nonNulls);
     }
-
-    addTasksToOrder(activeTasks);
-    if (_isDoneExpanded) addTasksToOrder(doneCategory);
 
     if (widget.onOrderedIdsChanged != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -202,8 +201,6 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       );
     }
 
-    final activeNodes = getHierarchyNodes(activeTasks);
-
     return TaskListKeyboardShortcuts(
       enablePlanShortcut: widget.enablePlanShortcut,
       onMoveNext: () => _moveFocus(1),
@@ -239,9 +236,7 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       child: TaskListScrollView(
         activeNodes: activeNodes,
         activeWidgets: activeNodes.map((n) => buildNode(n, isOverdue)).toList(),
-        doneWidgets: getHierarchyNodes(
-          doneCategory,
-        ).map((n) => buildNode(n, (_) => false)).toList(),
+        doneWidgets: doneNodes.map((n) => buildNode(n, (_) => false)).toList(),
         doneCount: doneCategory.length,
         isDoneExpanded: _isDoneExpanded,
         onToggleDone: () => setState(() => _isDoneExpanded = !_isDoneExpanded),
