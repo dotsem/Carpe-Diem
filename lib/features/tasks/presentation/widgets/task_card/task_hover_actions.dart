@@ -32,7 +32,12 @@ class TaskHoverActions extends ConsumerWidget {
     WidgetRef ref,
   ) {
     final renderBox = buttonContext.findRenderObject()! as RenderBox;
-    final tasks = allTasks ?? ref.read(taskProvider).tasks;
+    // why: a done task can be in several provider lists, and duplicates would skew its position
+    final tasks =
+        allTasks ??
+        {
+          for (final t in ref.read(taskProvider).allTasks) t.id: t,
+        }.values.toList();
     showTaskCardContextMenu(
       context,
       ref,

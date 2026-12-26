@@ -54,11 +54,9 @@ class TaskHierarchyItem extends ConsumerWidget {
     Widget child;
     if (node is ParentContainerNode) {
       final parentNode = node as ParentContainerNode;
-      final taskState = ref.watch(taskProvider);
-      final allAvailableTasks = {for (final t in taskState.tasks) t.id: t}
-        ..addAll({for (final t in taskState.overdueTasks) t.id: t})
-        ..addAll({for (final t in taskState.unscheduledTasks) t.id: t});
-      final subtasks = allAvailableTasks.values
+      final subtasks = ref
+          .watch(loadedSubtasksProvider)
+          .values
           .where((t) => t.parentId == parentNode.task.id)
           .toList();
       final focusNode =
@@ -115,10 +113,6 @@ class TaskHierarchyItem extends ConsumerWidget {
       final taskNode = node as TaskNode;
       final isNested = taskNode.isBundledUnderParent;
       final taskNotifier = ref.read(taskProvider.notifier);
-      final taskState = ref.watch(taskProvider);
-      final allAvailableTasks = {for (final t in taskState.tasks) t.id: t}
-        ..addAll({for (final t in taskState.overdueTasks) t.id: t})
-        ..addAll({for (final t in taskState.unscheduledTasks) t.id: t});
 
       child = TaskCard(
         key: ValueKey(taskNode.task.id),
@@ -182,7 +176,6 @@ class TaskHierarchyItem extends ConsumerWidget {
                   : TaskHoverActions(
                       task: taskNode.task,
                       isHovered: isHovered,
-                      allTasks: allAvailableTasks.values.toList(),
                       onEdit: () => onEdit?.call(taskNode.task),
                     ),
       );

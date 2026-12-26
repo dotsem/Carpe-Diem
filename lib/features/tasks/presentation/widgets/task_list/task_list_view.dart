@@ -82,6 +82,23 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
   }
 
   @override
+  void didUpdateWidget(covariant TaskListView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // why: removed items only release their focus node after this frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final ids = {
+        for (final t in widget.tasks) t.id,
+        for (final t in widget.overdueTasks) t.id,
+      };
+      FocusUtils.pruneNodes(
+        _itemFocusNodes,
+        isStale: (id) => !ids.contains(id),
+      );
+    });
+  }
+
+  @override
   void dispose() {
     for (final node in _localItemFocusNodes.values) {
       node.dispose();
@@ -98,8 +115,6 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
 
   @override
   Widget build(BuildContext context) {
-    final taskState = ref.watch(taskProvider);
-
     bool isOverdue(Task t) => t.isOverdue;
 
     final allTasksMap = <String, Task>{};
@@ -134,11 +149,10 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       );
     }
 
-    late final allAvailableTasks = {
-      for (final t in taskState.tasks) t.id: t,
-      for (final t in taskState.overdueTasks) t.id: t,
-      for (final t in taskState.unscheduledTasks) t.id: t,
-    };
+    // why: only parent containers show counts that include tasks outside this list
+    late final loadedSubtasks = widget.asParentContainers
+        ? ref.watch(loadedSubtasksProvider)
+        : null;
     late final collapsedParentIds = ref.watch(collapsedSubtasksProvider);
 
     List<TaskHierarchyNode> getHierarchyNodes(List<Task> categoryTasks) {
@@ -147,7 +161,7 @@ class _TaskListViewState extends ConsumerState<TaskListView> {
       }
       return TaskHierarchyUtils.buildHierarchy(
         categoryTasks,
-        allTasks: allAvailableTasks,
+        allTasks: loadedSubtasks,
         collapsedParentIds: collapsedParentIds,
         asParentContainers: widget.asParentContainers,
       );
