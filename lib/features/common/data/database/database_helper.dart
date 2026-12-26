@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:carpe_diem/core/constants/app_constants.dart';
-import 'package:carpe_diem/features/common/data/database/constants/db_constants.dart';
 import 'package:carpe_diem/features/common/data/database/legacy_db_relocation.dart';
 import 'package:carpe_diem/features/common/data/database/migration.dart';
 import 'package:carpe_diem/features/common/data/database/migration_registrar.dart';
@@ -57,7 +56,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: DbConstants.dbVersion,
+      version: allMigrations.last.version,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
