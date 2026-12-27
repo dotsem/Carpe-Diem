@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 class ProjectBreakdownItem extends StatelessWidget {
   final String projectName;
-  final String valueLabel;
+  final int taskCount;
   final Color projectColor;
   final double widthFactor;
 
   const ProjectBreakdownItem({
     required this.projectName,
-    required this.valueLabel,
+    required this.taskCount,
     required this.projectColor,
     required this.widthFactor,
     super.key,
@@ -24,19 +24,15 @@ class ProjectBreakdownItem extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  projectName,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
+              Text(
+                projectName,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(width: 12),
               Text(
-                valueLabel,
+                '$taskCount tasks',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.bold,

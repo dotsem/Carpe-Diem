@@ -6,10 +6,6 @@ class OverviewStatCard extends StatelessWidget {
   final IconData icon;
   final Color color;
   final bool isLarge;
-  final String? caption;
-
-  /// Fills a bar under the value, from 0 to 1.
-  final double? progress;
 
   const OverviewStatCard({
     required this.label,
@@ -18,8 +14,6 @@ class OverviewStatCard extends StatelessWidget {
     required this.color,
     super.key,
     this.isLarge = false,
-    this.caption,
-    this.progress,
   });
 
   @override
@@ -40,15 +34,12 @@ class OverviewStatCard extends StatelessWidget {
             children: [
               Icon(icon, size: isLarge ? 24 : 16, color: color),
               const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: isLarge ? 14 : 12,
-                    fontWeight: FontWeight.w500,
-                  ),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  fontSize: isLarge ? 14 : 12,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],
@@ -62,28 +53,6 @@ class OverviewStatCard extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          if (progress case final progress?) ...[
-            const SizedBox(height: 12),
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              borderRadius: BorderRadius.circular(3),
-              color: color,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.surfaceContainerHighest,
-            ),
-          ],
-          if (caption case final caption?) ...[
-            const SizedBox(height: 8),
-            Text(
-              caption,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontSize: 12,
-              ),
-            ),
-          ],
         ],
       ),
     );
