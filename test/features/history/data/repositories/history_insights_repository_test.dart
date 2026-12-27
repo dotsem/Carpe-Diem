@@ -1,9 +1,12 @@
+import 'package:carpe_diem/core/undo_redo/command.dart';
+import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
 import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/history/data/repositories/history_insights_repository.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
 import 'package:carpe_diem/features/tasks/data/repositories/task_repository.dart';
+import 'package:carpe_diem/features/tasks/domain/services/task_completion_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -93,72 +96,130 @@ void main() {
     },
   );
 
-  test('returns lead times with and without a first schedule event', () async {
-    await addProject('p1');
-    await tasks.insert(
+  group('getPlannedTasksSince', () {
+    final today = DateTime.now().normalize;
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final nextWeek = DateTime(today.year, today.month, today.day + 7);
+
+    Future<void> addTask(String id, {DateTime? scheduledDate}) => tasks.insert(
       Task(
-        id: 'with-event',
-        title: 'With event',
-        projectId: 'p1',
-        status: TaskStatus.done,
-        scheduledDate: DateTime(2026, 1, 4),
+        id: id,
+        title: id,
+        scheduledDate: scheduledDate,
         createdAt: DateTime(2026),
-        completedAt: DateTime(2026, 1, 8),
-      ),
-    );
-    await tasks.insert(
-      Task(
-        id: 'without-event',
-        title: 'Without event',
-        status: TaskStatus.done,
-        createdAt: DateTime(2026, 1, 2),
-        completedAt: DateTime(2026, 1, 9),
       ),
     );
 
-    final rows = await repository.getLeadTimeRows(
-      DateTime(2026),
-      DateTime(2026, 2),
-    );
+    Future<void> run(Command Function(Task) build, String id) async {
+      await build((await tasks.getById(id))!).execute();
+    }
 
-    expect(rows, hasLength(2));
-    expect(rows.first.projectId, 'p1');
-    expect(rows.first.firstScheduledAt, isNotNull);
-    expect(rows.last.firstScheduledAt, isNull);
+    test('keeps the first planned day after a move', () async {
+      await addTask('moved', scheduledDate: tomorrow);
+      final task = (await tasks.getById('moved'))!;
+      await tasks.update(task.copyWith(scheduledDate: nextWeek));
+
+      final row = (await repository.getPlannedTasksSince(today)).single;
+
+      expect(row.plannedDay, tomorrow);
+      expect(row.completedAt, isNull);
+      expect(row.hasDate, isTrue);
+      expect(row.isAutoDated, isFalse);
+    });
+
+    test('marks dates set by starting or completing a task', () async {
+      await addTask('started');
+      await addTask('completed');
+      await run(
+        (t) => TaskCompletionService.buildStartCommand(repo: tasks, task: t),
+        'started',
+      );
+      await run(
+        (t) => TaskCompletionService.buildCompleteCommand(repo: tasks, task: t),
+        'completed',
+      );
+
+      final rows = await repository.getPlannedTasksSince(today);
+
+      expect(rows.map((r) => r.isAutoDated), [true, true]);
+      expect(rows.where((r) => r.completedAt != null), hasLength(1));
+    });
+
+    test('a planned task completed later is not automatically dated', () async {
+      await addTask('planned', scheduledDate: today);
+      await db.update('task_events', {
+        'at': DateTime.now()
+            .subtract(const Duration(seconds: 5))
+            .toIso8601String(),
+      });
+      await run(
+        (t) => TaskCompletionService.buildCompleteCommand(repo: tasks, task: t),
+        'planned',
+      );
+
+      final row = (await repository.getPlannedTasksSince(
+        DateTime(2026),
+      )).single;
+
+      expect(row.isAutoDated, isFalse);
+      expect(row.completedAt, isNotNull);
+    });
+
+    test('leaves out tasks that had a date before tracking began', () async {
+      await addTask('old', scheduledDate: tomorrow);
+      await db.delete('task_events');
+      final task = (await tasks.getById('old'))!;
+      await tasks.update(task.copyWith(scheduledDate: nextWeek));
+
+      expect(await repository.getPlannedTasksSince(today), isEmpty);
+    });
+
+    test('includes tasks planned earlier for a day in the period', () async {
+      await addTask('in', scheduledDate: DateTime(2026, 3, 2));
+      await addTask('out', scheduledDate: DateTime(2026, 2, 27));
+      await db.update('task_events', {
+        'at': DateTime(2026, 2, 20).toIso8601String(),
+      });
+
+      final rows = await repository.getPlannedTasksSince(DateTime(2026, 3));
+
+      expect(rows.single.plannedDay, DateTime(2026, 3, 2));
+    });
   });
 
-  test('counts schedule moves and constructs schedule timelines', () async {
-    await tasks.insert(
+  test('open undated tasks leave out dated, done and inactive ones', () async {
+    await addProject('active');
+    await addProject('inactive');
+    await db.update(
+      'projects',
+      {'isActive': 0},
+      where: 'id = ?',
+      whereArgs: ['inactive'],
+    );
+    Future<void> add(
+      int day, {
+      String? projectId,
+      DateTime? scheduledDate,
+      TaskStatus status = TaskStatus.todo,
+    }) => tasks.insert(
       Task(
-        id: 'moving',
-        title: 'Moving',
-        status: TaskStatus.done,
-        scheduledDate: DateTime(2026, 1, 5),
-        createdAt: DateTime(2026),
-        completedAt: DateTime(2026, 1, 8),
+        id: '$day',
+        title: '$day',
+        projectId: projectId,
+        scheduledDate: scheduledDate,
+        status: status,
+        createdAt: DateTime(2026, 1, day),
       ),
     );
-    final original = (await tasks.getById('moving'))!;
-    await tasks.update(original.copyWith(scheduledDate: DateTime(2026, 1, 6)));
+    await add(1);
+    await add(2, projectId: 'active');
+    await add(3, projectId: 'inactive');
+    await add(4, scheduledDate: DateTime(2026, 2));
+    await add(5, status: TaskStatus.done);
 
-    final slips = await repository.getSlipRows(
-      DateTime(2026),
-      DateTime(2026, 2),
+    expect(
+      await repository.getOpenUndatedCreatedAt(),
+      unorderedEquals([DateTime(2026), DateTime(2026, 1, 2)]),
     );
-    final timelines = await repository.getScheduleTimelines(
-      DateTime(2026),
-      DateTime(2026, 2),
-    );
-
-    expect(slips.single.id, 'moving');
-    expect(slips.single.moves, 1);
-    expect(timelines, hasLength(1));
-    expect(timelines.single.current, DateTime(2026, 1, 6));
-    expect(timelines.single.completedAt, DateTime(2026, 1, 8));
-    expect(timelines.single.events, hasLength(2));
-    expect(timelines.single.events.first.from, isNull);
-    expect(timelines.single.events.first.to, DateTime(2026, 1, 5));
-    expect(timelines.single.events.last.from, DateTime(2026, 1, 5));
-    expect(timelines.single.events.last.to, DateTime(2026, 1, 6));
   });
 }

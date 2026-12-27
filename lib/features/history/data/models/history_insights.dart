@@ -1,61 +1,42 @@
 typedef Completion = ({String? projectId, DateTime completedAt});
-typedef LeadTimeRow = ({
+
+/// A task with the first day it was ever planned for.
+///
+/// `completedAt` is null while the task is open. `isAutoDated` marks a date
+/// set by starting or completing an undated task instead of by planning.
+typedef PlannedTask = ({
   String? projectId,
   DateTime createdAt,
-  DateTime completedAt,
-  DateTime? firstScheduledAt,
+  DateTime plannedAt,
+  DateTime plannedDay,
+  DateTime? completedAt,
+  bool hasDate,
+  bool isAutoDated,
 });
-typedef SlipRow = ({String id, String title, int moves});
-typedef PlanDay = ({int scheduled, int done});
+typedef OnTimeScore = ({int onTime, int total});
 
-class ScheduleEvent {
-  final DateTime at;
-  final DateTime? from;
-  final DateTime? to;
+class OnTimeStats {
+  final OnTimeScore plannedAhead;
+  final OnTimeScore sameDay;
+  final List<({String projectId, double daysLate})> latestProjects;
 
-  const ScheduleEvent({required this.at, this.from, this.to});
-}
-
-class ScheduleTimeline {
-  final DateTime? current;
-  final DateTime? completedAt;
-  final List<ScheduleEvent> events;
-
-  const ScheduleTimeline({
-    this.current,
-    this.completedAt,
-    this.events = const [],
+  const OnTimeStats({
+    required this.plannedAhead,
+    required this.sameDay,
+    required this.latestProjects,
   });
 }
 
-class LeadTimeStats {
-  final double medianIncubationDays;
-  final double medianExecutionDays;
-  final int sample;
-  final List<({String projectId, double days})> slowestProjects;
+class BacklogStats {
+  final double? medianWaitDays;
+  final double? medianAgeDays;
+  final int openCount;
 
-  const LeadTimeStats({
-    required this.medianIncubationDays,
-    required this.medianExecutionDays,
-    required this.sample,
-    required this.slowestProjects,
+  const BacklogStats({
+    required this.openCount,
+    this.medianWaitDays,
+    this.medianAgeDays,
   });
-}
-
-class SlipStats {
-  final double movesPerTask;
-  final List<SlipRow> topTasks;
-
-  const SlipStats({required this.movesPerTask, required this.topTasks});
-}
-
-class PlanAccuracy {
-  final Map<DateTime, PlanDay> days;
-
-  const PlanAccuracy(this.days);
-
-  int get scheduled => days.values.fold(0, (a, d) => a + d.scheduled);
-  int get done => days.values.fold(0, (a, d) => a + d.done);
 }
 
 class ProjectVelocity {
@@ -90,17 +71,19 @@ class CompletionGap {
 
 class HistoryInsights {
   final List<ProjectVelocity> velocity;
+  final BacklogStats backlog;
+  final DateTime windowStart;
   final DateTime? trackingSince;
-  final LeadTimeStats? leadTimes;
-  final SlipStats? slips;
-  final PlanAccuracy? planAccuracy;
+
+  /// Null until the first task event is logged.
+  final OnTimeStats? onTime;
 
   const HistoryInsights({
     required this.velocity,
+    required this.backlog,
+    required this.windowStart,
     this.trackingSince,
-    this.leadTimes,
-    this.slips,
-    this.planAccuracy,
+    this.onTime,
   });
 }
 

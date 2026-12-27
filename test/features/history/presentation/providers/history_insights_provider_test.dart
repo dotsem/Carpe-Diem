@@ -1,6 +1,7 @@
 import 'package:carpe_diem/features/common/presentation/providers/repository_providers.dart';
-import 'package:carpe_diem/features/history/data/models/history_insights.dart';
+import 'package:carpe_diem/features/history/data/models/history_overview.dart';
 import 'package:carpe_diem/features/history/presentation/providers/history_insights_provider.dart';
+import 'package:carpe_diem/features/history/presentation/providers/history_list_provider.dart';
 import 'package:carpe_diem/features/projects/data/models/project.dart';
 import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,8 @@ void main() {
   late MockProjectRepository projects;
   late MockKeyValueRepository settings;
   late ProviderContainer container;
+
+  setUpAll(() => registerFallbackValue(DateTime(2026)));
 
   setUp(() async {
     history = MockHistoryRepository();
@@ -53,11 +56,7 @@ void main() {
 
   tearDown(() => container.dispose());
 
-  test('returns velocity only when event tracking has not started', () async {
-    final range = DateTimeRange(start: DateTime(2026), end: DateTime(2026, 2));
-    when(
-      () => history.getFirstCompletedDate(),
-    ).thenAnswer((_) async => DateTime(2025));
+  void stubInsights({DateTime? trackingSince}) {
     when(() => insights.getCompletionsSince(any())).thenAnswer(
       (_) async => [
         (projectId: 'active', completedAt: DateTime.now()),
@@ -66,56 +65,64 @@ void main() {
     );
     when(
       () => insights.getOpenCountsByProject(),
-    ).thenAnswer((_) async => {'active': 1});
-    when(() => insights.getTrackingStart()).thenAnswer((_) async => null);
+    ).thenAnswer((_) async => {'active': 1, 'inactive': 1});
+    when(
+      () => insights.getTrackingStart(),
+    ).thenAnswer((_) async => trackingSince);
+    when(
+      () => insights.getPlannedTasksSince(any()),
+    ).thenAnswer((_) async => []);
+    when(
+      () => insights.getOpenUndatedCreatedAt(),
+    ).thenAnswer((_) async => [DateTime(2026)]);
+  }
 
-    final result = await container.read(historyInsightsProvider(range).future);
+  test('has no on time stats before event tracking has started', () async {
+    stubInsights();
+
+    final result = await container.read(historyInsightsProvider.future);
 
     expect(result.velocity.map((v) => v.projectId), ['active']);
     expect(result.trackingSince, isNull);
-    expect(result.leadTimes, isNull);
-    expect(result.slips, isNull);
-    expect(result.planAccuracy, isNull);
-    verifyNever(() => insights.getLeadTimeRows(any(), any()));
+    expect(result.onTime, isNull);
+    expect(result.backlog.openCount, 1);
   });
 
-  test(
-    'builds tracked insights and clamps range to first completion',
-    () async {
-      final range = DateTimeRange(
-        start: DateTime(2026),
-        end: DateTime(2026, 3),
-      );
-      final first = DateTime(2026, 2);
-      when(
-        () => history.getFirstCompletedDate(),
-      ).thenAnswer((_) async => first);
-      when(
-        () => insights.getCompletionsSince(any()),
-      ).thenAnswer((_) async => []);
-      when(() => insights.getOpenCountsByProject()).thenAnswer((_) async => {});
-      when(
-        () => insights.getTrackingStart(),
-      ).thenAnswer((_) async => DateTime(2026, 1, 15));
-      when(
-        () => insights.getLeadTimeRows(first, range.end),
-      ).thenAnswer((_) async => []);
-      when(
-        () => insights.getSlipRows(first, range.end),
-      ).thenAnswer((_) async => []);
-      when(
-        () => insights.getScheduleTimelines(first, range.end),
-      ).thenAnswer((_) async => <ScheduleTimeline>[]);
+  test('a range change reloads the insights for the same window', () async {
+    stubInsights(trackingSince: DateTime(2026, 1, 15));
+    when(
+      () => history.getCompletedInRange(
+        any(),
+        any(),
+        limit: any(named: 'limit'),
+        offset: any(named: 'offset'),
+        filter: any(named: 'filter'),
+      ),
+    ).thenAnswer((_) async => []);
+    when(
+      () => history.getHistoryOverview(
+        any(),
+        any(),
+        filter: any(named: 'filter'),
+      ),
+    ).thenAnswer((_) async => HistoryOverview.empty());
 
-      final result = await container.read(
-        historyInsightsProvider(range).future,
+    final before = await container.read(historyInsightsProvider.future);
+    when(() => insights.getOpenUndatedCreatedAt()).thenAnswer((_) async => []);
+    final list = container.read(historyListProvider.notifier)
+      ..setDateRange(
+        DateTimeRange(start: DateTime(2026, 3, 4), end: DateTime(2026, 3, 8)),
       );
+    await list.load();
+    final after = await container.read(historyInsightsProvider.future);
 
-      expect(result.trackingSince, DateTime(2026, 1, 15));
-      expect(result.leadTimes, isNull);
-      expect(result.slips, isNull);
-      expect(result.planAccuracy, isNotNull);
-      verify(() => insights.getLeadTimeRows(first, range.end)).called(1);
-    },
-  );
+    expect(before.onTime, isNotNull);
+    expect(after.windowStart, before.windowStart);
+    expect(before.backlog.openCount, 1);
+    expect(after.backlog.openCount, 0);
+    final sinces = verify(
+      () => insights.getPlannedTasksSince(captureAny()),
+    ).captured;
+    expect(sinces, [before.windowStart, before.windowStart]);
+  });
 }

@@ -1,24 +1,22 @@
 import 'package:carpe_diem/core/theme/app_breakpoints.dart';
 import 'package:carpe_diem/features/history/data/models/history_insights.dart';
 import 'package:carpe_diem/features/history/presentation/providers/history_insights_provider.dart';
-import 'package:carpe_diem/features/history/presentation/widgets/lead_time_card.dart';
-import 'package:carpe_diem/features/history/presentation/widgets/plan_accuracy_card.dart';
+import 'package:carpe_diem/features/history/presentation/widgets/backlog_card.dart';
+import 'package:carpe_diem/features/history/presentation/widgets/on_time_card.dart';
 import 'package:carpe_diem/features/history/presentation/widgets/section_header.dart';
 import 'package:carpe_diem/features/history/presentation/widgets/velocity_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HistoryInsightsTab extends ConsumerWidget {
-  final DateTimeRange range;
-
-  const HistoryInsightsTab({required this.range, super.key});
+  const HistoryInsightsTab({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return ref
-        .watch(historyInsightsProvider(range))
+        .watch(historyInsightsProvider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (_, _) => Center(
@@ -76,9 +74,8 @@ class HistoryInsightsTab extends ConsumerWidget {
                     );
                   },
                 ),
-                if (insights.leadTimes != null)
-                  LeadTimeCard(stats: insights.leadTimes!),
-                PlanAccuracyCard(insights: insights),
+                OnTimeCard(insights: insights),
+                BacklogCard(stats: insights.backlog),
               ],
             );
           },
