@@ -1,21 +1,18 @@
 import 'package:carpe_diem/features/history/data/models/history_insights.dart';
 import 'package:carpe_diem/features/history/domain/history_stats_utils.dart';
 import 'package:carpe_diem/features/history/presentation/widgets/overview_stat_card.dart';
-import 'package:carpe_diem/features/history/presentation/widgets/project_breakdown_item.dart';
+import 'package:carpe_diem/features/history/presentation/widgets/project_insight_row.dart';
 import 'package:carpe_diem/features/history/presentation/widgets/section_header.dart';
-import 'package:carpe_diem/features/projects/presentation/providers/project_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class OnTimeCard extends ConsumerWidget {
+class OnTimeCard extends StatelessWidget {
   final HistoryInsights insights;
 
   const OnTimeCard({required this.insights, super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final projects = ref.watch(projectProvider);
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurfaceVariant;
     final since = insights.trackingSince;
@@ -36,7 +33,7 @@ class OnTimeCard extends ConsumerWidget {
 
     final period = since.isAfter(insights.windowStart)
         ? 'Since ${DateFormat('MMM d').format(since)}'
-        : 'Last ${insightsWindowDays ~/ DateTime.daysPerWeek} weeks';
+        : 'Last $insightsWeeks weeks';
     final OnTimeStats(:plannedAhead, :sameDay, latestProjects: latest) = stats;
 
     return Column(
@@ -66,19 +63,25 @@ class OnTimeCard extends ConsumerWidget {
           ],
         ),
         if (latest.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Text(
-            'Average days late',
-            style: TextStyle(color: muted, fontWeight: FontWeight.w500),
-          ),
           const SizedBox(height: 12),
-          for (final p in latest)
-            ProjectBreakdownItem(
-              projectName: projects.getById(p.projectId)?.name ?? 'Project',
-              valueLabel: '${p.daysLate.toStringAsFixed(1)} days',
-              projectColor: projects.getById(p.projectId)?.color ?? muted,
-              widthFactor: p.daysLate / latest.first.daysLate,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const ProjectGroupLabel('Longest delays'),
+                  for (final p in latest)
+                    ProjectInsightRow(
+                      projectId: p.projectId,
+                      subtitle:
+                          '${p.daysLate.toStringAsFixed(1)} days late on average',
+                      trailing: '${p.late} of ${p.total} late',
+                    ),
+                ],
+              ),
             ),
+          ),
         ],
       ],
     );

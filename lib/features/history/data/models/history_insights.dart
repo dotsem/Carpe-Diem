@@ -1,4 +1,8 @@
 typedef Completion = ({String? projectId, DateTime completedAt});
+typedef Creation = ({String? projectId, DateTime createdAt});
+
+/// Tasks created and finished in the week that begins on `start`.
+typedef WeekGrowth = ({DateTime start, int created, int finished});
 
 /// A task with the first day it was ever planned for.
 ///
@@ -6,7 +10,6 @@ typedef Completion = ({String? projectId, DateTime completedAt});
 /// set by starting or completing an undated task instead of by planning.
 typedef PlannedTask = ({
   String? projectId,
-  DateTime createdAt,
   DateTime plannedAt,
   DateTime plannedDay,
   DateTime? completedAt,
@@ -14,11 +17,20 @@ typedef PlannedTask = ({
   bool isAutoDated,
 });
 typedef OnTimeScore = ({int onTime, int total});
+typedef LateProject = ({
+  String projectId,
+  double daysLate,
+  int late,
+  int total,
+});
+
+/// Tasks finished in the last 7 days, and in a usual week if that is known.
+typedef FinishedPace = ({int recent, int? usual});
 
 class OnTimeStats {
   final OnTimeScore plannedAhead;
   final OnTimeScore sameDay;
-  final List<({String projectId, double daysLate})> latestProjects;
+  final List<LateProject> latestProjects;
 
   const OnTimeStats({
     required this.plannedAhead,
@@ -28,15 +40,10 @@ class OnTimeStats {
 }
 
 class BacklogStats {
-  final double? medianWaitDays;
   final double? medianAgeDays;
   final int openCount;
 
-  const BacklogStats({
-    required this.openCount,
-    this.medianWaitDays,
-    this.medianAgeDays,
-  });
+  const BacklogStats({required this.openCount, this.medianAgeDays});
 }
 
 class ProjectVelocity {
@@ -55,6 +62,9 @@ class ProjectVelocity {
     required this.isNew,
     required this.lastCompletedAt,
   });
+
+  /// Nothing was completed in the recent window.
+  bool get isIdle => recentPerWeek == 0;
 }
 
 class CompletionGap {
@@ -71,7 +81,9 @@ class CompletionGap {
 
 class HistoryInsights {
   final List<ProjectVelocity> velocity;
+  final FinishedPace pace;
   final BacklogStats backlog;
+  final List<WeekGrowth> growth;
   final DateTime windowStart;
   final DateTime? trackingSince;
 
@@ -80,7 +92,9 @@ class HistoryInsights {
 
   const HistoryInsights({
     required this.velocity,
+    required this.pace,
     required this.backlog,
+    required this.growth,
     required this.windowStart,
     this.trackingSince,
     this.onTime,

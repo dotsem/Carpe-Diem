@@ -26,6 +26,23 @@ class HistoryInsightsRepository implements IHistoryInsightsRepository {
   }
 
   @override
+  Future<List<Creation>> getCreationsSince(DateTime since) async {
+    final rows = await _db.query(
+      'tasks',
+      columns: ['projectId', 'createdAt'],
+      where: 'createdAt >= ? AND (status != ? OR completedAt IS NOT NULL)',
+      whereArgs: [since.toIso8601String(), TaskStatus.done.index],
+    );
+    return [
+      for (final r in rows)
+        (
+          projectId: r['projectId'] as String?,
+          createdAt: DateTime.parse(r['createdAt']! as String),
+        ),
+    ];
+  }
+
+  @override
   Future<Map<String, int>> getOpenCountsByProject() async {
     final rows = await _db.rawQuery(
       'SELECT projectId, COUNT(*) AS count FROM tasks '
@@ -47,12 +64,11 @@ class HistoryInsightsRepository implements IHistoryInsightsRepository {
 
   @override
   Future<List<PlannedTask>> getPlannedTasksSince(DateTime since) async {
-    final from = since.toIso8601String();
     // why: a date set by starting or completing a task is logged in the same
     // write as the status change, and the log has no other mark for it
     final rows = await _db.rawQuery(
       '''
-      SELECT t.projectId, t.createdAt, t.completedAt, t.scheduledDate,
+      SELECT t.projectId, t.completedAt, t.scheduledDate,
         e.at AS plannedAt, e.toValue AS plannedDay,
         date(e.at) = date(e.toValue) AND EXISTS (
           SELECT 1 FROM task_events s
@@ -66,16 +82,19 @@ class HistoryInsightsRepository implements IHistoryInsightsRepository {
         ORDER BY at ASC, rowid ASC LIMIT 1
       )
       WHERE e.fromValue IS NULL AND e.toValue IS NOT NULL
-        AND (e.at >= ? OR e.toValue >= ?)
+        AND e.toValue >= ?
         AND (t.status != ? OR t.completedAt IS NOT NULL)
       ''',
-      ['${TaskStatus.todo.index}', from, from, TaskStatus.done.index],
+      [
+        '${TaskStatus.todo.index}',
+        since.toIso8601String(),
+        TaskStatus.done.index,
+      ],
     );
     return [
       for (final r in rows)
         (
           projectId: r['projectId'] as String?,
-          createdAt: DateTime.parse(r['createdAt']! as String),
           plannedAt: DateTime.parse(r['plannedAt']! as String),
           plannedDay: DateTime.parse(r['plannedDay']! as String),
           completedAt: DateTime.tryParse(r['completedAt'] as String? ?? ''),

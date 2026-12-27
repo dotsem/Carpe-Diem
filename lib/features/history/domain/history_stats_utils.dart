@@ -7,6 +7,7 @@ const velocityBaselineDays = 56;
 const velocityRecentDays = 7;
 const velocityNewProjectDays = 14;
 const int insightsWindowDays = velocityBaselineDays + velocityRecentDays;
+const int insightsWeeks = insightsWindowDays ~/ DateTime.daysPerWeek;
 const onTimeMinProjectTasks = 5;
 
 /// Projects that completed fewer or more tasks than their own usual pace.
@@ -143,7 +144,12 @@ OnTimeStats onTimeStats(
   final latest = [
     for (final MapEntry(key: id, value: days) in byProject.entries)
       if (days.length >= onTimeMinProjectTasks)
-        (projectId: id, daysLate: days.reduce((a, b) => a + b) / days.length),
+        (
+          projectId: id,
+          daysLate: days.reduce((a, b) => a + b) / days.length,
+          late: days.where((d) => d > 0).length,
+          total: days.length,
+        ),
   ]..sort((a, b) => b.daysLate.compareTo(a.daysLate));
 
   return OnTimeStats(
@@ -157,24 +163,70 @@ OnTimeStats onTimeStats(
 OnTimeScore _score(List<int> daysLate) =>
     (onTime: daysLate.where((d) => d == 0).length, total: daysLate.length);
 
-/// Median days tasks waited before they were first scheduled, for tasks
-/// scheduled since [windowStart], and the median age of the open undated
-/// tasks created at [openCreatedAt]. Tasks dated within a minute of creation
-/// never waited and are skipped.
+/// Count and median age of the open undated tasks created at [openCreatedAt].
 BacklogStats backlogStats(
-  Iterable<PlannedTask> tasks,
   Iterable<DateTime> openCreatedAt, {
-  required DateTime windowStart,
   required DateTime now,
 }) => BacklogStats(
-  medianWaitDays: _median([
-    for (final t in tasks)
-      if (!t.plannedAt.isBefore(windowStart) &&
-          t.plannedAt.difference(t.createdAt) >= const Duration(minutes: 1))
-        t.createdAt.fractionalDaysUntil(t.plannedAt),
-  ]),
   medianAgeDays: _median([
     for (final created in openCreatedAt) created.fractionalDaysUntil(now),
   ]),
   openCount: openCreatedAt.length,
 );
+
+/// Tasks created and finished per calendar week, oldest first, for the week
+/// of [now] and the weeks before it. Weeks without tasks are zero.
+List<WeekGrowth> weeklyGrowth(
+  Iterable<DateTime> created,
+  Iterable<DateTime> finished, {
+  required DateTime now,
+  required int firstDayOfWeek,
+}) {
+  Map<DateTime, int> perWeek(Iterable<DateTime> dates) =>
+      dailyCounts(dates.map((d) => d.startOfWeek(firstDayOfWeek)));
+
+  final createdPerWeek = perWeek(created);
+  final finishedPerWeek = perWeek(finished);
+  final current = now.startOfWeek(firstDayOfWeek);
+  return [
+    for (var ago = insightsWeeks - 1; ago >= 0; ago--)
+      if (DateTime(
+            current.year,
+            current.month,
+            current.day - ago * DateTime.daysPerWeek,
+          )
+          case final start)
+        (
+          start: start,
+          created: createdPerWeek[start] ?? 0,
+          finished: finishedPerWeek[start] ?? 0,
+        ),
+  ];
+}
+
+/// Tasks finished in the last 7 days against a usual week.
+///
+/// A usual week is averaged over the 56 days before that, or the days since
+/// [firstCompleted] when that is shorter. It is null with less than a week of
+/// history.
+FinishedPace finishedPace(
+  Iterable<DateTime> finished, {
+  required DateTime now,
+  required DateTime? firstCompleted,
+}) {
+  final recentStart = now.subtract(const Duration(days: velocityRecentDays));
+  var start = recentStart.subtract(const Duration(days: velocityBaselineDays));
+  if (firstCompleted != null && firstCompleted.isAfter(start)) {
+    start = firstCompleted;
+  }
+  final days = start.fractionalDaysUntil(recentStart);
+  final baseline = finished.where(
+    (d) => !d.isBefore(start) && d.isBefore(recentStart),
+  );
+  return (
+    recent: finished.where((d) => !d.isBefore(recentStart)).length,
+    usual: firstCompleted == null || days < DateTime.daysPerWeek
+        ? null
+        : (baseline.length / days * DateTime.daysPerWeek).round(),
+  );
+}

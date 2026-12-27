@@ -96,6 +96,33 @@ void main() {
     },
   );
 
+  test('creations leave out older tasks and undated done ones', () async {
+    Future<void> add(
+      String id,
+      DateTime createdAt, {
+      TaskStatus status = TaskStatus.todo,
+      DateTime? completedAt,
+    }) => tasks.insert(
+      Task(
+        id: id,
+        title: id,
+        status: status,
+        createdAt: createdAt,
+        completedAt: completedAt,
+      ),
+    );
+    final day = DateTime(2026, 3, 2);
+    await add('open', day);
+    await add('done', day, status: TaskStatus.done, completedAt: day);
+    await add('done-no-date', day, status: TaskStatus.done);
+    await add('old', DateTime(2026, 3, 1, 23, 59));
+
+    expect(await repository.getCreationsSince(day), [
+      (projectId: null, createdAt: day),
+      (projectId: null, createdAt: day),
+    ]);
+  });
+
   group('getPlannedTasksSince', () {
     final today = DateTime.now().normalize;
     final tomorrow = DateTime(today.year, today.month, today.day + 1);

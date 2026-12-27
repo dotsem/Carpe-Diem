@@ -10,13 +10,11 @@ void main() {
     required DateTime plannedAt,
     required DateTime plannedDay,
     DateTime? completedAt,
-    DateTime? createdAt,
     String? projectId,
     bool hasDate = true,
     bool isAutoDated = false,
   }) => (
     projectId: projectId,
-    createdAt: createdAt ?? plannedAt,
     plannedAt: plannedAt,
     plannedDay: plannedDay,
     completedAt: completedAt,
@@ -129,9 +127,9 @@ void main() {
           active: {'a', 'b', 'c', 'd'},
         );
         expect(stats.latestProjects, [
-          (projectId: 'b', daysLate: 4.0),
-          (projectId: 'd', daysLate: 3.0),
-          (projectId: 'c', daysLate: 2.0),
+          (projectId: 'b', daysLate: 4.0, late: 5, total: 5),
+          (projectId: 'd', daysLate: 3.0, late: 5, total: 5),
+          (projectId: 'c', daysLate: 2.0, late: 5, total: 5),
         ]);
       });
 
@@ -144,6 +142,8 @@ void main() {
           active: {'a'},
         );
         expect(stats.latestProjects.single.daysLate, 4);
+        expect(stats.latestProjects.single.late, 4);
+        expect(stats.latestProjects.single.total, 5);
       });
 
       test('an open overdue task counts the days so far', () {
@@ -187,51 +187,10 @@ void main() {
   });
 
   group('backlogStats', () {
-    BacklogStats backlog(
-      List<PlannedTask> tasks, [
-      List<DateTime> open = const [],
-    ]) => backlogStats(tasks, open, windowStart: windowStart, now: now);
-
-    PlannedTask waited(int days, {bool isAutoDated = false}) => task(
-      createdAt: DateTime(2026, 11, 10 - days),
-      plannedAt: DateTime(2026, 11, 10),
-      plannedDay: DateTime(2026, 11, 10),
-      isAutoDated: isAutoDated,
-    );
-
-    test('median wait covers tasks that waited, however they were dated', () {
-      expect(
-        backlog([waited(2), waited(4, isAutoDated: true)]).medianWaitDays,
-        3,
-      );
-    });
-
-    test('tasks dated within a minute of creation never waited', () {
-      final created = DateTime(2026, 11, 10, 9);
-      final stats = backlog([
-        task(
-          createdAt: created,
-          plannedAt: created.add(const Duration(seconds: 59)),
-          plannedDay: DateTime(2026, 11, 10),
-        ),
-        waited(6),
-      ]);
-      expect(stats.medianWaitDays, 6);
-    });
-
-    test('tasks scheduled before the window are left out', () {
-      final stats = backlog([
-        task(
-          createdAt: DateTime(2026, 9),
-          plannedAt: DateTime(2026, 9, 14),
-          plannedDay: DateTime(2026, 11, 10),
-        ),
-      ]);
-      expect(stats.medianWaitDays, isNull);
-    });
+    BacklogStats backlog(List<DateTime> open) => backlogStats(open, now: now);
 
     test('reports count and median age of open tasks', () {
-      final stats = backlog([], [
+      final stats = backlog([
         DateTime(2026, 11, 16, 12),
         DateTime(2026, 11, 7, 12),
         DateTime(2025, 11, 17, 12),

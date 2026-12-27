@@ -41,6 +41,7 @@ void main() {
       );
       expect(result, hasLength(1));
       expect(result.first.delta, closeTo(-18, 0.5));
+      expect(result.first.isIdle, isFalse);
       expect(result.first.usualPerWeek, closeTo(21, 0.5));
     });
 
@@ -63,6 +64,7 @@ void main() {
       );
       final result = projectVelocity(baseline, {'p': 1}, now: now);
       expect(result.single.recentPerWeek, 0);
+      expect(result.single.isIdle, isTrue);
       expect(result.single.delta, lessThan(-5));
     });
 
@@ -112,6 +114,49 @@ void main() {
       final result = projectVelocity(c, {'n': 1}, now: now);
       expect(result.single.delta, greaterThan(0));
       expect(result.single.isNew, isTrue);
+    });
+  });
+
+  group('finishedPace', () {
+    List<DateTime> daily(int fromDaysAgo, int toDaysAgo) => [
+      for (var ago = fromDaysAgo; ago >= toDaysAgo; ago--)
+        now.subtract(Duration(days: ago)),
+    ];
+
+    test('compares the last 7 days with a usual week before them', () {
+      final pace = finishedPace(
+        [...daily(63, 8), now.subtract(const Duration(days: 1))],
+        now: now,
+        firstCompleted: DateTime(2025),
+      );
+      expect(pace, (recent: 1, usual: 7));
+    });
+
+    test('quiet weeks after the first completion lower the usual week', () {
+      final pace = finishedPace(
+        daily(35, 8),
+        now: now,
+        firstCompleted: DateTime(2025),
+      );
+      expect(pace, (recent: 0, usual: 4));
+    });
+
+    test('a new user is averaged over the days since they started', () {
+      final pace = finishedPace(
+        daily(21, 8),
+        now: now,
+        firstCompleted: now.subtract(const Duration(days: 21)),
+      );
+      expect(pace.usual, 7);
+    });
+
+    test('has no usual week with less than a week of history', () {
+      final first = now.subtract(const Duration(days: 13));
+      expect(
+        finishedPace([first], now: now, firstCompleted: first).usual,
+        isNull,
+      );
+      expect(finishedPace([], now: now, firstCompleted: null).usual, isNull);
     });
   });
 

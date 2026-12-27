@@ -57,10 +57,20 @@ void main() {
   tearDown(() => container.dispose());
 
   void stubInsights({DateTime? trackingSince}) {
+    when(
+      () => history.getFirstCompletedDate(),
+    ).thenAnswer((_) async => DateTime(2025));
     when(() => insights.getCompletionsSince(any())).thenAnswer(
       (_) async => [
         (projectId: 'active', completedAt: DateTime.now()),
         (projectId: 'inactive', completedAt: DateTime.now()),
+      ],
+    );
+    when(() => insights.getCreationsSince(any())).thenAnswer(
+      (_) async => [
+        (projectId: 'active', createdAt: DateTime.now()),
+        (projectId: 'inactive', createdAt: DateTime.now()),
+        (projectId: null, createdAt: DateTime.now()),
       ],
     );
     when(
@@ -86,6 +96,18 @@ void main() {
     expect(result.trackingSince, isNull);
     expect(result.onTime, isNull);
     expect(result.backlog.openCount, 1);
+  });
+
+  test('growth counts active projects and tasks without one', () async {
+    stubInsights();
+
+    final result = await container.read(historyInsightsProvider.future);
+
+    expect(result.growth, hasLength(9));
+    expect(result.growth.last.created, 2);
+    expect(result.growth.last.finished, 1);
+    expect(result.pace.recent, 1);
+    expect(result.growth.first.start.isBefore(result.windowStart), isFalse);
   });
 
   test('a range change reloads the insights for the same window', () async {
