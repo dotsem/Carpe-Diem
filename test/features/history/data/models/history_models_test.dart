@@ -27,14 +27,6 @@ void main() {
       'p',
     );
     expect(
-      CompletionGap(
-        start: DateTime(2026),
-        end: DateTime(2026, 1, 2),
-        days: 1,
-      ).days,
-      1,
-    );
-    expect(
       ActivityData(
         dailyCounts: const {},
         start: DateTime(2026),

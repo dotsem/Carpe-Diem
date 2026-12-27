@@ -67,18 +67,6 @@ class ProjectVelocity {
   bool get isIdle => recentPerWeek == 0;
 }
 
-class CompletionGap {
-  final DateTime start;
-  final DateTime end;
-  final int days;
-
-  const CompletionGap({
-    required this.start,
-    required this.end,
-    required this.days,
-  });
-}
-
 class HistoryInsights {
   final List<ProjectVelocity> velocity;
   final FinishedPace pace;
