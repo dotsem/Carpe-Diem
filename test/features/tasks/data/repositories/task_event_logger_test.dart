@@ -1,3 +1,4 @@
+import 'package:carpe_diem/core/undo_redo/command.dart';
 import 'package:carpe_diem/features/common/data/database/database_helper.dart';
 import 'package:carpe_diem/features/common/data/database/sqlite_session.dart';
 import 'package:carpe_diem/features/tasks/data/models/task.dart';
@@ -55,24 +56,40 @@ void main() {
     },
   );
 
+  UpdateCommand<Task> change(Task previous, Task next) => UpdateCommand(
+    repo: repo,
+    previous: previous,
+    next: next,
+    displayName: 'x',
+  );
+
   test('reschedule logs, undo cancels, redo logs again', () async {
     await repo.insert(task(scheduled: day1));
-    await repo.update(task(scheduled: day2));
+    final command = change(task(scheduled: day1), task(scheduled: day2));
+    await command.execute();
     expect(await events(), hasLength(2));
 
-    await repo.update(task(scheduled: day1));
+    await command.undo();
     expect(await events(), hasLength(1));
 
-    await repo.update(task(scheduled: day2));
+    await command.execute();
     expect(await events(), hasLength(2));
   });
 
-  test('completing then reopening cancels out', () async {
+  test('undoing a completion cancels out', () async {
+    await repo.insert(task());
+    final command = change(task(), task(status: TaskStatus.done));
+    await command.execute();
+    expect(await events(), hasLength(1));
+    await command.undo();
+    expect(await events(), isEmpty);
+  });
+
+  test('reopening a completed task is logged', () async {
     await repo.insert(task());
     await repo.update(task(status: TaskStatus.done));
-    expect(await events(), hasLength(1));
     await repo.update(task());
-    expect(await events(), isEmpty);
+    expect(await events(), hasLength(2));
   });
 
   test('unchanged update logs nothing', () async {

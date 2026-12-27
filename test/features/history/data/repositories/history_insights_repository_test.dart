@@ -192,6 +192,40 @@ void main() {
       expect(row.completedAt, isNotNull);
     });
 
+    test('keeps the first planned day after a trip to the backlog', () async {
+      await addTask('replanned', scheduledDate: tomorrow);
+      for (final date in [null, nextWeek]) {
+        final task = (await tasks.getById('replanned'))!;
+        await tasks.update(task.copyWith(scheduledDate: date));
+      }
+
+      final row = (await repository.getPlannedTasksSince(today)).single;
+
+      expect(row.plannedDay, tomorrow);
+    });
+
+    for (final status in [TaskStatus.inProgress, TaskStatus.done]) {
+      test('a date set by ${status.name} stays automatic after '
+          'the task is reopened', () async {
+        await addTask('reopened');
+        for (final next in [status, TaskStatus.todo]) {
+          await run(
+            (t) => TaskCompletionService.buildStatusUpdateCommand(
+              repo: tasks,
+              task: t,
+              status: next,
+            ),
+            'reopened',
+          );
+        }
+
+        final row = (await repository.getPlannedTasksSince(today)).single;
+
+        expect(row.isAutoDated, isTrue);
+        expect(row.hasDate, isTrue);
+      });
+    }
+
     test('leaves out tasks that had a date before tracking began', () async {
       await addTask('old', scheduledDate: tomorrow);
       await db.delete('task_events');
