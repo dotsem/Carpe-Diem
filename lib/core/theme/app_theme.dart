@@ -26,8 +26,6 @@ class AppColors {
   static const accentLight = Color(0xFFFF9F40);
   static const error = Color.fromARGB(255, 238, 70, 101);
   static const success = Color(0xFF4CAF50);
-  static const successOnLight = Color(0xFF2E7D32);
-  static const behindOnLight = Color(0xFFB45309);
   static const info = Color(0xFF2196F3);
   static const warning = Color.fromARGB(255, 231, 209, 4);
   static const review = Color.fromARGB(255, 254, 6, 254);

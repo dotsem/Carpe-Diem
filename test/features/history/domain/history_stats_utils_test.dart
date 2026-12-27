@@ -41,7 +41,6 @@ void main() {
       );
       expect(result, hasLength(1));
       expect(result.first.delta, closeTo(-18, 0.5));
-      expect(result.first.isIdle, isFalse);
       expect(result.first.usualPerWeek, closeTo(21, 0.5));
     });
 
@@ -64,7 +63,6 @@ void main() {
       );
       final result = projectVelocity(baseline, {'p': 1}, now: now);
       expect(result.single.recentPerWeek, 0);
-      expect(result.single.isIdle, isTrue);
       expect(result.single.delta, lessThan(-5));
     });
 
@@ -117,49 +115,6 @@ void main() {
     });
   });
 
-  group('finishedPace', () {
-    List<DateTime> daily(int fromDaysAgo, int toDaysAgo) => [
-      for (var ago = fromDaysAgo; ago >= toDaysAgo; ago--)
-        now.subtract(Duration(days: ago)),
-    ];
-
-    test('compares the last 7 days with a usual week before them', () {
-      final pace = finishedPace(
-        [...daily(63, 8), now.subtract(const Duration(days: 1))],
-        now: now,
-        firstCompleted: DateTime(2025),
-      );
-      expect(pace, (recent: 1, usual: 7));
-    });
-
-    test('quiet weeks after the first completion lower the usual week', () {
-      final pace = finishedPace(
-        daily(35, 8),
-        now: now,
-        firstCompleted: DateTime(2025),
-      );
-      expect(pace, (recent: 0, usual: 4));
-    });
-
-    test('a new user is averaged over the days since they started', () {
-      final pace = finishedPace(
-        daily(21, 8),
-        now: now,
-        firstCompleted: now.subtract(const Duration(days: 21)),
-      );
-      expect(pace.usual, 7);
-    });
-
-    test('has no usual week with less than a week of history', () {
-      final first = now.subtract(const Duration(days: 13));
-      expect(
-        finishedPace([first], now: now, firstCompleted: first).usual,
-        isNull,
-      );
-      expect(finishedPace([], now: now, firstCompleted: null).usual, isNull);
-    });
-  });
-
   test('dailyCounts groups by calendar day', () {
     final counts = dailyCounts([
       DateTime(2026, 11, 1, 8),
@@ -168,6 +123,131 @@ void main() {
     ]);
     expect(counts[DateTime(2026, 11)], 2);
     expect(counts[DateTime(2026, 11, 2)], 1);
+  });
+
+  group('leadTimes', () {
+    test('skips tasks without a schedule event and splits the two phases', () {
+      final created = DateTime(2026, 9);
+      final scheduled = DateTime(2026, 11);
+      final done = DateTime(2026, 11, 4);
+      final stats = leadTimes([
+        (
+          projectId: 'a',
+          createdAt: created,
+          completedAt: done,
+          firstScheduledAt: scheduled,
+        ),
+        (
+          projectId: 'a',
+          createdAt: created,
+          completedAt: done,
+          firstScheduledAt: null,
+        ),
+      ]);
+      expect(stats!.sample, 1);
+      expect(stats.medianIncubationDays, 61);
+      expect(stats.medianExecutionDays, 3);
+    });
+
+    test('returns null when nothing is tracked', () {
+      expect(leadTimes([]), isNull);
+    });
+
+    test('averages the two middle values for an even sample', () {
+      final stats = leadTimes([
+        (
+          projectId: 'a',
+          createdAt: DateTime(2026),
+          firstScheduledAt: DateTime(2026, 1, 2),
+          completedAt: DateTime(2026, 1, 4),
+        ),
+        (
+          projectId: 'b',
+          createdAt: DateTime(2026),
+          firstScheduledAt: DateTime(2026, 1, 4),
+          completedAt: DateTime(2026, 1, 8),
+        ),
+      ]);
+      expect(stats!.medianIncubationDays, 2);
+      expect(stats.medianExecutionDays, 3);
+    });
+  });
+
+  test('slipStats ignores tasks that never moved in the top list', () {
+    final stats = slipStats([
+      (id: '1', title: 'a', moves: 0),
+      (id: '2', title: 'b', moves: 3),
+    ]);
+    expect(stats!.movesPerTask, 1.5);
+    expect(stats.topTasks.map((t) => t.id), ['2']);
+  });
+
+  group('planAccuracy', () {
+    final since = DateTime(2026, 11);
+    final d10 = DateTime(2026, 11, 10);
+    final d11 = DateTime(2026, 11, 11);
+
+    PlanAccuracy run(List<ScheduleTimeline> t) => planAccuracy(
+      t,
+      start: DateTime(2026, 11),
+      end: DateTime(2026, 11, 30),
+      trackingSince: since,
+    );
+
+    test('task scheduled for D and moved away during D still counts', () {
+      final result = run([
+        ScheduleTimeline(
+          current: d11,
+          completedAt: DateTime(2026, 11, 11, 15),
+          events: [
+            ScheduleEvent(at: DateTime(2026, 11, 9), to: d10),
+            ScheduleEvent(at: DateTime(2026, 11, 10, 14), from: d10, to: d11),
+          ],
+        ),
+      ]);
+      expect(result.days[d10], (scheduled: 1, done: 0));
+      expect(result.days[d11], (scheduled: 1, done: 1));
+    });
+
+    test('task moved away before D does not count for D', () {
+      final result = run([
+        ScheduleTimeline(
+          current: d11,
+          events: [
+            ScheduleEvent(at: DateTime(2026, 11, 8), to: d10),
+            ScheduleEvent(at: DateTime(2026, 11, 9), from: d10, to: d11),
+          ],
+        ),
+      ]);
+      expect(result.days[d10], isNull);
+      expect(result.days[d11], (scheduled: 1, done: 0));
+    });
+
+    test('task added to D during D counts', () {
+      final result = run([
+        ScheduleTimeline(
+          current: d10,
+          completedAt: DateTime(2026, 11, 10, 17),
+          events: [ScheduleEvent(at: DateTime(2026, 11, 10, 16), to: d10)],
+        ),
+      ]);
+      expect(result.days[d10], (scheduled: 1, done: 1));
+    });
+
+    test('task without events counts for its current date', () {
+      final result = run([ScheduleTimeline(current: d10)]);
+      expect(result.days[d10], (scheduled: 1, done: 0));
+    });
+
+    test('days before tracking began are skipped', () {
+      final result = planAccuracy(
+        [ScheduleTimeline(current: DateTime(2026, 10, 20))],
+        start: DateTime(2026, 10),
+        end: DateTime(2026, 11, 30),
+        trackingSince: since,
+      );
+      expect(result.days, isEmpty);
+    });
   });
 
   group('activityWindow', () {

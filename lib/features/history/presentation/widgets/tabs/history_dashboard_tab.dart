@@ -106,7 +106,7 @@ class HistoryDashboardTab extends ConsumerWidget {
 
       return ProjectBreakdownItem(
         projectName: projectName,
-        valueLabel: '${entry.value} tasks',
+        taskCount: entry.value,
         projectColor: projectColor,
         widthFactor: maxTasks > 0 ? entry.value / maxTasks : 0,
       );
