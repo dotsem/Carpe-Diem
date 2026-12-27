@@ -86,12 +86,15 @@ abstract class IHistoryInsightsRepository {
   Future<List<Completion>> getCompletionsSince(DateTime since);
   Future<Map<String, int>> getOpenCountsByProject();
   Future<DateTime?> getTrackingStart();
-  Future<List<LeadTimeRow>> getLeadTimeRows(DateTime start, DateTime end);
-  Future<List<SlipRow>> getSlipRows(DateTime start, DateTime end);
-  Future<List<ScheduleTimeline>> getScheduleTimelines(
-    DateTime start,
-    DateTime end,
-  );
+
+  /// Tasks created on or after [since], except done ones without a completion date.
+  Future<List<Creation>> getCreationsSince(DateTime since);
+
+  /// Tasks whose first planned day is on or after [since].
+  Future<List<PlannedTask>> getPlannedTasksSince(DateTime since);
+
+  /// Creation dates of open tasks without a date, except in inactive projects.
+  Future<List<DateTime>> getOpenUndatedCreatedAt();
 }
 
 abstract class IProjectRepository implements ICrudRepository<Project> {

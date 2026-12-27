@@ -1,61 +1,49 @@
 typedef Completion = ({String? projectId, DateTime completedAt});
-typedef LeadTimeRow = ({
+typedef Creation = ({String? projectId, DateTime createdAt});
+
+/// Tasks created and finished in the week that begins on `start`.
+typedef WeekGrowth = ({DateTime start, int created, int finished});
+
+/// A task with the first day it was ever planned for.
+///
+/// `completedAt` is null while the task is open. `isAutoDated` marks a date
+/// set by starting or completing an undated task instead of by planning.
+typedef PlannedTask = ({
   String? projectId,
-  DateTime createdAt,
-  DateTime completedAt,
-  DateTime? firstScheduledAt,
+  DateTime plannedAt,
+  DateTime plannedDay,
+  DateTime? completedAt,
+  bool hasDate,
+  bool isAutoDated,
 });
-typedef SlipRow = ({String id, String title, int moves});
-typedef PlanDay = ({int scheduled, int done});
+typedef OnTimeScore = ({int onTime, int total});
+typedef LateProject = ({
+  String projectId,
+  double daysLate,
+  int late,
+  int total,
+});
 
-class ScheduleEvent {
-  final DateTime at;
-  final DateTime? from;
-  final DateTime? to;
+/// Tasks finished in the last 7 days, and in a usual week if that is known.
+typedef FinishedPace = ({int recent, int? usual});
 
-  const ScheduleEvent({required this.at, this.from, this.to});
-}
+class OnTimeStats {
+  final OnTimeScore plannedAhead;
+  final OnTimeScore sameDay;
+  final List<LateProject> latestProjects;
 
-class ScheduleTimeline {
-  final DateTime? current;
-  final DateTime? completedAt;
-  final List<ScheduleEvent> events;
-
-  const ScheduleTimeline({
-    this.current,
-    this.completedAt,
-    this.events = const [],
+  const OnTimeStats({
+    required this.plannedAhead,
+    required this.sameDay,
+    required this.latestProjects,
   });
 }
 
-class LeadTimeStats {
-  final double medianIncubationDays;
-  final double medianExecutionDays;
-  final int sample;
-  final List<({String projectId, double days})> slowestProjects;
+class BacklogStats {
+  final double? medianAgeDays;
+  final int openCount;
 
-  const LeadTimeStats({
-    required this.medianIncubationDays,
-    required this.medianExecutionDays,
-    required this.sample,
-    required this.slowestProjects,
-  });
-}
-
-class SlipStats {
-  final double movesPerTask;
-  final List<SlipRow> topTasks;
-
-  const SlipStats({required this.movesPerTask, required this.topTasks});
-}
-
-class PlanAccuracy {
-  final Map<DateTime, PlanDay> days;
-
-  const PlanAccuracy(this.days);
-
-  int get scheduled => days.values.fold(0, (a, d) => a + d.scheduled);
-  int get done => days.values.fold(0, (a, d) => a + d.done);
+  const BacklogStats({required this.openCount, this.medianAgeDays});
 }
 
 class ProjectVelocity {
@@ -74,6 +62,9 @@ class ProjectVelocity {
     required this.isNew,
     required this.lastCompletedAt,
   });
+
+  /// Nothing was completed in the recent window.
+  bool get isIdle => recentPerWeek == 0;
 }
 
 class CompletionGap {
@@ -90,17 +81,23 @@ class CompletionGap {
 
 class HistoryInsights {
   final List<ProjectVelocity> velocity;
+  final FinishedPace pace;
+  final BacklogStats backlog;
+  final List<WeekGrowth> growth;
+  final DateTime windowStart;
   final DateTime? trackingSince;
-  final LeadTimeStats? leadTimes;
-  final SlipStats? slips;
-  final PlanAccuracy? planAccuracy;
+
+  /// Null until the first task event is logged.
+  final OnTimeStats? onTime;
 
   const HistoryInsights({
     required this.velocity,
+    required this.pace,
+    required this.backlog,
+    required this.growth,
+    required this.windowStart,
     this.trackingSince,
-    this.leadTimes,
-    this.slips,
-    this.planAccuracy,
+    this.onTime,
   });
 }
 
