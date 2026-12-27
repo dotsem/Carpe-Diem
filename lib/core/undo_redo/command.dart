@@ -43,7 +43,12 @@ class UpdateCommand<T> implements Command {
   @override
   Future<void> execute() => repo.update(next);
   @override
-  Future<void> undo() => repo.update(previous);
+  Future<void> undo() => switch (repo) {
+    final UndoableUpdateRepository<T> repository => repository.undoUpdate(
+      previous,
+    ),
+    _ => repo.update(previous),
+  };
   @override
   String get description =>
       customDescription ?? 'Update ${repo.repositoryName}: "$displayName"';
@@ -79,6 +84,12 @@ class DeleteCommand<T> implements Command {
 /// Deletes a row and captures the inverse of any effects on related rows.
 abstract interface class UndoableDeleteRepository {
   Future<Future<void> Function()> deleteWithUndo(String id);
+}
+
+/// Restores an item to its state before an update, unlike a new edit that
+/// happens to set the same values.
+abstract interface class UndoableUpdateRepository<T> {
+  Future<void> undoUpdate(T previous);
 }
 
 class CompoundCommand implements Command {

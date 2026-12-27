@@ -111,7 +111,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                           onLoadMore: () =>
                               ref.read(historyListProvider.notifier).loadMore(),
                         ),
-                        HistoryInsightsTab(range: historyList.dateRange),
+                        const HistoryInsightsTab(),
                       ],
                     ),
             ),

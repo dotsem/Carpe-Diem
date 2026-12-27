@@ -6,6 +6,9 @@ import 'package:carpe_diem/features/history/data/models/history_insights.dart';
 const velocityBaselineDays = 56;
 const velocityRecentDays = 7;
 const velocityNewProjectDays = 14;
+const int insightsWindowDays = velocityBaselineDays + velocityRecentDays;
+const int insightsWeeks = insightsWindowDays ~/ DateTime.daysPerWeek;
+const onTimeMinProjectTasks = 5;
 
 /// Projects that completed fewer or more tasks than their own usual pace.
 ///
@@ -109,110 +112,121 @@ double? _median(List<double> values) {
       : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-/// Median days from created to first scheduled (incubation, informational)
-/// and from first scheduled to done (execution, the real speed measure).
-/// Tasks without a schedule event are unknown and skipped. Projects need 3
-/// tracked tasks to appear in the slowest list.
-LeadTimeStats? leadTimes(Iterable<LeadTimeRow> rows) {
-  final tracked = rows.where((r) => r.firstScheduledAt != null).toList();
-  if (tracked.isEmpty) return null;
-
-  final byProject = <String, List<double>>{};
-  for (final r in tracked) {
-    final id = r.projectId;
-    if (id != null) {
-      (byProject[id] ??= []).add(
-        r.firstScheduledAt!.fractionalDaysUntil(r.completedAt),
-      );
-    }
-  }
-  final slowest = [
-    for (final e in byProject.entries)
-      if (e.value.length >= 3) (projectId: e.key, days: _median(e.value)!),
-  ]..sort((a, b) => b.days.compareTo(a.days));
-
-  return LeadTimeStats(
-    medianIncubationDays: _median([
-      for (final r in tracked)
-        r.createdAt.fractionalDaysUntil(r.firstScheduledAt!),
-    ])!,
-    medianExecutionDays: _median([
-      for (final r in tracked)
-        r.firstScheduledAt!.fractionalDaysUntil(r.completedAt),
-    ])!,
-    sample: tracked.length,
-    slowestProjects: slowest.take(3).toList(),
-  );
-}
-
-/// Reschedules per completed tracked task, plus the 5 most moved tasks.
-/// Scheduling from or to the backlog is not a move.
-SlipStats? slipStats(List<SlipRow> rows) {
-  if (rows.isEmpty) return null;
-  final moved = rows.where((r) => r.moves > 0).toList()
-    ..sort((a, b) => b.moves.compareTo(a.moves));
-  return SlipStats(
-    movesPerTask: rows.fold(0, (a, r) => a + r.moves) / rows.length,
-    topTasks: moved.take(5).toList(),
-  );
-}
-
-/// Per day: tasks that were scheduled for that day at any point during it,
-/// and how many of those were completed that day. Days before
-/// [trackingSince] are skipped. Tasks without events were scheduled
-/// throughout, since any change since tracking began would have logged one.
-PlanAccuracy planAccuracy(
-  Iterable<ScheduleTimeline> timelines, {
-  required DateTime start,
-  required DateTime end,
-  required DateTime trackingSince,
+/// How often tasks were done by the first day they were planned for.
+///
+/// Counts tasks whose first planned day is on or after [windowStart]. Open
+/// tasks count as late once that day has passed, unless they went back to the
+/// backlog. Automatically dated tasks were never planned and are skipped.
+/// Projects need [onTimeMinProjectTasks] counted tasks to be ranked.
+OnTimeStats onTimeStats(
+  Iterable<PlannedTask> tasks, {
+  required DateTime windowStart,
+  required DateTime now,
+  required Set<String> activeProjectIds,
 }) {
-  final first = trackingSince.normalize.isAfter(start.normalize)
-      ? trackingSince.normalize
-      : start.normalize;
-  final last = end.normalize;
-  final days = <DateTime, PlanDay>{};
+  final ahead = <int>[];
+  final sameDay = <int>[];
+  final byProject = <String, List<int>>{};
 
-  for (final t in timelines) {
-    final segments = t.events.isEmpty
-        ? [
-            (
-              value: t.current,
-              from: null as DateTime?,
-              until: null as DateTime?,
-            ),
-          ]
-        : [
-            (
-              value: t.events.first.from,
-              from: null as DateTime?,
-              until: t.events.first.at as DateTime?,
-            ),
-            for (var i = 0; i < t.events.length; i++)
-              (
-                value: t.events[i].to,
-                from: t.events[i].at as DateTime?,
-                until: i + 1 < t.events.length ? t.events[i + 1].at : null,
-              ),
-          ];
+  for (final t in tasks) {
+    if (t.isAutoDated || t.plannedDay.isBeforeDay(windowStart)) continue;
+    final isOpen = t.completedAt == null;
+    if (isOpen && (!t.hasDate || !t.plannedDay.isBeforeDay(now))) continue;
 
-    final counted = <DateTime>{};
-    for (final s in segments) {
-      final day = s.value?.normalize;
-      if (day == null || day.isBefore(first) || day.isAfter(last)) continue;
-      final dayEnd = DateTime(day.year, day.month, day.day + 1);
-      final startsInTime = s.from == null || s.from!.isBefore(dayEnd);
-      final endsInTime = s.until == null || s.until!.isAfter(day);
-      if (startsInTime && endsInTime) counted.add(day);
-    }
-    for (final day in counted) {
-      final prev = days[day] ?? (scheduled: 0, done: 0);
-      final done = t.completedAt != null && t.completedAt!.normalize == day;
-      days[day] = (
-        scheduled: prev.scheduled + 1,
-        done: prev.done + (done ? 1 : 0),
-      );
+    final daysLate = max(0, t.plannedDay.daysUntil(t.completedAt ?? now));
+    (t.plannedAt.isBeforeDay(t.plannedDay) ? ahead : sameDay).add(daysLate);
+    final id = t.projectId;
+    if (id != null && activeProjectIds.contains(id)) {
+      (byProject[id] ??= []).add(daysLate);
     }
   }
-  return PlanAccuracy(days);
+
+  final latest = [
+    for (final MapEntry(key: id, value: days) in byProject.entries)
+      if (days.length >= onTimeMinProjectTasks)
+        (
+          projectId: id,
+          daysLate: days.reduce((a, b) => a + b) / days.length,
+          late: days.where((d) => d > 0).length,
+          total: days.length,
+        ),
+  ]..sort((a, b) => b.daysLate.compareTo(a.daysLate));
+
+  return OnTimeStats(
+    plannedAhead: _score(ahead),
+    sameDay: _score(sameDay),
+    // why: below 0.05 the average is shown as 0.0
+    latestProjects: latest.where((p) => p.daysLate >= 0.05).take(3).toList(),
+  );
+}
+
+OnTimeScore _score(List<int> daysLate) =>
+    (onTime: daysLate.where((d) => d == 0).length, total: daysLate.length);
+
+/// Count and median age of the open undated tasks created at [openCreatedAt].
+BacklogStats backlogStats(
+  Iterable<DateTime> openCreatedAt, {
+  required DateTime now,
+}) => BacklogStats(
+  medianAgeDays: _median([
+    for (final created in openCreatedAt) created.fractionalDaysUntil(now),
+  ]),
+  openCount: openCreatedAt.length,
+);
+
+/// Tasks created and finished per calendar week, oldest first, for the week
+/// of [now] and the weeks before it. Weeks without tasks are zero.
+List<WeekGrowth> weeklyGrowth(
+  Iterable<DateTime> created,
+  Iterable<DateTime> finished, {
+  required DateTime now,
+  required int firstDayOfWeek,
+}) {
+  Map<DateTime, int> perWeek(Iterable<DateTime> dates) =>
+      dailyCounts(dates.map((d) => d.startOfWeek(firstDayOfWeek)));
+
+  final createdPerWeek = perWeek(created);
+  final finishedPerWeek = perWeek(finished);
+  final current = now.startOfWeek(firstDayOfWeek);
+  return [
+    for (var ago = insightsWeeks - 1; ago >= 0; ago--)
+      if (DateTime(
+            current.year,
+            current.month,
+            current.day - ago * DateTime.daysPerWeek,
+          )
+          case final start)
+        (
+          start: start,
+          created: createdPerWeek[start] ?? 0,
+          finished: finishedPerWeek[start] ?? 0,
+        ),
+  ];
+}
+
+/// Tasks finished in the last 7 days against a usual week.
+///
+/// A usual week is averaged over the 56 days before that, or the days since
+/// [firstCompleted] when that is shorter. It is null with less than a week of
+/// history.
+FinishedPace finishedPace(
+  Iterable<DateTime> finished, {
+  required DateTime now,
+  required DateTime? firstCompleted,
+}) {
+  final recentStart = now.subtract(const Duration(days: velocityRecentDays));
+  var start = recentStart.subtract(const Duration(days: velocityBaselineDays));
+  if (firstCompleted != null && firstCompleted.isAfter(start)) {
+    start = firstCompleted;
+  }
+  final days = start.fractionalDaysUntil(recentStart);
+  final baseline = finished.where(
+    (d) => !d.isBefore(start) && d.isBefore(recentStart),
+  );
+  return (
+    recent: finished.where((d) => !d.isBefore(recentStart)).length,
+    usual: firstCompleted == null || days < DateTime.daysPerWeek
+        ? null
+        : (baseline.length / days * DateTime.daysPerWeek).round(),
+  );
 }

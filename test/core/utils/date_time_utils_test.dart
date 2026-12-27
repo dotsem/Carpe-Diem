@@ -34,6 +34,14 @@ void main() {
       },
     );
 
+    test('startOfWeek is midnight when a dst change falls in the week', () {
+      // clocks go forward on Sunday 29 March 2026 in Europe
+      expect(
+        DateTime(2026, 4).startOfWeek(DateTime.sunday),
+        DateTime(2026, 3, 29),
+      );
+    });
+
     test(
       'DateTimeExtension startOfWeek should return correct starting date',
       () {

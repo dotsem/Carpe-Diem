@@ -1,4 +1,3 @@
-import 'package:carpe_diem/core/utils/date_time_utils.dart';
 import 'package:carpe_diem/features/common/data/repositories/interfaces.dart';
 import 'package:carpe_diem/features/history/data/models/history_insights.dart';
 import 'package:carpe_diem/features/tasks/data/models/task_status.dart';
@@ -27,6 +26,23 @@ class HistoryInsightsRepository implements IHistoryInsightsRepository {
   }
 
   @override
+  Future<List<Creation>> getCreationsSince(DateTime since) async {
+    final rows = await _db.query(
+      'tasks',
+      columns: ['projectId', 'createdAt'],
+      where: 'createdAt >= ? AND (status != ? OR completedAt IS NOT NULL)',
+      whereArgs: [since.toIso8601String(), TaskStatus.done.index],
+    );
+    return [
+      for (final r in rows)
+        (
+          projectId: r['projectId'] as String?,
+          createdAt: DateTime.parse(r['createdAt']! as String),
+        ),
+    ];
+  }
+
+  @override
   Future<Map<String, int>> getOpenCountsByProject() async {
     final rows = await _db.rawQuery(
       'SELECT projectId, COUNT(*) AS count FROM tasks '
@@ -47,98 +63,58 @@ class HistoryInsightsRepository implements IHistoryInsightsRepository {
   }
 
   @override
-  Future<List<LeadTimeRow>> getLeadTimeRows(
-    DateTime start,
-    DateTime end,
-  ) async {
+  Future<List<PlannedTask>> getPlannedTasksSince(DateTime since) async {
+    // why: a date set by starting or completing a task is logged in the same
+    // write as the status change, and the log has no other mark for it
     final rows = await _db.rawQuery(
       '''
-      SELECT t.projectId, t.createdAt, t.completedAt,
-        (SELECT MIN(e.at) FROM task_events e
-          WHERE e.taskId = t.id AND e.type = 'schedule' AND e.toValue IS NOT NULL
-        ) AS firstScheduledAt
+      SELECT t.projectId, t.completedAt, t.scheduledDate,
+        e.at AS plannedAt, e.toValue AS plannedDay,
+        date(e.at) = date(e.toValue) AND EXISTS (
+          SELECT 1 FROM task_events s
+          WHERE s.taskId = t.id AND s.type = 'status' AND s.toValue != ?
+            AND abs(julianday(s.at) - julianday(e.at)) * 86400 <= 1
+        ) AS isAutoDated
       FROM tasks t
-      WHERE t.status = ? AND t.completedAt >= ? AND t.completedAt <= ?
+      JOIN task_events e ON e.id = (
+        SELECT id FROM task_events
+        WHERE taskId = t.id AND type = 'schedule'
+        ORDER BY at ASC, rowid ASC LIMIT 1
+      )
+      WHERE e.fromValue IS NULL AND e.toValue IS NOT NULL
+        AND e.toValue >= ?
+        AND (t.status != ? OR t.completedAt IS NOT NULL)
       ''',
-      [TaskStatus.done.index, start.toIso8601String(), end.toIso8601String()],
+      [
+        '${TaskStatus.todo.index}',
+        since.toIso8601String(),
+        TaskStatus.done.index,
+      ],
     );
     return [
       for (final r in rows)
         (
           projectId: r['projectId'] as String?,
-          createdAt: DateTime.parse(r['createdAt']! as String),
-          completedAt: DateTime.parse(r['completedAt']! as String),
-          firstScheduledAt: r['firstScheduledAt'] == null
-              ? null
-              : DateTime.parse(r['firstScheduledAt']! as String),
+          plannedAt: DateTime.parse(r['plannedAt']! as String),
+          plannedDay: DateTime.parse(r['plannedDay']! as String),
+          completedAt: DateTime.tryParse(r['completedAt'] as String? ?? ''),
+          hasDate: r['scheduledDate'] != null,
+          isAutoDated: r['isAutoDated'] == 1,
         ),
     ];
   }
 
   @override
-  Future<List<SlipRow>> getSlipRows(DateTime start, DateTime end) async {
+  Future<List<DateTime>> getOpenUndatedCreatedAt() async {
     final rows = await _db.rawQuery(
       '''
-      SELECT t.id, t.title,
-        SUM(CASE WHEN e.fromValue IS NOT NULL AND e.toValue IS NOT NULL
-            THEN 1 ELSE 0 END) AS moves
-      FROM tasks t
-      JOIN task_events e ON e.taskId = t.id AND e.type = 'schedule'
-      WHERE t.status = ? AND t.completedAt >= ? AND t.completedAt <= ?
-      GROUP BY t.id
+      SELECT t.createdAt FROM tasks t
+      LEFT JOIN projects p ON t.projectId = p.id
+      WHERE t.status != ? AND t.scheduledDate IS NULL
+        AND (p.isActive IS NULL OR p.isActive = 1)
       ''',
-      [TaskStatus.done.index, start.toIso8601String(), end.toIso8601String()],
+      [TaskStatus.done.index],
     );
-    return [
-      for (final r in rows)
-        (
-          id: r['id']! as String,
-          title: r['title']! as String,
-          moves: (r['moves']! as num).toInt(),
-        ),
-    ];
+    return [for (final r in rows) DateTime.parse(r['createdAt']! as String)];
   }
-
-  @override
-  Future<List<ScheduleTimeline>> getScheduleTimelines(
-    DateTime start,
-    DateTime end,
-  ) async {
-    final from = start.normalize.toIso8601String();
-    final to = end.normalize.toIso8601String();
-    final tasks = await _db.rawQuery(
-      '''
-      SELECT id, scheduledDate, completedAt FROM tasks
-      WHERE (scheduledDate >= ? AND scheduledDate <= ?)
-        OR id IN (SELECT taskId FROM task_events WHERE type = 'schedule'
-          AND ((toValue >= ? AND toValue <= ?) OR (fromValue >= ? AND fromValue <= ?)))
-      ''',
-      [from, to, from, to, from, to],
-    );
-    final events = await _db.query(
-      'task_events',
-      where: "type = 'schedule'",
-      orderBy: 'at ASC, rowid ASC',
-    );
-    final byTask = <String, List<ScheduleEvent>>{};
-    for (final e in events) {
-      (byTask[e['taskId']! as String] ??= []).add(
-        ScheduleEvent(
-          at: DateTime.parse(e['at']! as String),
-          from: _parse(e['fromValue']),
-          to: _parse(e['toValue']),
-        ),
-      );
-    }
-    return [
-      for (final t in tasks)
-        ScheduleTimeline(
-          current: _parse(t['scheduledDate']),
-          completedAt: _parse(t['completedAt']),
-          events: byTask[t['id']! as String] ?? const [],
-        ),
-    ];
-  }
-
-  DateTime? _parse(Object? v) => v == null ? null : DateTime.parse(v as String);
 }

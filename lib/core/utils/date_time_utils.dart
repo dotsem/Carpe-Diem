@@ -29,7 +29,7 @@ extension DateTimeExtension on DateTime {
 
   DateTime startOfWeek(int firstDayOfWeek) {
     final dayOffset = (weekday - firstDayOfWeek) % DateTime.daysPerWeek;
-    return DateTime(year, month, day).subtract(Duration(days: dayOffset));
+    return DateTime(year, month, day - dayOffset);
   }
 
   bool isStartOfWeek(int firstDayOfWeek) => weekday == firstDayOfWeek;

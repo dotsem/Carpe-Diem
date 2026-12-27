@@ -10,7 +10,7 @@ import 'package:carpe_diem/features/tasks/data/repositories/task_relations_loade
 import 'package:carpe_diem/features/tasks/data/repositories/task_relations_writer.dart';
 
 class TaskRepository extends ITaskRepository
-    implements UndoableDeleteRepository {
+    implements UndoableDeleteRepository, UndoableUpdateRepository<Task> {
   final SqliteSession session;
 
   static const _baseSelect = '''
@@ -208,6 +208,10 @@ class TaskRepository extends ITaskRepository
   }
 
   @override
+  Future<void> undoUpdate(Task previous) =>
+      session.run(() => _update(previous, isUndo: true));
+
+  @override
   Future<void> updateAll(List<Task> tasks) async {
     if (tasks.isEmpty) return;
     await session.run(() async {
@@ -217,7 +221,7 @@ class TaskRepository extends ITaskRepository
     });
   }
 
-  Future<void> _update(Task task) async {
+  Future<void> _update(Task task, {bool isUndo = false}) async {
     final txn = session.executor;
     final map = task.toMap();
     map.remove('id');
@@ -230,7 +234,7 @@ class TaskRepository extends ITaskRepository
     )).firstOrNull;
     if (oldRow == null) return;
     await txn.update('tasks', map, where: 'id = ?', whereArgs: [task.id]);
-    await TaskEventLogger.logUpdate(txn, task.id, oldRow, map);
+    await TaskEventLogger.logUpdate(txn, task.id, oldRow, map, isUndo: isUndo);
     await replaceTaskRelations(txn, task);
   }
 
