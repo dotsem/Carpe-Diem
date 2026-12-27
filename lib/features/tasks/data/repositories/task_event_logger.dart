@@ -21,22 +21,28 @@ class TaskEventLogger {
   }
 
   /// [oldRow] is the tasks row before the update, [newRow] the map written.
+  /// With [isUndo], a change that reverses the latest event removes that event.
   static Future<void> logUpdate(
     DatabaseExecutor txn,
     String taskId,
     Map<String, Object?> oldRow,
-    Map<String, Object?> newRow,
-  ) async {
+    Map<String, Object?> newRow, {
+    bool isUndo = false,
+  }) async {
     for (final entry in _fields.entries) {
       final from = oldRow[entry.value]?.toString();
       final to = newRow[entry.value]?.toString();
-      if (from != to) await _record(txn, taskId, entry.key, from, to);
+      if (from == to) continue;
+      if (isUndo && await _cancelLatest(txn, taskId, entry.key, from, to)) {
+        continue;
+      }
+      await _record(txn, taskId, entry.key, from, to);
     }
   }
 
-  // why: undo/redo is generic and calls update(previous), so a change that
-  // exactly reverses the latest event cancels it instead of adding a new one.
-  static Future<void> _record(
+  // why: only an undo may erase history; a user who reverses a change by hand
+  // still made both changes, and insights rely on the first one.
+  static Future<bool> _cancelLatest(
     DatabaseExecutor txn,
     String taskId,
     String type,
@@ -50,16 +56,26 @@ class TaskEventLogger {
       orderBy: 'at DESC, rowid DESC',
       limit: 1,
     );
-    if (latest.isNotEmpty &&
-        latest.first['fromValue'] == to &&
-        latest.first['toValue'] == from) {
-      await txn.delete(
-        'task_events',
-        where: 'id = ?',
-        whereArgs: [latest.first['id']],
-      );
-      return;
+    if (latest.isEmpty ||
+        latest.first['fromValue'] != to ||
+        latest.first['toValue'] != from) {
+      return false;
     }
+    await txn.delete(
+      'task_events',
+      where: 'id = ?',
+      whereArgs: [latest.first['id']],
+    );
+    return true;
+  }
+
+  static Future<void> _record(
+    DatabaseExecutor txn,
+    String taskId,
+    String type,
+    String? from,
+    String? to,
+  ) async {
     await txn.insert('task_events', {
       'id': _uuid.v4(),
       'taskId': taskId,
