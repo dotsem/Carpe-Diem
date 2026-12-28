@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>dotactions/renovate-config"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "matchManagers": ["github-actions"],
+      "addLabels": ["ci"]
+    },
+    {
+      "matchManagers": ["pub"],
+      "matchUpdateTypes": ["major"],
+      "minimumReleaseAge": "30 days"
+    },
+    {
+      "description": "v9 returns material_ui's TextTheme, incompatible with the SDK's ThemeData",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["google_fonts"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "flake.lock pins the Flutter SDK and pubspec.yaml must match it, so both are bumped by hand",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["flutter", "dart"],
+      "enabled": false
+    },
+    {
+      "description": "Local workspace package, not on pub.dev",
+      "matchManagers": ["pub"],
+      "matchPackageNames": ["dotmaterial"],
+      "enabled": false
+    }
+  ]
+}
